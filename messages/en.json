@@ -596,6 +596,8 @@
 	"add_store_photo_remove": "Remove verification photo",
 	"add_store_photo_tap": "Tap to take photo or choose image",
 	"add_store_photo_formats": "Supports Camera or Gallery upload (JPEG, PNG)",
+	"add_store_photo_camera": "Take photo",
+	"add_store_photo_gallery": "Choose from gallery",
 	"add_store_submitting_default": "Submitting...",
 	"add_store_submit": "Submit Store Availability",
 	"add_store_uploading_photo": "Uploading verification photo...",

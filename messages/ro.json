@@ -605,6 +605,8 @@
 	"add_store_photo_remove": "Elimină fotografia de verificare",
 	"add_store_photo_tap": "Atinge pentru a face o poză sau a alege imaginea",
 	"add_store_photo_formats": "Suportă Cameră sau Galerie (JPEG, PNG)",
+	"add_store_photo_camera": "Fă o poză",
+	"add_store_photo_gallery": "Alege din galerie",
 	"add_store_submitting_default": "Se trimite...",
 	"add_store_submit": "Trimite disponibilitatea",
 	"add_store_uploading_photo": "Se încarcă fotografia de verificare...",
