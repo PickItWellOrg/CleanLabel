@@ -10,9 +10,10 @@ import {
 	RefreshCw,
 	Sparkles,
 	Trash2,
+	Upload,
 	X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type DragEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AddCategoryDialog } from "#/components/AddCategoryDialog";
 import { AddIngredientDialog } from "#/components/AddIngredientDialog";
@@ -62,6 +63,7 @@ import {
 	normalizeAdditivePhrase,
 	suggestScoreFromAdditivesCount,
 } from "#/lib/additive-highlighting";
+import { cn } from "#/lib/utils";
 
 export type ProductFormValues = {
 	barcode: string;
@@ -79,6 +81,36 @@ export type ProductFormValues = {
 };
 
 type PhotoFieldValue = string | File | null | undefined;
+
+const IMAGE_FILE_EXTENSION_RE = /\.(jpe?g|png|webp|gif|avif|heic|heif)$/i;
+
+function isImageFile(file: File): boolean {
+	if (file.type.startsWith("image/")) {
+		return true;
+	}
+	if (file.type === "" || file.type === "application/octet-stream") {
+		return IMAGE_FILE_EXTENSION_RE.test(file.name);
+	}
+	return false;
+}
+
+function hasDraggedFiles(e: DragEvent): boolean {
+	return Array.from(e.dataTransfer?.types ?? []).includes("Files");
+}
+
+function getFieldErrorId(fieldName: string) {
+	return `${fieldName}-error`;
+}
+
+function shouldShowFieldError(field: any): boolean {
+	return Boolean(
+		(field.state.meta.isTouched ||
+			field.state.meta.isDirty ||
+			field.form?.state?.isSubmitted ||
+			field.state.meta.errorMap?.onSubmit) &&
+			field.state.meta.errors.length > 0,
+	);
+}
 
 function usePhotoPreviewUrl(value: PhotoFieldValue) {
 	const [objectUrl, setObjectUrl] = useState<string | null>(null);
@@ -116,20 +148,73 @@ function PhotoUploadCard({
 	field: any;
 }) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const dragDepthRef = useRef(0);
+	const [isDragging, setIsDragging] = useState(false);
 	const previewUrl = usePhotoPreviewUrl(value);
+
+	const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
+		if (!hasDraggedFiles(e)) return;
+		e.preventDefault();
+		e.stopPropagation();
+		dragDepthRef.current += 1;
+		setIsDragging(true);
+	};
+
+	const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+		if (!hasDraggedFiles(e)) return;
+		e.preventDefault();
+		e.stopPropagation();
+		e.dataTransfer.dropEffect = "copy";
+		if (!isDragging) {
+			setIsDragging(true);
+		}
+	};
+
+	const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+		if (!hasDraggedFiles(e)) return;
+		e.preventDefault();
+		e.stopPropagation();
+		dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+		if (dragDepthRef.current === 0) {
+			setIsDragging(false);
+		}
+	};
+
+	const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+		e.preventDefault();
+		e.stopPropagation();
+		dragDepthRef.current = 0;
+		setIsDragging(false);
+
+		const file = e.dataTransfer?.files?.[0];
+		if (!file) return;
+
+		if (!isImageFile(file)) {
+			toast.error("Please drop an image file.");
+			return;
+		}
+
+		onChange(file);
+	};
 
 	return (
 		<div className="flex flex-col gap-y-2">
 			<Label htmlFor={id} className="flex-col items-start justify-end flex-1">
 				{label}
 			</Label>
-			<div className="flex flex-1 flex-col justify-end">
+			<section
+				aria-label={`${label} dropzone`}
+				className="flex flex-1 flex-col justify-end"
+				onDragEnter={handleDragEnter}
+				onDragOver={handleDragOver}
+				onDragLeave={handleDragLeave}
+				onDrop={handleDrop}
+			>
 				<input
 					ref={fileInputRef}
 					id={id}
 					type="file"
 					accept="image/*"
-					capture="environment"
 					className="sr-only"
 					onChange={(e) => {
 						const file = e.target.files?.[0];
@@ -140,7 +225,18 @@ function PhotoUploadCard({
 					}}
 				/>
 				{previewUrl ? (
-					<div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+					<div
+						className={cn(
+							"relative rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs transition-colors",
+							isDragging && "border-primary ring-2 ring-primary/20",
+						)}
+					>
+						{isDragging && (
+							<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-background/85 backdrop-blur-[1px] text-primary text-sm font-medium">
+								<Upload className="size-6" aria-hidden="true" />
+								<span>Drop image to replace</span>
+							</div>
+						)}
 						<button
 							type="button"
 							onClick={onPreview}
@@ -213,15 +309,23 @@ function PhotoUploadCard({
 					<button
 						type="button"
 						onClick={() => fileInputRef.current?.click()}
-						className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors min-h-56 sm:min-h-64 w-full"
+						className={cn(
+							"border-2 border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors min-h-56 sm:min-h-64 w-full",
+							isDragging
+								? "border-primary bg-primary/5"
+								: "border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50",
+						)}
 					>
 						<CameraIcon className="w-8 h-8 text-slate-400 mb-2" />
 						<span className="text-sm font-medium text-slate-600 dark:text-slate-300">
-							{emptyPrompt}
+							{isDragging ? "Drop image here" : emptyPrompt}
+						</span>
+						<span className="text-xs text-muted-foreground mt-1">
+							Take a photo, choose from gallery, or drag &amp; drop
 						</span>
 					</button>
 				)}
-			</div>
+			</section>
 			<FieldInfo field={field} />
 		</div>
 	);
@@ -305,19 +409,18 @@ function ProductPhotoPreviewDialog({
 }
 
 function FieldInfo({ field }: { field: any }) {
-	const hasError =
-		(field.state.meta.isTouched ||
-			field.state.meta.isDirty ||
-			field.form?.state?.isSubmitted ||
-			field.state.meta.errorMap?.onSubmit) &&
-		field.state.meta.errors.length;
+	const hasError = shouldShowFieldError(field);
 
 	return (
 		<div className="min-h-5 mt-1">
 			{hasError ? (
-				<em className="text-sm text-red-500 dark:text-red-400">
+				<p
+					id={getFieldErrorId(field.name)}
+					role="alert"
+					className="text-sm text-red-500 dark:text-red-400"
+				>
 					{field.state.meta.errors.join(", ")}
-				</em>
+				</p>
 			) : null}
 			{field.state.meta.isValidating ? (
 				<span className="text-sm text-slate-500">Validating...</span>
@@ -344,7 +447,7 @@ export function ProductForm({
 	}[];
 	ingredients?: { id: string; name: string }[];
 	stores?: { id: string; name: string }[];
-	onSubmit: (values: ProductFormValues) => void;
+	onSubmit: (values: ProductFormValues) => void | Promise<void>;
 }) {
 	const [showFullForm, setShowFullForm] = useState(isAdmin);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -379,8 +482,44 @@ export function ProductForm({
 			imageBack: defaultValues?.imageBack as PhotoFieldValue,
 			storeIds: defaultValues?.storeIds || [],
 		},
+		canSubmitWhenInvalid: true,
+		onSubmitInvalid: ({ formApi }) => {
+			const requiredFieldOrder = [
+				{ name: "name", label: "Product Name", elementId: "name" },
+				{ name: "brand", label: "Brand", elementId: "brand" },
+				{
+					name: "categoryIds",
+					label: "Category",
+					elementId: "main-category",
+				},
+				{
+					name: "storeIds",
+					label: "Available At (Stores)",
+					elementId: "storeIds-input",
+				},
+			] as const;
+
+			const invalidFields = requiredFieldOrder.filter(({ name }) => {
+				const meta = formApi.state.fieldMeta[name];
+				return Boolean(meta?.errors && meta.errors.length > 0);
+			});
+
+			if (invalidFields.length > 0) {
+				toast.error(
+					`Please complete the required fields: ${invalidFields.map((f) => f.label).join(", ")}.`,
+				);
+				const firstEl = document.getElementById(invalidFields[0].elementId);
+				if (firstEl) {
+					firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+					firstEl.focus({ preventScroll: true });
+				}
+			} else {
+				toast.error("Please fix the highlighted form errors before saving.");
+			}
+		},
 		onSubmit: async ({ value }) => {
 			if (isAdmin && (!value.storeIds || value.storeIds.length === 0)) {
+				toast.error("Please select at least one store.");
 				return;
 			}
 
@@ -397,20 +536,26 @@ export function ProductForm({
 						? value.imageBack
 						: undefined;
 
-			if (value.imageFront instanceof File) {
-				imageFrontUrl = await imageUploadMutation.mutateAsync({
-					file: value.imageFront,
-					type: "front",
-				});
-			}
-			if (value.imageBack instanceof File) {
-				imageBackUrl = await imageUploadMutation.mutateAsync({
-					file: value.imageBack,
-					type: "back",
-				});
+			try {
+				if (value.imageFront instanceof File) {
+					imageFrontUrl = await imageUploadMutation.mutateAsync({
+						file: value.imageFront,
+						type: "front",
+					});
+				}
+				if (value.imageBack instanceof File) {
+					imageBackUrl = await imageUploadMutation.mutateAsync({
+						file: value.imageBack,
+						type: "back",
+					});
+				}
+			} catch (error) {
+				console.error(error);
+				toast.error("Failed to upload photo. Please try again.");
+				return;
 			}
 
-			onSubmit({
+			await onSubmit({
 				...value,
 				imageFront: imageFrontUrl,
 				imageBack: imageBackUrl,
@@ -436,7 +581,7 @@ export function ProductForm({
 							<PhotoUploadCard
 								id="imageFront"
 								label="Front Photo"
-								emptyPrompt="Take a photo of the front"
+								emptyPrompt="Add front photo"
 								value={field.state.value}
 								onChange={(next) => field.handleChange(next)}
 								onPreview={() => setPreviewSide("front")}
@@ -451,7 +596,7 @@ export function ProductForm({
 							<PhotoUploadCard
 								id="imageBack"
 								label="Back Photo (Ingredients & Barcode)"
-								emptyPrompt="Take a photo of the back"
+								emptyPrompt="Add back photo"
 								value={field.state.value}
 								onChange={(next) => field.handleChange(next)}
 								onPreview={() => setPreviewSide("back")}
@@ -480,13 +625,9 @@ export function ProductForm({
 			{!isAdmin && !showFullForm && (
 				<div className="flex flex-col gap-3 pt-4">
 					<form.Subscribe
-						selector={(state) => [state.canSubmit, state.isSubmitting]}
-						children={([canSubmit, isSubmitting]) => (
-							<Button
-								type="submit"
-								disabled={!canSubmit || isSubmitting}
-								className="w-full"
-							>
+						selector={(state) => state.isSubmitting}
+						children={(isSubmitting) => (
+							<Button type="submit" disabled={isSubmitting} className="w-full">
 								{isSubmitting ? "Submitting Photos..." : "Submit Photos"}
 							</Button>
 						)}
@@ -530,42 +671,56 @@ export function ProductForm({
 							name="name"
 							validators={{
 								onChange: ({ value }) =>
-									!value ? "Name is required" : undefined,
+									!value.trim() ? "Name is required" : undefined,
 							}}
-							children={(field) => (
-								<div className="flex flex-col gap-y-2">
-									<Label htmlFor={field.name}>Product Name</Label>
-									<Input
-										id={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="e.g. Organic Almond Milk"
-									/>
-									<FieldInfo field={field} />
-								</div>
-							)}
+							children={(field) => {
+								const hasError = shouldShowFieldError(field);
+								return (
+									<div className="flex flex-col gap-y-2">
+										<Label htmlFor={field.name}>Product Name</Label>
+										<Input
+											id={field.name}
+											value={field.state.value}
+											onBlur={field.handleBlur}
+											onChange={(e) => field.handleChange(e.target.value)}
+											placeholder="e.g. Organic Almond Milk"
+											aria-invalid={hasError}
+											aria-describedby={
+												hasError ? getFieldErrorId(field.name) : undefined
+											}
+										/>
+										<FieldInfo field={field} />
+									</div>
+								);
+							}}
 						/>
 
 						<form.Field
 							name="brand"
 							validators={{
 								onChange: ({ value }) =>
-									!value ? "Brand is required" : undefined,
+									!value.trim() ? "Brand is required" : undefined,
 							}}
-							children={(field) => (
-								<div className="flex flex-col gap-y-2">
-									<Label htmlFor={field.name}>Brand</Label>
-									<Input
-										id={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="e.g. Alpro"
-									/>
-									<FieldInfo field={field} />
-								</div>
-							)}
+							children={(field) => {
+								const hasError = shouldShowFieldError(field);
+								return (
+									<div className="flex flex-col gap-y-2">
+										<Label htmlFor={field.name}>Brand</Label>
+										<Input
+											id={field.name}
+											value={field.state.value}
+											onBlur={field.handleBlur}
+											onChange={(e) => field.handleChange(e.target.value)}
+											placeholder="e.g. Alpro"
+											aria-invalid={hasError}
+											aria-describedby={
+												hasError ? getFieldErrorId(field.name) : undefined
+											}
+										/>
+										<FieldInfo field={field} />
+									</div>
+								);
+							}}
 						/>
 					</div>
 
@@ -619,6 +774,8 @@ export function ProductForm({
 								}
 							};
 
+							const hasError = shouldShowFieldError(field);
+
 							return (
 								<div className="flex flex-col gap-y-4">
 									<div className="flex flex-col gap-y-2">
@@ -641,7 +798,13 @@ export function ProductForm({
 											value={selectedMainCategoryId}
 											onValueChange={handleMainCategoryChange}
 										>
-											<SelectTrigger id="main-category">
+											<SelectTrigger
+												id="main-category"
+												aria-invalid={hasError}
+												aria-describedby={
+													hasError ? getFieldErrorId(field.name) : undefined
+												}
+											>
 												<SelectValue placeholder="Select a category" />
 											</SelectTrigger>
 											<SelectContent>
@@ -1036,20 +1199,17 @@ export function ProductForm({
 									!value || value.length === 0
 										? "At least one store is required"
 										: undefined,
-								onSubmit: ({ value }) =>
-									!value || value.length === 0
-										? "At least one store is required"
-										: undefined,
 							}}
 							children={(field) => {
 								const selectedStores = field.state.value
 									.map((id) => stores?.find((s) => s.id === id))
 									.filter(Boolean) as { id: string; name: string }[];
+								const hasError = shouldShowFieldError(field);
 
 								return (
 									<div className="flex flex-col gap-y-2">
 										<div className="flex items-center justify-between">
-											<Label htmlFor={field.name}>
+											<Label htmlFor="storeIds-input">
 												Available At (Stores){" "}
 												<span className="text-red-500">*</span>
 											</Label>
@@ -1083,7 +1243,14 @@ export function ProductForm({
 														</ComboboxChip>
 													))}
 												</ComboboxValue>
-												<ComboboxChipsInput placeholder="Add store..." />
+												<ComboboxChipsInput
+													id="storeIds-input"
+													placeholder="Add store..."
+													aria-invalid={hasError}
+													aria-describedby={
+														hasError ? getFieldErrorId(field.name) : undefined
+													}
+												/>
 											</ComboboxChips>
 											<ComboboxContent>
 												<ComboboxEmpty>No stores found.</ComboboxEmpty>
@@ -1202,11 +1369,11 @@ export function ProductForm({
 
 					<div className="pt-4">
 						<form.Subscribe
-							selector={(state) => [state.canSubmit, state.isSubmitting]}
-							children={([canSubmit, isSubmitting]) => (
+							selector={(state) => state.isSubmitting}
+							children={(isSubmitting) => (
 								<Button
 									type="submit"
-									disabled={!canSubmit || isSubmitting}
+									disabled={isSubmitting}
 									className="w-full"
 								>
 									{isSubmitting ? "Saving Product..." : "Save Product"}
