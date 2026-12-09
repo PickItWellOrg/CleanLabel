@@ -5,12 +5,13 @@ import {
 	ArrowLeft,
 	CameraIcon,
 	CheckCircle2,
+	ImageIcon,
 	Package,
 	Plus,
 	Store,
 	X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { StoreAvatar } from "#/components/stores/store-avatar";
 import { Badge } from "#/components/ui/badge";
@@ -95,6 +96,9 @@ function AddStoreToProductPage() {
 	const storeTriggerRef = useRef<HTMLButtonElement>(null);
 	const otherStoreInputRef = useRef<HTMLInputElement>(null);
 	const photoInputRef = useRef<HTMLInputElement>(null);
+	const cameraInputRef = useRef<HTMLInputElement>(null);
+	const photoTriggerRef = useRef<HTMLButtonElement>(null);
+	const cameraButtonRef = useRef<HTMLButtonElement>(null);
 
 	const imageUploadMutation = useImageUploadMutation();
 	const submitProductStoreFn = useServerFn(submitProductStore);
@@ -159,6 +163,13 @@ function AddStoreToProductPage() {
 		setErrors((prev) => ({ ...prev, photo: undefined }));
 	};
 
+	const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+		if (e.target.files?.[0]) {
+			handlePhotoChange(e.target.files[0]);
+		}
+		e.target.value = "";
+	};
+
 	const removePhoto = () => {
 		setPhotoFile(null);
 		if (photoPreview) {
@@ -167,6 +178,9 @@ function AddStoreToProductPage() {
 		setPhotoPreview(null);
 		if (photoInputRef.current) {
 			photoInputRef.current.value = "";
+		}
+		if (cameraInputRef.current) {
+			cameraInputRef.current.value = "";
 		}
 	};
 
@@ -194,7 +208,11 @@ function AddStoreToProductPage() {
 		} else if (newErrors.otherStoreName) {
 			otherStoreInputRef.current?.focus();
 		} else if (newErrors.photo) {
-			photoInputRef.current?.focus();
+			if (cameraButtonRef.current?.offsetParent) {
+				cameraButtonRef.current.focus();
+			} else {
+				photoTriggerRef.current?.focus();
+			}
 		}
 
 		return Object.keys(newErrors).length === 0;
@@ -542,14 +560,7 @@ function AddStoreToProductPage() {
 										</Button>
 									</div>
 								) : (
-									<div
-										className={cn(
-											"relative border-2 border-dashed rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center transition-colors bg-[#FAF8F5]/70 dark:bg-[#121D17]/60 group focus-within:ring-2 focus-within:ring-[#2D5A44]/50 focus-within:border-[#2D5A44]",
-											errors.photo
-												? "border-rose-400 dark:border-rose-600 bg-rose-50/40 dark:bg-rose-950/15"
-												: "border-[#DCD4C3] dark:border-[#2A3D33] hover:border-[#2D5A44] dark:hover:border-[#3D6E54]",
-										)}
-									>
+									<>
 										<input
 											ref={photoInputRef}
 											id={photoInputId}
@@ -557,29 +568,91 @@ function AddStoreToProductPage() {
 											type="file"
 											accept="image/*"
 											required
+											className="sr-only"
+											onChange={handleFileInputChange}
+										/>
+										<input
+											ref={cameraInputRef}
+											type="file"
+											accept="image/*"
+											capture="environment"
+											className="sr-only"
+											onChange={handleFileInputChange}
+										/>
+										<button
+											ref={photoTriggerRef}
+											type="button"
+											onClick={() => photoInputRef.current?.click()}
 											aria-invalid={Boolean(errors.photo)}
 											aria-describedby={
 												errors.photo
 													? `${photoHelpId} ${photoErrorId}`
 													: photoHelpId
 											}
-											className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-											onChange={(e) => {
-												if (e.target.files?.[0]) {
-													handlePhotoChange(e.target.files[0]);
-												}
-											}}
-										/>
-										<div className="w-14 h-14 rounded-2xl bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-											<CameraIcon className="w-7 h-7" aria-hidden="true" />
+											className={cn(
+												"w-full border-2 border-dashed rounded-2xl p-6 sm:p-8 flex pointer-coarse:hidden flex-col items-center justify-center text-center transition-colors bg-[#FAF8F5]/70 dark:bg-[#121D17]/60 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D5A44]/50 focus-visible:border-[#2D5A44]",
+												errors.photo
+													? "border-rose-400 dark:border-rose-600 bg-rose-50/40 dark:bg-rose-950/15"
+													: "border-[#DCD4C3] dark:border-[#2A3D33] hover:border-[#2D5A44] dark:hover:border-[#3D6E54]",
+											)}
+										>
+											<div className="w-14 h-14 rounded-2xl bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+												<CameraIcon className="w-7 h-7" aria-hidden="true" />
+											</div>
+											<p className="font-bold text-sm text-[#1B3328] dark:text-[#EDF2EE]">
+												{m.add_store_photo_tap()}
+											</p>
+											<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-1">
+												{m.add_store_photo_formats()}
+											</p>
+										</button>
+										<div
+											className={cn(
+												"border-2 border-dashed rounded-2xl p-6 hidden pointer-coarse:flex flex-col items-center justify-center text-center transition-colors bg-[#FAF8F5]/70 dark:bg-[#121D17]/60",
+												errors.photo
+													? "border-rose-400 dark:border-rose-600 bg-rose-50/40 dark:bg-rose-950/15"
+													: "border-[#DCD4C3] dark:border-[#2A3D33]",
+											)}
+										>
+											<div className="w-14 h-14 rounded-2xl bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center mb-3">
+												<CameraIcon className="w-7 h-7" aria-hidden="true" />
+											</div>
+											<p className="font-bold text-sm text-[#1B3328] dark:text-[#EDF2EE]">
+												{m.add_store_photo_tap()}
+											</p>
+											<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-1">
+												{m.add_store_photo_formats()}
+											</p>
+											<div className="flex flex-wrap items-center justify-center gap-2.5 mt-4 w-full">
+												<Button
+													ref={cameraButtonRef}
+													type="button"
+													size="sm"
+													onClick={() => cameraInputRef.current?.click()}
+													aria-invalid={Boolean(errors.photo)}
+													aria-describedby={
+														errors.photo
+															? `${photoHelpId} ${photoErrorId}`
+															: photoHelpId
+													}
+													className="min-h-10 rounded-full bg-[#1B4332] hover:bg-[#245540] text-[#FCE8C6] px-4 font-semibold"
+												>
+													<CameraIcon className="size-4" aria-hidden="true" />
+													<span>{m.add_store_photo_camera()}</span>
+												</Button>
+												<Button
+													type="button"
+													variant="outline"
+													size="sm"
+													onClick={() => photoInputRef.current?.click()}
+													className="min-h-10 rounded-full px-4 font-semibold border-[#DCD4C3] dark:border-[#2A3D33] bg-white dark:bg-[#16221C]"
+												>
+													<ImageIcon className="size-4" aria-hidden="true" />
+													<span>{m.add_store_photo_gallery()}</span>
+												</Button>
+											</div>
 										</div>
-										<p className="font-bold text-sm text-[#1B3328] dark:text-[#EDF2EE]">
-											{m.add_store_photo_tap()}
-										</p>
-										<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-1">
-											{m.add_store_photo_formats()}
-										</p>
-									</div>
+									</>
 								)}
 
 								{errors.photo && (

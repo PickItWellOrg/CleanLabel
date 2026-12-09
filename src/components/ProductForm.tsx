@@ -5,6 +5,7 @@ import {
 	CameraIcon,
 	CheckCircle2,
 	Highlighter,
+	ImageIcon,
 	Maximize2,
 	Plus,
 	RefreshCw,
@@ -13,7 +14,13 @@ import {
 	Upload,
 	X,
 } from "lucide-react";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import {
+	type ChangeEvent,
+	type DragEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { toast } from "sonner";
 import { AddCategoryDialog } from "#/components/AddCategoryDialog";
 import { AddIngredientDialog } from "#/components/AddIngredientDialog";
@@ -148,9 +155,18 @@ function PhotoUploadCard({
 	field: any;
 }) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const cameraInputRef = useRef<HTMLInputElement>(null);
 	const dragDepthRef = useRef(0);
 	const [isDragging, setIsDragging] = useState(false);
 	const previewUrl = usePhotoPreviewUrl(value);
+
+	const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (file) {
+			onChange(file);
+		}
+		e.target.value = "";
+	};
 
 	const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
 		if (!hasDraggedFiles(e)) return;
@@ -216,13 +232,15 @@ function PhotoUploadCard({
 					type="file"
 					accept="image/*"
 					className="sr-only"
-					onChange={(e) => {
-						const file = e.target.files?.[0];
-						if (file) {
-							onChange(file);
-						}
-						e.target.value = "";
-					}}
+					onChange={handleFileInputChange}
+				/>
+				<input
+					ref={cameraInputRef}
+					type="file"
+					accept="image/*"
+					capture="environment"
+					className="sr-only"
+					onChange={handleFileInputChange}
 				/>
 				{previewUrl ? (
 					<div
@@ -276,11 +294,31 @@ function PhotoUploadCard({
 									type="button"
 									variant="outline"
 									size="sm"
-									className="h-7 px-2.5 text-xs"
+									className="inline-flex pointer-coarse:hidden h-7 px-2.5 text-xs"
 									onClick={() => fileInputRef.current?.click()}
 								>
 									<RefreshCw className="size-3.5" aria-hidden="true" />
 									<span>Change</span>
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="hidden pointer-coarse:inline-flex h-7 px-2.5 text-xs"
+									onClick={() => cameraInputRef.current?.click()}
+								>
+									<CameraIcon className="size-3.5" aria-hidden="true" />
+									<span>Camera</span>
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="hidden pointer-coarse:inline-flex h-7 px-2.5 text-xs"
+									onClick={() => fileInputRef.current?.click()}
+								>
+									<ImageIcon className="size-3.5" aria-hidden="true" />
+									<span>Gallery</span>
 								</Button>
 								<Tooltip>
 									<TooltipTrigger asChild>
@@ -294,6 +332,9 @@ function PhotoUploadCard({
 												if (fileInputRef.current) {
 													fileInputRef.current.value = "";
 												}
+												if (cameraInputRef.current) {
+													cameraInputRef.current.value = "";
+												}
 												onChange(null);
 											}}
 										>
@@ -306,24 +347,55 @@ function PhotoUploadCard({
 						</div>
 					</div>
 				) : (
-					<button
-						type="button"
-						onClick={() => fileInputRef.current?.click()}
-						className={cn(
-							"border-2 border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors min-h-56 sm:min-h-64 w-full",
-							isDragging
-								? "border-primary bg-primary/5"
-								: "border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50",
-						)}
-					>
-						<CameraIcon className="w-8 h-8 text-slate-400 mb-2" />
-						<span className="text-sm font-medium text-slate-600 dark:text-slate-300">
-							{isDragging ? "Drop image here" : emptyPrompt}
-						</span>
-						<span className="text-xs text-muted-foreground mt-1">
-							Take a photo, choose from gallery, or drag &amp; drop
-						</span>
-					</button>
+					<>
+						<button
+							type="button"
+							onClick={() => fileInputRef.current?.click()}
+							className={cn(
+								"border-2 border-dashed rounded-xl p-4 flex pointer-coarse:hidden flex-col items-center justify-center text-center cursor-pointer transition-colors min-h-56 sm:min-h-64 w-full",
+								isDragging
+									? "border-primary bg-primary/5"
+									: "border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50",
+							)}
+						>
+							<CameraIcon className="w-8 h-8 text-slate-400 mb-2" />
+							<span className="text-sm font-medium text-slate-600 dark:text-slate-300">
+								{isDragging ? "Drop image here" : emptyPrompt}
+							</span>
+							<span className="text-xs text-muted-foreground mt-1">
+								Click to choose an image, or drag &amp; drop
+							</span>
+						</button>
+						<div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5 hidden pointer-coarse:flex flex-col items-center justify-center text-center min-h-56 sm:min-h-64 w-full gap-3">
+							<CameraIcon
+								className="w-8 h-8 text-slate-400"
+								aria-hidden="true"
+							/>
+							<span className="text-sm font-medium text-slate-600 dark:text-slate-300">
+								{emptyPrompt}
+							</span>
+							<div className="flex flex-wrap items-center justify-center gap-2 w-full">
+								<Button
+									type="button"
+									variant="default"
+									size="sm"
+									onClick={() => cameraInputRef.current?.click()}
+								>
+									<CameraIcon className="size-4" aria-hidden="true" />
+									<span>Take photo</span>
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onClick={() => fileInputRef.current?.click()}
+								>
+									<ImageIcon className="size-4" aria-hidden="true" />
+									<span>Choose from gallery</span>
+								</Button>
+							</div>
+						</div>
+					</>
 				)}
 			</section>
 			<FieldInfo field={field} />
