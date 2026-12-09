@@ -284,6 +284,7 @@ function RouteComponent() {
 					<Card className="w-full min-w-0">
 						<CardContent>
 							<ProductForm
+								key={product?.id ?? "new"}
 								isAdmin={true}
 								categories={categories}
 								stores={stores}

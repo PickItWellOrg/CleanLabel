@@ -243,11 +243,32 @@ function RouteComponent() {
 					return (
 						<Tooltip>
 							<TooltipTrigger asChild>
-								<span className="block max-w-[230px] truncate font-medium text-slate-900 dark:text-slate-100">
+								<span className="block max-w-57.5 truncate font-medium text-slate-900 dark:text-slate-100">
 									{name}
 								</span>
 							</TooltipTrigger>
 							<TooltipContent>{name}</TooltipContent>
+						</Tooltip>
+					);
+				},
+			}),
+			columnHelper.accessor((row) => row.product.brand, {
+				id: "brand",
+				header: "Brand",
+				enableColumnFilter: false,
+				cell: (info) => {
+					const brand = info.getValue()?.trim();
+					if (!brand) {
+						return <span className="text-muted-foreground">—</span>;
+					}
+					return (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<span className="block max-w-44 truncate text-slate-700 dark:text-slate-300">
+									{brand}
+								</span>
+							</TooltipTrigger>
+							<TooltipContent>{brand}</TooltipContent>
 						</Tooltip>
 					);
 				},
@@ -272,13 +293,13 @@ function RouteComponent() {
 					const remainingCategories = categories.slice(2);
 
 					return (
-						<div className="flex flex-wrap gap-1 max-w-[220px]">
+						<div className="flex flex-wrap gap-1 max-w-55">
 							{displayCategories.map((c) => (
 								<Tooltip key={c.id}>
 									<TooltipTrigger asChild>
 										<Badge
 											variant="secondary"
-											className="font-normal text-xs max-w-[175px] truncate inline-block align-bottom"
+											className="font-normal text-xs max-w-43.75 truncate inline-block align-bottom"
 										>
 											{c.name}
 										</Badge>
@@ -326,13 +347,13 @@ function RouteComponent() {
 					const remainingStores = stores.slice(2);
 
 					return (
-						<div className="flex flex-wrap gap-1 max-w-[170px]">
+						<div className="flex flex-wrap gap-1 max-w-42.5">
 							{displayStores.map((s) => (
 								<Tooltip key={s.id}>
 									<TooltipTrigger asChild>
 										<Badge
 											variant="secondary"
-											className="font-normal text-xs max-w-[130px] truncate inline-block align-bottom"
+											className="font-normal text-xs max-w-32.5 truncate inline-block align-bottom"
 										>
 											{s.name}
 										</Badge>

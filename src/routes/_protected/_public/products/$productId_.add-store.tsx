@@ -556,7 +556,6 @@ function AddStoreToProductPage() {
 											name="proofPhoto"
 											type="file"
 											accept="image/*"
-											capture="environment"
 											required
 											aria-invalid={Boolean(errors.photo)}
 											aria-describedby={

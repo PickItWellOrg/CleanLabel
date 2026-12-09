@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
 	and,
-	countDistinct,
+	count,
 	eq,
 	ilike,
 	inArray,
@@ -167,12 +167,12 @@ export const getAllProducts = createServerFn({
 			}
 		}
 
-		if (globalFilter) {
+		const trimmedGlobalFilter = globalFilter?.trim();
+		if (trimmedGlobalFilter) {
 			whereConditions.push(
 				or(
-					ilike(products.name, `%${globalFilter}%`),
-					ilike(products.brand, `%${globalFilter}%`),
-					ilike(categories.name, `%${globalFilter}%`),
+					ilike(products.name, `%${trimmedGlobalFilter}%`),
+					ilike(products.brand, `%${trimmedGlobalFilter}%`),
 				),
 			);
 		}
@@ -182,28 +182,18 @@ export const getAllProducts = createServerFn({
 
 		const [productRows, [{ totalCount }]] = await Promise.all([
 			db
-				.selectDistinct({
+				.select({
 					id: products.id,
 					createdAt: products.createdAt,
 				})
 				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
 				.where(whereClause)
 				.orderBy(products.createdAt)
 				.limit(pageSize)
 				.offset(offset),
 			db
-				.select({ totalCount: countDistinct(products.id) })
+				.select({ totalCount: count(products.id) })
 				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
 				.where(whereClause),
 		]);
 
