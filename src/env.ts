@@ -20,7 +20,6 @@ const serverEnvSchema = z.object({
 
 const clientEnvSchema = z.object({
 	VITE_APP_TITLE: z.string().min(1).optional(),
-	VITE_BETTER_AUTH_URL: z.url(),
 });
 
 // Server environment variables are validated at runtime from process.env
