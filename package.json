@@ -71,6 +71,7 @@
     "@rolldown/plugin-babel": "^0.2.3",
     "@tanstack/devtools-event-client": "^0.5.0",
     "@tanstack/devtools-vite": "^0.8.5",
+    "@tanstack/intent": "^0.5.7",
     "@tanstack/router-cli": "^1.168.0",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.15.6",
@@ -92,7 +93,25 @@
   },
   "intent": {
     "skills": [
-      "*"
+      "@tanstack/devtools",
+      "@tanstack/devtools-vite",
+      "@tanstack/react-router",
+      "@tanstack/react-start",
+      "@tanstack/react-table",
+      "@tanstack/router-core",
+      "@tanstack/router-plugin",
+      "@tanstack/start-client-core",
+      "@tanstack/start-server-core",
+      "@tanstack/table-core"
+    ],
+    "exclude": [
+      "@tanstack/devtools#devtools-marketplace",
+      "@tanstack/devtools#devtools-plugin-panel",
+      "@tanstack/react-router#lifecycle/*",
+      "@tanstack/react-start#lifecycle/*",
+      "@tanstack/react-table#migrate-v8-to-v9",
+      "@tanstack/react-table#with-tanstack-virtual",
+      "@tanstack/table-core#migrate-v8-to-v9"
     ]
   }
 }
