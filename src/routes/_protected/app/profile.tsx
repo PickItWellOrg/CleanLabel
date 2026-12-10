@@ -18,12 +18,10 @@ import {
 	Info,
 	LogOut,
 	MessageCircle,
-	Package,
 	Pencil,
 	Plus,
 	ShieldAlert,
 	Smartphone,
-	Store,
 	Trash2,
 	Users,
 	X,
@@ -74,7 +72,6 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "#/components/ui/popover";
-import { ScoreBadge } from "#/components/ui/score-badge";
 import { Skeleton } from "#/components/ui/skeleton";
 import { FacebookIcon, InstagramIcon } from "#/components/ui/social-icons";
 import { authClient } from "#/lib/auth-client";
@@ -110,40 +107,6 @@ type SessionUserProfile = {
 	lastName?: string | null;
 	hasCompletedOnboarding?: boolean;
 };
-
-type SampleFavoriteProduct = {
-	id: string;
-	name: string;
-	brand: string;
-	score: "gold" | "silver" | "bronze";
-	storeName: string;
-};
-
-function getSampleFavorites(): SampleFavoriteProduct[] {
-	return [
-		{
-			id: "sample-1",
-			name: m.profile_sample1_name(),
-			brand: "BioNature",
-			score: "gold",
-			storeName: "Mega Image",
-		},
-		{
-			id: "sample-2",
-			name: m.profile_sample2_name(),
-			brand: "Olympus",
-			score: "gold",
-			storeName: "Kaufland",
-		},
-		{
-			id: "sample-3",
-			name: m.profile_sample3_name(),
-			brand: "NordicBake",
-			score: "silver",
-			storeName: "Lidl",
-		},
-	];
-}
 
 function getCommunityLinks() {
 	return [
@@ -270,7 +233,6 @@ function ProfilePage() {
 	const favoritesCount = favoriteProducts?.length ?? 0;
 	const excludedCount = excludedIngredients?.length ?? 0;
 
-	const sampleFavorites = getSampleFavorites();
 	const communityLinks = getCommunityLinks();
 
 	const handleOpenEditName = () => {
@@ -564,48 +526,41 @@ function ProfilePage() {
 							>
 								{m.profile_my_favorites()}
 							</h2>
-							{favoritesCount > 0 ? (
+							{favoritesCount > 0 && (
 								<Badge
 									variant="secondary"
 									className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-0.5 text-xs font-semibold tabular-nums"
 								>
 									{favoritesCount}
 								</Badge>
-							) : (
-								!isFavoritesPending && (
-									<Badge
-										variant="outline"
-										className="rounded-full bg-[#FEF3C7] dark:bg-amber-950/70 text-[#92400E] dark:text-amber-200 border-[#F59E0B]/30 px-2.5 py-0.5 text-[11px] font-semibold"
-									>
-										{m.profile_sample_preview()}
-									</Badge>
-								)
 							)}
 						</div>
 
 						<div className="flex items-center gap-2 shrink-0">
-							<div className="hidden md:flex items-center gap-1">
-								<Button
-									type="button"
-									variant="outline"
-									size="icon-sm"
-									onClick={() => scrollFavoritesBy("prev")}
-									aria-label={m.profile_scroll_left()}
-									className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
-								>
-									<ChevronLeft className="w-4 h-4" aria-hidden="true" />
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									size="icon-sm"
-									onClick={() => scrollFavoritesBy("next")}
-									aria-label={m.profile_scroll_right()}
-									className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
-								>
-									<ChevronRight className="w-4 h-4" aria-hidden="true" />
-								</Button>
-							</div>
+							{favoritesCount > 0 && (
+								<div className="hidden md:flex items-center gap-1">
+									<Button
+										type="button"
+										variant="outline"
+										size="icon-sm"
+										onClick={() => scrollFavoritesBy("prev")}
+										aria-label={m.profile_scroll_left()}
+										className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
+									>
+										<ChevronLeft className="w-4 h-4" aria-hidden="true" />
+									</Button>
+									<Button
+										type="button"
+										variant="outline"
+										size="icon-sm"
+										onClick={() => scrollFavoritesBy("next")}
+										aria-label={m.profile_scroll_right()}
+										className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
+									>
+										<ChevronRight className="w-4 h-4" aria-hidden="true" />
+									</Button>
+								</div>
+							)}
 
 							<Link
 								to="/app/favorites"
@@ -643,81 +598,20 @@ function ProfilePage() {
 							<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />
 						</div>
 					) : (
-						<div className="space-y-3">
-							<div
-								ref={favoritesTrackRef}
-								className="flex gap-3.5 overflow-x-auto no-scrollbar -mx-4 px-4 scroll-px-4 pb-2 snap-x snap-proximity motion-safe:scroll-smooth touch-pan-x md:mx-0 md:px-0 md:scroll-px-0 md:pb-1 md:gap-4"
+						<Card className="py-3 px-4 gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-[#F3EFE6]/70 dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-none">
+							<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E]">
+								{m.profile_no_real_favorites()}
+							</p>
+							<Button
+								asChild
+								className="h-auto gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540] shrink-0"
 							>
-								{sampleFavorites.map((item) => (
-									<Card
-										asChild
-										key={item.id}
-										className="w-[45vw] min-w-41.5 max-w-51.25 md:w-48 lg:w-52 md:min-w-0 md:max-w-none shrink-0 snap-start py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_8px_rgba(27,67,50,0.03)] overflow-hidden"
-									>
-										<article>
-											<div className="relative aspect-square w-full bg-[#F5F1E8] dark:bg-[#1A2821] flex items-center justify-center border-b border-[#F5F1E8] dark:border-[#24362D]/80">
-												<div className="absolute top-2.5 left-2.5">
-													<ScoreBadge
-														score={item.score}
-														size="sm"
-														className="drop-shadow-sm"
-													/>
-												</div>
-												<span
-													aria-hidden="true"
-													className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7]/80 dark:border-[#2C4035] flex items-center justify-center shadow-sm"
-												>
-													<Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-												</span>
-												<div className="text-[#9AA09A] dark:text-slate-500 flex flex-col items-center gap-1.5">
-													<Package
-														className="w-8 h-8 opacity-55"
-														strokeWidth={1.5}
-														aria-hidden="true"
-													/>
-													<span className="text-[11px] font-medium">
-														{item.brand}
-													</span>
-												</div>
-											</div>
-											<div className="p-3.5 pt-3 flex-1 flex flex-col gap-2">
-												<h3 className="text-[15px] font-bold text-[#1B3328] dark:text-[#EDF2EE] line-clamp-2 leading-snug">
-													{item.name}
-												</h3>
-												<div className="mt-auto pt-0.5">
-													<Badge
-														variant="outline"
-														className="gap-1.5 max-w-full rounded-full bg-[#F6F3EB] dark:bg-[#1E2C25] text-[#243B30] dark:text-[#CBE3D4] px-2 py-0.5 text-[11px] font-semibold border-[#EAE4D7] dark:border-[#2B3D33]"
-													>
-														<Store
-															className="size-3 text-[#687069] dark:text-[#9AA89E] shrink-0"
-															aria-hidden="true"
-														/>
-														<span className="truncate">{item.storeName}</span>
-													</Badge>
-												</div>
-											</div>
-										</article>
-									</Card>
-								))}
-								<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />
-							</div>
-
-							<Card className="py-3 px-4 gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-[#F3EFE6]/70 dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-none">
-								<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E]">
-									{m.profile_no_real_favorites()}
-								</p>
-								<Button
-									asChild
-									className="h-auto gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540] shrink-0"
-								>
-									<Link to="/app/search">
-										<span>{m.profile_browse_products()}</span>
-										<ChevronRight className="size-3.5" aria-hidden="true" />
-									</Link>
-								</Button>
-							</Card>
-						</div>
+								<Link to="/app/search">
+									<span>{m.profile_browse_products()}</span>
+									<ChevronRight className="size-3.5" aria-hidden="true" />
+								</Link>
+							</Button>
+						</Card>
 					)}
 				</section>
 

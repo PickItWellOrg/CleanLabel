@@ -45,10 +45,10 @@ export function BrandLogo({
 	if (surface === "dark") {
 		return (
 			<img
-				src="/pickitwell-logo.webp"
+				src="/pickitwell-logo.svg"
 				alt={alt}
-				width={320}
-				height={179}
+				width={524}
+				height={292}
 				loading={loading}
 				fetchPriority={fetchPriority}
 				decoding="async"
@@ -70,10 +70,10 @@ export function BrandLogo({
 			)}
 		>
 			<img
-				src="/pickitwell-logo.webp"
+				src="/pickitwell-logo.svg"
 				alt={alt}
-				width={320}
-				height={179}
+				width={524}
+				height={292}
 				loading={loading}
 				fetchPriority={fetchPriority}
 				decoding="async"
