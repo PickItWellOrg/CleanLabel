@@ -71,7 +71,7 @@ export function AppSidebar({
 			</SidebarContent>
 			<SidebarFooter>
 				<Button variant="outline" asChild>
-					<Link to="/">Return to App</Link>
+					<Link to="/app">Return to App</Link>
 				</Button>
 			</SidebarFooter>
 			<SidebarRail />

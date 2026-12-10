@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import { productStores, products, stores } from "#/db/app-schema";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware } from "./auth-functions";
 
 const getStoresSchema = z
 	.object({
@@ -49,10 +49,11 @@ const addStoreSchema = z.object({
 export const addStore = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof addStoreSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof addStoreSchema>) =>
+		addStoreSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const [newStore] = await db
 			.insert(stores)
 			.values({
@@ -73,10 +74,11 @@ const updateStoreSchema = z.object({
 export const updateStore = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof updateStoreSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof updateStoreSchema>) =>
+		updateStoreSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const [updatedStore] = await db
 			.update(stores)
 			.set({
@@ -90,16 +92,15 @@ export const updateStore = createServerFn({
 	});
 
 const storeIdSchema = z.object({
-	id: z.string(),
+	id: z.string().min(1),
 });
 
 export const getStoreExclusiveProducts = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof storeIdSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof storeIdSchema>) => storeIdSchema.parse(data))
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const exclusiveProducts = await db
 			.select({
 				id: products.id,
@@ -123,16 +124,17 @@ export const getStoreExclusiveProducts = createServerFn({
 	});
 
 const deleteStoreSchema = z.object({
-	id: z.string(),
+	id: z.string().min(1),
 });
 
 export const deleteStore = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof deleteStoreSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof deleteStoreSchema>) =>
+		deleteStoreSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const exclusiveProducts = await db
 			.select({
 				id: products.id,

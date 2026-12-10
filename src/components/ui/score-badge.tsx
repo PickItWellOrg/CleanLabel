@@ -1,6 +1,6 @@
-import bronzeBadge from "#/assets/bronze-badge.png";
-import goldBadge from "#/assets/gold-badge.png";
-import silverBadge from "#/assets/silver-badge.png";
+import bronzeBadge from "#/assets/bronze-badge.webp";
+import goldBadge from "#/assets/gold-badge.webp";
+import silverBadge from "#/assets/silver-badge.webp";
 import { cn } from "#/lib/utils";
 
 export type ProductScoreTier =
@@ -47,8 +47,8 @@ export function ScoreBadge({ score, size = "sm", className }: ScoreBadgeProps) {
 		<img
 			src={badge.src}
 			alt={badge.label}
-			width={1650}
-			height={476}
+			width={280}
+			height={81}
 			decoding="async"
 			draggable={false}
 			className={cn(

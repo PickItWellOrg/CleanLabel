@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { getContext } from "./integrations/tanstack-query/root-provider";
 import { routeTree } from "./routeTree.gen";
 export function getRouter() {
@@ -12,6 +13,7 @@ export function getRouter() {
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
 		defaultViewTransition: true,
+		defaultErrorComponent: ErrorBoundary,
 	});
 
 	setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient });

@@ -14,7 +14,7 @@ import {
 } from "#/db/app-schema";
 import { user } from "#/db/auth-schema";
 import { ANALYTICS_TIMEZONE } from "#/lib/analytics-client";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware, authMiddleware } from "./auth-functions";
 
 const recordClientPresenceSchema = z.object({
 	isStandalone: z.boolean(),
@@ -25,11 +25,12 @@ const recordClientPresenceSchema = z.object({
 export const recordClientPresence = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof recordClientPresenceSchema>) =>
+	.middleware([authMiddleware])
+	.validator((data: z.input<typeof recordClientPresenceSchema>) =>
 		recordClientPresenceSchema.parse(data),
 	)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 		if (session.user.role !== "client") {
 			return { recorded: false };
 		}
@@ -139,35 +140,32 @@ export type AdminDashboardStats = {
 
 export const getAdminDashboardStats = createServerFn({
 	method: "GET",
-}).handler(async (): Promise<AdminDashboardStats> => {
-	const session = await ensureSession();
-	if (session.user.role !== "admin") {
-		throw new Error("Unauthorized");
-	}
-
-	const [
-		metaResult,
-		userStatsResult,
-		activeStatsResult,
-		installStatsResult,
-		dailySeriesResult,
-		productScoreRows,
-		productStatusRows,
-		storesCountRows,
-		categoriesCountRows,
-		pendingSubmissionsRows,
-		favoritesUsersResult,
-		excludedUsersResult,
-	] = await Promise.all([
-		db.execute(sql<{ as_of_date: string }>`
+})
+	.middleware([adminMiddleware])
+	.handler(async (): Promise<AdminDashboardStats> => {
+		const [
+			metaResult,
+			userStatsResult,
+			activeStatsResult,
+			installStatsResult,
+			dailySeriesResult,
+			productScoreRows,
+			productStatusRows,
+			storesCountRows,
+			categoriesCountRows,
+			pendingSubmissionsRows,
+			favoritesUsersResult,
+			excludedUsersResult,
+		] = await Promise.all([
+			db.execute(sql<{ as_of_date: string }>`
 			SELECT TO_CHAR((NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date, 'YYYY-MM-DD') AS as_of_date
 		`),
-		db.execute(sql<{
-			total: string;
-			new_last_7d: string;
-			new_last_30d: string;
-			onboarded_count: string;
-		}>`
+			db.execute(sql<{
+				total: string;
+				new_last_7d: string;
+				new_last_30d: string;
+				onboarded_count: string;
+			}>`
 			WITH bounds AS (
 				SELECT (NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today
 			)
@@ -183,13 +181,13 @@ export const getAdminDashboardStats = createServerFn({
 			FROM ${user}
 			WHERE ${user.role} = 'client'
 		`),
-		db.execute(sql<{
-			dau_today: string;
-			dau_yesterday: string;
-			wau_7d: string;
-			mau_30d: string;
-			active_standalone_30d: string;
-		}>`
+			db.execute(sql<{
+				dau_today: string;
+				dau_yesterday: string;
+				wau_7d: string;
+				mau_30d: string;
+				active_standalone_30d: string;
+			}>`
 			WITH bounds AS (
 				SELECT (NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today
 			)
@@ -206,14 +204,14 @@ export const getAdminDashboardStats = createServerFn({
 			WHERE u.role = 'client'
 				AND a.activity_date >= (SELECT today - 29 FROM bounds)
 		`),
-		db.execute(sql<{
-			total: string;
-			new_last_7d: string;
-			new_last_30d: string;
-			ios: string;
-			android: string;
-			desktop: string;
-		}>`
+			db.execute(sql<{
+				total: string;
+				new_last_7d: string;
+				new_last_30d: string;
+				ios: string;
+				android: string;
+				desktop: string;
+			}>`
 			WITH bounds AS (
 				SELECT (NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today
 			)
@@ -232,13 +230,13 @@ export const getAdminDashboardStats = createServerFn({
 			INNER JOIN ${user} u ON u.id = i.user_id
 			WHERE u.role = 'client'
 		`),
-		db.execute(sql<{
-			day: string;
-			signups: string;
-			active_users: string;
-			standalone_active_users: string;
-			new_installs: string;
-		}>`
+			db.execute(sql<{
+				day: string;
+				signups: string;
+				active_users: string;
+				standalone_active_users: string;
+				new_installs: string;
+			}>`
 			WITH bounds AS (
 				SELECT (NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today
 			),
@@ -291,128 +289,128 @@ export const getAdminDashboardStats = createServerFn({
 			LEFT JOIN installs_by_day i ON i.day = d.day
 			ORDER BY d.day ASC
 		`),
-		db
-			.select({
-				score: products.score,
-				count: count(),
-			})
-			.from(products)
-			.where(eq(products.status, "approved"))
-			.groupBy(products.score),
-		db
-			.select({
-				status: products.status,
-				count: count(),
-			})
-			.from(products)
-			.groupBy(products.status),
-		db.select({ value: count() }).from(stores),
-		db.select({ value: count() }).from(categories),
-		db
-			.select({ value: count() })
-			.from(productStoreSubmissions)
-			.where(eq(productStoreSubmissions.status, "pending_review")),
-		db.execute(sql<{ cnt: string }>`
+			db
+				.select({
+					score: products.score,
+					count: count(),
+				})
+				.from(products)
+				.where(eq(products.status, "approved"))
+				.groupBy(products.score),
+			db
+				.select({
+					status: products.status,
+					count: count(),
+				})
+				.from(products)
+				.groupBy(products.status),
+			db.select({ value: count() }).from(stores),
+			db.select({ value: count() }).from(categories),
+			db
+				.select({ value: count() })
+				.from(productStoreSubmissions)
+				.where(eq(productStoreSubmissions.status, "pending_review")),
+			db.execute(sql<{ cnt: string }>`
 			SELECT COUNT(DISTINCT f.user_id) AS cnt
 			FROM ${userFavoriteProducts} f
 			INNER JOIN ${user} u ON u.id = f.user_id
 			WHERE u.role = 'client'
 		`),
-		db.execute(sql<{ cnt: string }>`
+			db.execute(sql<{ cnt: string }>`
 			SELECT COUNT(DISTINCT e.user_id) AS cnt
 			FROM ${userExcludedIngredients} e
 			INNER JOIN ${user} u ON u.id = e.user_id
 			WHERE u.role = 'client'
 		`),
-	]);
+		]);
 
-	const asOfDate =
-		(metaResult.rows[0] as { as_of_date?: string } | undefined)?.as_of_date ??
-		"";
+		const asOfDate =
+			(metaResult.rows[0] as { as_of_date?: string } | undefined)?.as_of_date ??
+			"";
 
-	const userRow = (userStatsResult.rows[0] ?? {}) as Record<string, unknown>;
-	const activeRow = (activeStatsResult.rows[0] ?? {}) as Record<
-		string,
-		unknown
-	>;
-	const installRow = (installStatsResult.rows[0] ?? {}) as Record<
-		string,
-		unknown
-	>;
+		const userRow = (userStatsResult.rows[0] ?? {}) as Record<string, unknown>;
+		const activeRow = (activeStatsResult.rows[0] ?? {}) as Record<
+			string,
+			unknown
+		>;
+		const installRow = (installStatsResult.rows[0] ?? {}) as Record<
+			string,
+			unknown
+		>;
 
-	const approvedByScore = {
-		gold: 0,
-		silver: 0,
-		bronze: 0,
-		none: 0,
-	};
-	for (const row of productScoreRows) {
-		approvedByScore[row.score] = Number(row.count ?? 0);
-	}
-
-	let approvedProductsTotal = 0;
-	let pendingReviewProducts = 0;
-	for (const row of productStatusRows) {
-		if (row.status === "approved") {
-			approvedProductsTotal = Number(row.count ?? 0);
-		} else if (row.status === "pending_review") {
-			pendingReviewProducts = Number(row.count ?? 0);
+		const approvedByScore = {
+			gold: 0,
+			silver: 0,
+			bronze: 0,
+			none: 0,
+		};
+		for (const row of productScoreRows) {
+			approvedByScore[row.score] = Number(row.count ?? 0);
 		}
-	}
 
-	const dailySeries: DailyTrendPoint[] = dailySeriesResult.rows.map((row) => {
-		const r = row as Record<string, unknown>;
+		let approvedProductsTotal = 0;
+		let pendingReviewProducts = 0;
+		for (const row of productStatusRows) {
+			if (row.status === "approved") {
+				approvedProductsTotal = Number(row.count ?? 0);
+			} else if (row.status === "pending_review") {
+				pendingReviewProducts = Number(row.count ?? 0);
+			}
+		}
+
+		const dailySeries: DailyTrendPoint[] = dailySeriesResult.rows.map((row) => {
+			const r = row as Record<string, unknown>;
+			return {
+				date: String(r.day ?? ""),
+				signups: Number(r.signups ?? 0),
+				activeUsers: Number(r.active_users ?? 0),
+				standaloneActiveUsers: Number(r.standalone_active_users ?? 0),
+				newInstalls: Number(r.new_installs ?? 0),
+			};
+		});
+
 		return {
-			date: String(r.day ?? ""),
-			signups: Number(r.signups ?? 0),
-			activeUsers: Number(r.active_users ?? 0),
-			standaloneActiveUsers: Number(r.standalone_active_users ?? 0),
-			newInstalls: Number(r.new_installs ?? 0),
+			asOfDate,
+			timezone: ANALYTICS_TIMEZONE,
+			registeredUsers: {
+				total: Number(userRow.total ?? 0),
+				newLast7d: Number(userRow.new_last_7d ?? 0),
+				newLast30d: Number(userRow.new_last_30d ?? 0),
+				onboardedCount: Number(userRow.onboarded_count ?? 0),
+			},
+			activeUsers: {
+				dauToday: Number(activeRow.dau_today ?? 0),
+				dauYesterday: Number(activeRow.dau_yesterday ?? 0),
+				wau7d: Number(activeRow.wau_7d ?? 0),
+				mau30d: Number(activeRow.mau_30d ?? 0),
+				activeStandalone30d: Number(activeRow.active_standalone_30d ?? 0),
+			},
+			appInstalls: {
+				total: Number(installRow.total ?? 0),
+				newLast7d: Number(installRow.new_last_7d ?? 0),
+				newLast30d: Number(installRow.new_last_30d ?? 0),
+				byPlatform: {
+					ios: Number(installRow.ios ?? 0),
+					android: Number(installRow.android ?? 0),
+					desktop: Number(installRow.desktop ?? 0),
+				},
+			},
+			dailySeries,
+			catalogSnapshot: {
+				approvedProductsTotal,
+				approvedByScore,
+				pendingReviewProducts,
+				storesTotal: Number(storesCountRows[0]?.value ?? 0),
+				categoriesTotal: Number(categoriesCountRows[0]?.value ?? 0),
+				pendingStoreSubmissions: Number(pendingSubmissionsRows[0]?.value ?? 0),
+				usersWithFavorites: Number(
+					(favoritesUsersResult.rows[0] as { cnt?: unknown } | undefined)
+						?.cnt ?? 0,
+				),
+				usersWithExcludedIngredients: Number(
+					(excludedUsersResult.rows[0] as { cnt?: unknown } | undefined)?.cnt ??
+						0,
+				),
+			},
 		};
 	});
-
-	return {
-		asOfDate,
-		timezone: ANALYTICS_TIMEZONE,
-		registeredUsers: {
-			total: Number(userRow.total ?? 0),
-			newLast7d: Number(userRow.new_last_7d ?? 0),
-			newLast30d: Number(userRow.new_last_30d ?? 0),
-			onboardedCount: Number(userRow.onboarded_count ?? 0),
-		},
-		activeUsers: {
-			dauToday: Number(activeRow.dau_today ?? 0),
-			dauYesterday: Number(activeRow.dau_yesterday ?? 0),
-			wau7d: Number(activeRow.wau_7d ?? 0),
-			mau30d: Number(activeRow.mau_30d ?? 0),
-			activeStandalone30d: Number(activeRow.active_standalone_30d ?? 0),
-		},
-		appInstalls: {
-			total: Number(installRow.total ?? 0),
-			newLast7d: Number(installRow.new_last_7d ?? 0),
-			newLast30d: Number(installRow.new_last_30d ?? 0),
-			byPlatform: {
-				ios: Number(installRow.ios ?? 0),
-				android: Number(installRow.android ?? 0),
-				desktop: Number(installRow.desktop ?? 0),
-			},
-		},
-		dailySeries,
-		catalogSnapshot: {
-			approvedProductsTotal,
-			approvedByScore,
-			pendingReviewProducts,
-			storesTotal: Number(storesCountRows[0]?.value ?? 0),
-			categoriesTotal: Number(categoriesCountRows[0]?.value ?? 0),
-			pendingStoreSubmissions: Number(pendingSubmissionsRows[0]?.value ?? 0),
-			usersWithFavorites: Number(
-				(favoritesUsersResult.rows[0] as { cnt?: unknown } | undefined)?.cnt ??
-					0,
-			),
-			usersWithExcludedIngredients: Number(
-				(excludedUsersResult.rows[0] as { cnt?: unknown } | undefined)?.cnt ??
-					0,
-			),
-		},
-	};
-});

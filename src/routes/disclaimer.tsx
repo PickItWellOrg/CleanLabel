@@ -7,6 +7,11 @@ import {
 	LegalSection,
 	type LegalSectionTocItem,
 } from "#/components/landing/landing-legal-layout";
+import {
+	buildLegalPageJsonLd,
+	buildSeoHead,
+	getPublicSsrHeaders,
+} from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 import { getSession } from "#/server/auth-functions";
 
@@ -46,20 +51,26 @@ export const Route = createFileRoute("/disclaimer")({
 			return { isSignedIn: false };
 		}
 	},
+	headers: ({ loaderData }) =>
+		getPublicSsrHeaders(Boolean(loaderData?.isSignedIn)),
 	gcTime: 0,
 	preloadGcTime: 0,
 	preloadStaleTime: 5_000,
-	head: () => ({
-		meta: [
-			{
-				title: m.disclaimer_meta_title(),
-			},
-			{
-				name: "description",
-				content: m.disclaimer_meta_description(),
-			},
-		],
-	}),
+	head: () => {
+		const title = m.disclaimer_meta_title();
+		const description = m.disclaimer_meta_description();
+		return buildSeoHead({
+			title,
+			description,
+			pathname: "/disclaimer",
+			jsonLd: buildLegalPageJsonLd({
+				title,
+				description,
+				pathname: "/disclaimer",
+				breadcrumbLabel: m.disclaimer_breadcrumb(),
+			}),
+		});
+	},
 	component: DisclaimerPage,
 });
 

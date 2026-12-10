@@ -38,6 +38,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { useImageUploadMutation } from "#/hooks/use-image-upload-mutation";
 import { getLocalizedServerError } from "#/lib/i18n";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import { productDetailsQueryOptions } from "#/queries/product-queries";
@@ -45,7 +46,7 @@ import { storesQueryOptions } from "#/queries/store-queries";
 import { submitProductStore } from "#/server/store-submission-functions";
 
 export const Route = createFileRoute(
-	"/_protected/_public/products/$productId_/add-store",
+	"/_protected/app/products/$productId_/add-store",
 )({
 	loader: async ({ context: { queryClient }, params: { productId } }) => {
 		await Promise.all([
@@ -59,6 +60,11 @@ export const Route = createFileRoute(
 			}),
 		]);
 	},
+	head: () =>
+		buildSeoHead({
+			title: m.app_add_store_meta_title(),
+			noindex: true,
+		}),
 	component: AddStoreToProductPage,
 });
 
@@ -135,7 +141,7 @@ function AddStoreToProductPage() {
 								asChild
 								className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
 							>
-								<Link to="/">{m.product_return_home()}</Link>
+								<Link to="/app">{m.product_return_home()}</Link>
 							</Button>
 						</EmptyContent>
 					</Empty>

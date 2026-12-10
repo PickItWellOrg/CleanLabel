@@ -26,11 +26,12 @@ import {
 	EmptyDescription,
 	EmptyHeader,
 } from "#/components/ui/empty";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import { homeQueryOptions } from "#/queries/home-queries";
 
-export const Route = createFileRoute("/_protected/_public/")({
+export const Route = createFileRoute("/_protected/app/")({
 	validateSearch: (search: Record<string, unknown>): { storeId?: string } => {
 		return {
 			storeId: typeof search.storeId === "string" ? search.storeId : undefined,
@@ -41,6 +42,11 @@ export const Route = createFileRoute("/_protected/_public/")({
 		await queryClient.query({
 			...homeQueryOptions(storeId),
 			staleTime: "static",
+		}),
+	head: () =>
+		buildSeoHead({
+			title: m.app_home_meta_title(),
+			noindex: true,
 		}),
 	component: Home,
 });
@@ -57,7 +63,7 @@ function Home() {
 
 	const handleStoreSelect = (newStoreId: string) => {
 		navigate({
-			to: "/",
+			to: "/app",
 			search: { storeId: newStoreId === "all" ? undefined : newStoreId },
 			resetScroll: false,
 			viewTransition: false,
@@ -238,7 +244,7 @@ function Home() {
 								{m.home_categories_heading()}
 							</h2>
 							<Link
-								to="/search"
+								to="/app/search"
 								search={{ ...(storeId ? { storeId } : {}) }}
 								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
 							>
@@ -251,7 +257,7 @@ function Home() {
 								{data.popularCategories.map((category) => (
 									<Link
 										key={category.id}
-										to="/search"
+										to="/app/search"
 										search={{
 											categoryId: category.id,
 											...(storeId ? { storeId } : {}),
@@ -315,7 +321,7 @@ function Home() {
 							{m.home_recent_heading()}
 						</h2>
 						<Link
-							to="/search"
+							to="/app/search"
 							search={{ ...(storeId ? { storeId } : {}) }}
 							className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
 						>
@@ -364,7 +370,7 @@ function Home() {
 								{m.home_stores_heading()}
 							</h2>
 							<Link
-								to="/stores"
+								to="/app/stores"
 								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
 							>
 								{m.common_all_stores()}

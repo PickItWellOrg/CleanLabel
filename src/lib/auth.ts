@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import {
 	getBetterAuthSecret,
@@ -7,12 +8,51 @@ import {
 	getGoogleClientId,
 	getGoogleClientSecret,
 } from "#/utils/safe-envs";
-import { db } from "@/db/index"; // your drizzle instance
+import { db } from "@/db/index";
+
+function getTrustedOrigins(): string[] {
+	const origins = new Set<string>();
+	try {
+		origins.add(new URL(getBetterAuthUrl()).origin);
+	} catch {
+		// Ignore malformed BETTER_AUTH_URL during static analysis
+	}
+	if (process.env.NODE_ENV === "production") {
+		origins.add("https://pickitwell.ro");
+		origins.add("https://www.pickitwell.ro");
+	}
+	return Array.from(origins);
+}
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg" }),
 	baseURL: getBetterAuthUrl(),
 	secret: getBetterAuthSecret(),
+	trustedOrigins: getTrustedOrigins(),
+	rateLimit: {
+		enabled: process.env.NODE_ENV === "production",
+		window: 60,
+		max: 60,
+		customRules: {
+			"/sign-in/*": {
+				window: 60,
+				max: 10,
+			},
+			"/sign-up/*": {
+				window: 60,
+				max: 5,
+			},
+			"/request-password-reset": {
+				window: 60,
+				max: 5,
+			},
+		},
+	},
+	advanced: {
+		ipAddress: {
+			ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+		},
+	},
 	session: {
 		expiresIn: 60 * 60 * 24 * 30, // 30 days
 		updateAge: 60 * 60 * 24, // Refresh active sessions every 24 hours
@@ -44,6 +84,16 @@ export const auth = betterAuth({
 		},
 	},
 	user: {
+		deleteUser: {
+			enabled: true,
+			beforeDelete: async (user) => {
+				if ((user as { role?: string }).role === "admin") {
+					throw new APIError("FORBIDDEN", {
+						message: "Admin accounts cannot be self-deleted.",
+					});
+				}
+			},
+		},
 		additionalFields: {
 			role: {
 				type: "string",

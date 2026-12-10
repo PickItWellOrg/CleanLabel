@@ -38,7 +38,7 @@ export function LandingInfoDialog({
 
 	const activeTopic: InfoModalTopic = topic ?? "contact";
 	const activeConfig = infoModalTopicMap[activeTopic];
-	const appCtaTarget = isSignedIn ? ("/" as const) : ("/signup" as const);
+	const appCtaTarget = isSignedIn ? ("/app" as const) : ("/signup" as const);
 	const appCtaLabel = isSignedIn
 		? m.landing_header_cta_signed_in()
 		: m.landing_final_cta_signed_out();
@@ -223,26 +223,19 @@ export function LandingInfoDialog({
 										);
 									})}
 								</ul>
-								{/* TODO: Confirm client support email before launch */}
 								<p className="text-xs text-muted-foreground">
-									{m.landing_modal_contact_support_email({
-										email: SUPPORT_EMAIL,
-									})}
+									{m
+										.landing_modal_contact_support_email({
+											email: "",
+										})
+										.trim()}{" "}
+									<a
+										href={`mailto:${SUPPORT_EMAIL}`}
+										className="font-bold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44]"
+									>
+										{SUPPORT_EMAIL}
+									</a>
 								</p>
-							</TabsContent>
-
-							<TabsContent value="confidentialitate" className="space-y-3">
-								<p>{m.landing_modal_privacy_p1()}</p>
-								<p>{m.landing_modal_privacy_p2()}</p>
-							</TabsContent>
-
-							<TabsContent value="termeni" className="space-y-3">
-								<p>{m.landing_modal_terms_p1()}</p>
-								<p>{m.landing_modal_terms_p2()}</p>
-							</TabsContent>
-
-							<TabsContent value="cookies" className="space-y-3">
-								<p>{m.landing_modal_cookies_p1()}</p>
 							</TabsContent>
 						</div>
 					</div>

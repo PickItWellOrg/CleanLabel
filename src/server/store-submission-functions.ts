@@ -8,7 +8,7 @@ import {
 	products,
 	stores,
 } from "#/db/app-schema";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware, authMiddleware } from "./auth-functions";
 
 const submitProductStoreSchema = z
 	.object({
@@ -18,7 +18,9 @@ const submitProductStoreSchema = z
 		proofImageUrl: z.string().min(1, "Proof photo is required"),
 	})
 	.refine(
-		(data) => (data.storeId && data.storeId.trim().length > 0) || (data.otherStoreName && data.otherStoreName.trim().length > 0),
+		(data) =>
+			(data.storeId && data.storeId.trim().length > 0) ||
+			(data.otherStoreName && data.otherStoreName.trim().length > 0),
 		{
 			message: "Please choose a store or enter the store name",
 			path: ["storeId"],
@@ -28,9 +30,12 @@ const submitProductStoreSchema = z
 export const submitProductStore = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof submitProductStoreSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
+	.middleware([authMiddleware])
+	.validator((data: z.infer<typeof submitProductStoreSchema>) =>
+		submitProductStoreSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
 		// Verify product exists
 		const product = await db.query.products.findFirst({
@@ -58,19 +63,19 @@ export const submitProductStore = createServerFn({
 	});
 
 const getStoreSubmissionsSchema = z.object({
-	status: z.enum(["pending_review", "approved", "rejected", "all"]).default("pending_review"),
+	status: z
+		.enum(["pending_review", "approved", "rejected", "all"])
+		.default("pending_review"),
 });
 
 export const getStoreSubmissions = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof getStoreSubmissionsSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof getStoreSubmissionsSchema>) =>
+		getStoreSubmissionsSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		const session = await ensureSession();
-		if (session.user.role !== "admin") {
-			throw new Error("Unauthorized");
-		}
-
 		const whereCondition =
 			data.status === "all"
 				? undefined
@@ -92,19 +97,16 @@ export const getStoreSubmissions = createServerFn({
 
 export const getPendingStoreSubmissionsCount = createServerFn({
 	method: "GET",
-}).handler(async () => {
-	const session = await ensureSession();
-	if (session.user.role !== "admin") {
-		return { count: 0 };
-	}
+})
+	.middleware([adminMiddleware])
+	.handler(async () => {
+		const [result] = await db
+			.select({ value: count() })
+			.from(productStoreSubmissions)
+			.where(eq(productStoreSubmissions.status, "pending_review"));
 
-	const [result] = await db
-		.select({ value: count() })
-		.from(productStoreSubmissions)
-		.where(eq(productStoreSubmissions.status, "pending_review"));
-
-	return { count: result?.value ?? 0 };
-});
+		return { count: result?.value ?? 0 };
+	});
 
 const approveStoreSubmissionSchema = z.object({
 	submissionId: z.string(),
@@ -115,12 +117,12 @@ const approveStoreSubmissionSchema = z.object({
 export const approveStoreSubmission = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof approveStoreSubmissionSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
-		if (session.user.role !== "admin") {
-			throw new Error("Unauthorized");
-		}
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof approveStoreSubmissionSchema>) =>
+		approveStoreSubmissionSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
 		const submission = await db.query.productStoreSubmissions.findFirst({
 			where: eq(productStoreSubmissions.id, data.submissionId),
@@ -178,12 +180,12 @@ const rejectStoreSubmissionSchema = z.object({
 export const rejectStoreSubmission = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof rejectStoreSubmissionSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
-		if (session.user.role !== "admin") {
-			throw new Error("Unauthorized");
-		}
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof rejectStoreSubmissionSchema>) =>
+		rejectStoreSubmissionSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
 		await db
 			.update(productStoreSubmissions)

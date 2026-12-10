@@ -42,7 +42,7 @@ export function SearchBar({
 			return;
 		}
 		navigate({
-			to: "/search",
+			to: "/app/search",
 			search: (prev: Record<string, unknown>) => ({
 				...prev,
 				q: nextQuery,

@@ -9,22 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
+import { Route as ConfidentialitateRouteImport } from './routes/confidentialitate'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MetodologieRouteImport } from './routes/metodologie'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ProtectedPublicRouteRouteImport } from './routes/_protected/_public/route'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermeniRouteImport } from './routes/termeni'
 import { Route as ProtectedAdminRouteRouteImport } from './routes/_protected/admin/route'
-import { Route as ProtectedPublicIndexRouteImport } from './routes/_protected/_public/index'
-import { Route as ProtectedPublicAddProductRouteImport } from './routes/_protected/_public/add-product'
-import { Route as ProtectedPublicFavoritesRouteImport } from './routes/_protected/_public/favorites'
-import { Route as ProtectedPublicProfileRouteImport } from './routes/_protected/_public/profile'
-import { Route as ProtectedPublicSearchRouteImport } from './routes/_protected/_public/search'
-import { Route as ProtectedPublicStoresRouteImport } from './routes/_protected/_public/stores'
+import { Route as ProtectedAppRouteRouteImport } from './routes/_protected/app/route'
 import { Route as ProtectedAdminIndexRouteImport } from './routes/_protected/admin/index'
 import { Route as ProtectedAdminAddProductRouteImport } from './routes/_protected/admin/add-product'
 import { Route as ProtectedAdminAllCategoriesRouteImport } from './routes/_protected/admin/all-categories'
@@ -34,12 +34,32 @@ import { Route as ProtectedAdminAllStoresRouteImport } from './routes/_protected
 import { Route as ProtectedAdminCategoryMappingsRouteImport } from './routes/_protected/admin/category-mappings'
 import { Route as ProtectedAdminIngredientMappingsRouteImport } from './routes/_protected/admin/ingredient-mappings'
 import { Route as ProtectedAdminStoreSubmissionsRouteImport } from './routes/_protected/admin/store-submissions'
+import { Route as ProtectedAppIndexRouteImport } from './routes/_protected/app/index'
+import { Route as ProtectedAppFavoritesRouteImport } from './routes/_protected/app/favorites'
+import { Route as ProtectedAppProfileRouteImport } from './routes/_protected/app/profile'
+import { Route as ProtectedAppSearchRouteImport } from './routes/_protected/app/search'
+import { Route as ProtectedAppStoresRouteImport } from './routes/_protected/app/stores'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ProtectedPublicProductsProductIdRouteImport } from './routes/_protected/_public/products/$productId'
-import { Route as ProtectedPublicProductsProductIdAddStoreRouteImport } from './routes/_protected/_public/products/$productId_.add-store'
+import { Route as ProtectedAppProductsProductIdRouteImport } from './routes/_protected/app/products/$productId'
+import { Route as ProtectedAppProductsProductIdAddStoreRouteImport } from './routes/_protected/app/products/$productId_.add-store'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedRouteRoute = ProtectedRouteRouteImport.update({
   id: '/_protected',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialitateRoute = ConfidentialitateRouteImport.update({
+  id: '/confidentialitate',
+  path: '/confidentialitate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisclaimerRoute = DisclaimerRouteImport.update({
@@ -72,51 +92,35 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedPublicRouteRoute = ProtectedPublicRouteRouteImport.update({
-  id: '/_public',
-  getParentRoute: () => ProtectedRouteRoute,
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermeniRoute = TermeniRouteImport.update({
+  id: '/termeni',
+  path: '/termeni',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedAdminRouteRoute = ProtectedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
-const ProtectedPublicIndexRoute = ProtectedPublicIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ProtectedPublicRouteRoute,
-} as any)
-const ProtectedPublicAddProductRoute =
-  ProtectedPublicAddProductRouteImport.update({
-    id: '/add-product',
-    path: '/add-product',
-    getParentRoute: () => ProtectedPublicRouteRoute,
-  } as any)
-const ProtectedPublicFavoritesRoute =
-  ProtectedPublicFavoritesRouteImport.update({
-    id: '/favorites',
-    path: '/favorites',
-    getParentRoute: () => ProtectedPublicRouteRoute,
-  } as any)
-const ProtectedPublicProfileRoute = ProtectedPublicProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => ProtectedPublicRouteRoute,
-} as any)
-const ProtectedPublicSearchRoute = ProtectedPublicSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => ProtectedPublicRouteRoute,
-} as any)
-const ProtectedPublicStoresRoute = ProtectedPublicStoresRouteImport.update({
-  id: '/stores',
-  path: '/stores',
-  getParentRoute: () => ProtectedPublicRouteRoute,
+const ProtectedAppRouteRoute = ProtectedAppRouteRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => ProtectedRouteRoute,
 } as any)
 const ProtectedAdminIndexRoute = ProtectedAdminIndexRouteImport.update({
   id: '/',
@@ -170,39 +174,65 @@ const ProtectedAdminStoreSubmissionsRoute =
     path: '/store-submissions',
     getParentRoute: () => ProtectedAdminRouteRoute,
   } as any)
+const ProtectedAppIndexRoute = ProtectedAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProtectedAppRouteRoute,
+} as any)
+const ProtectedAppFavoritesRoute = ProtectedAppFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => ProtectedAppRouteRoute,
+} as any)
+const ProtectedAppProfileRoute = ProtectedAppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ProtectedAppRouteRoute,
+} as any)
+const ProtectedAppSearchRoute = ProtectedAppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => ProtectedAppRouteRoute,
+} as any)
+const ProtectedAppStoresRoute = ProtectedAppStoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
+  getParentRoute: () => ProtectedAppRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedPublicProductsProductIdRoute =
-  ProtectedPublicProductsProductIdRouteImport.update({
+const ProtectedAppProductsProductIdRoute =
+  ProtectedAppProductsProductIdRouteImport.update({
     id: '/products/$productId',
     path: '/products/$productId',
-    getParentRoute: () => ProtectedPublicRouteRoute,
+    getParentRoute: () => ProtectedAppRouteRoute,
   } as any)
-const ProtectedPublicProductsProductIdAddStoreRoute =
-  ProtectedPublicProductsProductIdAddStoreRouteImport.update({
+const ProtectedAppProductsProductIdAddStoreRoute =
+  ProtectedAppProductsProductIdAddStoreRouteImport.update({
     id: '/products/$productId_/add-store',
     path: '/products/$productId/add-store',
-    getParentRoute: () => ProtectedPublicRouteRoute,
+    getParentRoute: () => ProtectedAppRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof ProtectedPublicIndexRoute
+  '/': typeof IndexRoute
+  '/confidentialitate': typeof ConfidentialitateRoute
+  '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/metodologie': typeof MetodologieRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termeni': typeof TermeniRoute
   '/admin': typeof ProtectedAdminRouteRouteWithChildren
-  '/add-product': typeof ProtectedPublicAddProductRoute
-  '/favorites': typeof ProtectedPublicFavoritesRoute
-  '/profile': typeof ProtectedPublicProfileRoute
-  '/search': typeof ProtectedPublicSearchRoute
-  '/stores': typeof ProtectedPublicStoresRoute
+  '/app': typeof ProtectedAppRouteRouteWithChildren
   '/admin/add-product': typeof ProtectedAdminAddProductRoute
   '/admin/all-categories': typeof ProtectedAdminAllCategoriesRoute
   '/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
@@ -211,25 +241,30 @@ export interface FileRoutesByFullPath {
   '/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/app/favorites': typeof ProtectedAppFavoritesRoute
+  '/app/profile': typeof ProtectedAppProfileRoute
+  '/app/search': typeof ProtectedAppSearchRoute
+  '/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin/': typeof ProtectedAdminIndexRoute
-  '/products/$productId': typeof ProtectedPublicProductsProductIdRoute
-  '/products/$productId/add-store': typeof ProtectedPublicProductsProductIdAddStoreRoute
+  '/app/': typeof ProtectedAppIndexRoute
+  '/app/products/$productId': typeof ProtectedAppProductsProductIdRoute
+  '/app/products/$productId/add-store': typeof ProtectedAppProductsProductIdAddStoreRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof ProtectedPublicIndexRoute
+  '/': typeof IndexRoute
+  '/confidentialitate': typeof ConfidentialitateRoute
+  '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/metodologie': typeof MetodologieRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signup': typeof SignupRoute
-  '/add-product': typeof ProtectedPublicAddProductRoute
-  '/favorites': typeof ProtectedPublicFavoritesRoute
-  '/profile': typeof ProtectedPublicProfileRoute
-  '/search': typeof ProtectedPublicSearchRoute
-  '/stores': typeof ProtectedPublicStoresRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termeni': typeof TermeniRoute
   '/admin/add-product': typeof ProtectedAdminAddProductRoute
   '/admin/all-categories': typeof ProtectedAdminAllCategoriesRoute
   '/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
@@ -238,28 +273,34 @@ export interface FileRoutesByTo {
   '/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/app/favorites': typeof ProtectedAppFavoritesRoute
+  '/app/profile': typeof ProtectedAppProfileRoute
+  '/app/search': typeof ProtectedAppSearchRoute
+  '/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin': typeof ProtectedAdminIndexRoute
-  '/products/$productId': typeof ProtectedPublicProductsProductIdRoute
-  '/products/$productId/add-store': typeof ProtectedPublicProductsProductIdAddStoreRoute
+  '/app': typeof ProtectedAppIndexRoute
+  '/app/products/$productId': typeof ProtectedAppProductsProductIdRoute
+  '/app/products/$productId/add-store': typeof ProtectedAppProductsProductIdAddStoreRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteRouteWithChildren
+  '/confidentialitate': typeof ConfidentialitateRoute
+  '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/metodologie': typeof MetodologieRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signup': typeof SignupRoute
-  '/_protected/_public': typeof ProtectedPublicRouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termeni': typeof TermeniRoute
   '/_protected/admin': typeof ProtectedAdminRouteRouteWithChildren
-  '/_protected/_public/add-product': typeof ProtectedPublicAddProductRoute
-  '/_protected/_public/favorites': typeof ProtectedPublicFavoritesRoute
-  '/_protected/_public/profile': typeof ProtectedPublicProfileRoute
-  '/_protected/_public/search': typeof ProtectedPublicSearchRoute
-  '/_protected/_public/stores': typeof ProtectedPublicStoresRoute
+  '/_protected/app': typeof ProtectedAppRouteRouteWithChildren
   '/_protected/admin/add-product': typeof ProtectedAdminAddProductRoute
   '/_protected/admin/all-categories': typeof ProtectedAdminAllCategoriesRoute
   '/_protected/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
@@ -268,29 +309,34 @@ export interface FileRoutesById {
   '/_protected/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/_protected/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/_protected/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/_protected/app/favorites': typeof ProtectedAppFavoritesRoute
+  '/_protected/app/profile': typeof ProtectedAppProfileRoute
+  '/_protected/app/search': typeof ProtectedAppSearchRoute
+  '/_protected/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/_protected/_public/': typeof ProtectedPublicIndexRoute
   '/_protected/admin/': typeof ProtectedAdminIndexRoute
-  '/_protected/_public/products/$productId': typeof ProtectedPublicProductsProductIdRoute
-  '/_protected/_public/products/$productId_/add-store': typeof ProtectedPublicProductsProductIdAddStoreRoute
+  '/_protected/app/': typeof ProtectedAppIndexRoute
+  '/_protected/app/products/$productId': typeof ProtectedAppProductsProductIdRoute
+  '/_protected/app/products/$productId_/add-store': typeof ProtectedAppProductsProductIdAddStoreRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/confidentialitate'
+    | '/cookies'
     | '/disclaimer'
     | '/forgot-password'
     | '/landing'
     | '/login'
     | '/metodologie'
     | '/reset-password'
+    | '/robots.txt'
     | '/signup'
+    | '/sitemap.xml'
+    | '/termeni'
     | '/admin'
-    | '/add-product'
-    | '/favorites'
-    | '/profile'
-    | '/search'
-    | '/stores'
+    | '/app'
     | '/admin/add-product'
     | '/admin/all-categories'
     | '/admin/all-ingredients'
@@ -299,25 +345,30 @@ export interface FileRouteTypes {
     | '/admin/category-mappings'
     | '/admin/ingredient-mappings'
     | '/admin/store-submissions'
+    | '/app/favorites'
+    | '/app/profile'
+    | '/app/search'
+    | '/app/stores'
     | '/api/auth/$'
     | '/admin/'
-    | '/products/$productId'
-    | '/products/$productId/add-store'
+    | '/app/'
+    | '/app/products/$productId'
+    | '/app/products/$productId/add-store'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/confidentialitate'
+    | '/cookies'
     | '/disclaimer'
     | '/forgot-password'
     | '/landing'
     | '/login'
     | '/metodologie'
     | '/reset-password'
+    | '/robots.txt'
     | '/signup'
-    | '/add-product'
-    | '/favorites'
-    | '/profile'
-    | '/search'
-    | '/stores'
+    | '/sitemap.xml'
+    | '/termeni'
     | '/admin/add-product'
     | '/admin/all-categories'
     | '/admin/all-ingredients'
@@ -326,27 +377,33 @@ export interface FileRouteTypes {
     | '/admin/category-mappings'
     | '/admin/ingredient-mappings'
     | '/admin/store-submissions'
+    | '/app/favorites'
+    | '/app/profile'
+    | '/app/search'
+    | '/app/stores'
     | '/api/auth/$'
     | '/admin'
-    | '/products/$productId'
-    | '/products/$productId/add-store'
+    | '/app'
+    | '/app/products/$productId'
+    | '/app/products/$productId/add-store'
   id:
     | '__root__'
+    | '/'
     | '/_protected'
+    | '/confidentialitate'
+    | '/cookies'
     | '/disclaimer'
     | '/forgot-password'
     | '/landing'
     | '/login'
     | '/metodologie'
     | '/reset-password'
+    | '/robots.txt'
     | '/signup'
-    | '/_protected/_public'
+    | '/sitemap.xml'
+    | '/termeni'
     | '/_protected/admin'
-    | '/_protected/_public/add-product'
-    | '/_protected/_public/favorites'
-    | '/_protected/_public/profile'
-    | '/_protected/_public/search'
-    | '/_protected/_public/stores'
+    | '/_protected/app'
     | '/_protected/admin/add-product'
     | '/_protected/admin/all-categories'
     | '/_protected/admin/all-ingredients'
@@ -355,32 +412,63 @@ export interface FileRouteTypes {
     | '/_protected/admin/category-mappings'
     | '/_protected/admin/ingredient-mappings'
     | '/_protected/admin/store-submissions'
+    | '/_protected/app/favorites'
+    | '/_protected/app/profile'
+    | '/_protected/app/search'
+    | '/_protected/app/stores'
     | '/api/auth/$'
-    | '/_protected/_public/'
     | '/_protected/admin/'
-    | '/_protected/_public/products/$productId'
-    | '/_protected/_public/products/$productId_/add-store'
+    | '/_protected/app/'
+    | '/_protected/app/products/$productId'
+    | '/_protected/app/products/$productId_/add-store'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren
+  ConfidentialitateRoute: typeof ConfidentialitateRoute
+  CookiesRoute: typeof CookiesRoute
   DisclaimerRoute: typeof DisclaimerRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LandingRoute: typeof LandingRoute
   LoginRoute: typeof LoginRoute
   MetodologieRoute: typeof MetodologieRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignupRoute: typeof SignupRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermeniRoute: typeof TermeniRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_protected': {
       id: '/_protected'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ProtectedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialitate': {
+      id: '/confidentialitate'
+      path: '/confidentialitate'
+      fullPath: '/confidentialitate'
+      preLoaderRoute: typeof ConfidentialitateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disclaimer': {
@@ -425,6 +513,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -432,12 +527,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/_public': {
-      id: '/_protected/_public'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof ProtectedPublicRouteRouteImport
-      parentRoute: typeof ProtectedRouteRoute
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termeni': {
+      id: '/termeni'
+      path: '/termeni'
+      fullPath: '/termeni'
+      preLoaderRoute: typeof TermeniRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_protected/admin': {
       id: '/_protected/admin'
@@ -446,47 +548,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminRouteRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
-    '/_protected/_public/': {
-      id: '/_protected/_public/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof ProtectedPublicIndexRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
-    }
-    '/_protected/_public/add-product': {
-      id: '/_protected/_public/add-product'
-      path: '/add-product'
-      fullPath: '/add-product'
-      preLoaderRoute: typeof ProtectedPublicAddProductRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
-    }
-    '/_protected/_public/favorites': {
-      id: '/_protected/_public/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof ProtectedPublicFavoritesRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
-    }
-    '/_protected/_public/profile': {
-      id: '/_protected/_public/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProtectedPublicProfileRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
-    }
-    '/_protected/_public/search': {
-      id: '/_protected/_public/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof ProtectedPublicSearchRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
-    }
-    '/_protected/_public/stores': {
-      id: '/_protected/_public/stores'
-      path: '/stores'
-      fullPath: '/stores'
-      preLoaderRoute: typeof ProtectedPublicStoresRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
+    '/_protected/app': {
+      id: '/_protected/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof ProtectedAppRouteRouteImport
+      parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/admin/': {
       id: '/_protected/admin/'
@@ -551,6 +618,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminStoreSubmissionsRouteImport
       parentRoute: typeof ProtectedAdminRouteRoute
     }
+    '/_protected/app/': {
+      id: '/_protected/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof ProtectedAppIndexRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
+    }
+    '/_protected/app/favorites': {
+      id: '/_protected/app/favorites'
+      path: '/favorites'
+      fullPath: '/app/favorites'
+      preLoaderRoute: typeof ProtectedAppFavoritesRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
+    }
+    '/_protected/app/profile': {
+      id: '/_protected/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof ProtectedAppProfileRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
+    }
+    '/_protected/app/search': {
+      id: '/_protected/app/search'
+      path: '/search'
+      fullPath: '/app/search'
+      preLoaderRoute: typeof ProtectedAppSearchRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
+    }
+    '/_protected/app/stores': {
+      id: '/_protected/app/stores'
+      path: '/stores'
+      fullPath: '/app/stores'
+      preLoaderRoute: typeof ProtectedAppStoresRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -558,48 +660,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/_public/products/$productId': {
-      id: '/_protected/_public/products/$productId'
+    '/_protected/app/products/$productId': {
+      id: '/_protected/app/products/$productId'
       path: '/products/$productId'
-      fullPath: '/products/$productId'
-      preLoaderRoute: typeof ProtectedPublicProductsProductIdRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
+      fullPath: '/app/products/$productId'
+      preLoaderRoute: typeof ProtectedAppProductsProductIdRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
     }
-    '/_protected/_public/products/$productId_/add-store': {
-      id: '/_protected/_public/products/$productId_/add-store'
+    '/_protected/app/products/$productId_/add-store': {
+      id: '/_protected/app/products/$productId_/add-store'
       path: '/products/$productId/add-store'
-      fullPath: '/products/$productId/add-store'
-      preLoaderRoute: typeof ProtectedPublicProductsProductIdAddStoreRouteImport
-      parentRoute: typeof ProtectedPublicRouteRoute
+      fullPath: '/app/products/$productId/add-store'
+      preLoaderRoute: typeof ProtectedAppProductsProductIdAddStoreRouteImport
+      parentRoute: typeof ProtectedAppRouteRoute
     }
   }
 }
-
-interface ProtectedPublicRouteRouteChildren {
-  ProtectedPublicAddProductRoute: typeof ProtectedPublicAddProductRoute
-  ProtectedPublicFavoritesRoute: typeof ProtectedPublicFavoritesRoute
-  ProtectedPublicProfileRoute: typeof ProtectedPublicProfileRoute
-  ProtectedPublicSearchRoute: typeof ProtectedPublicSearchRoute
-  ProtectedPublicStoresRoute: typeof ProtectedPublicStoresRoute
-  ProtectedPublicIndexRoute: typeof ProtectedPublicIndexRoute
-  ProtectedPublicProductsProductIdRoute: typeof ProtectedPublicProductsProductIdRoute
-  ProtectedPublicProductsProductIdAddStoreRoute: typeof ProtectedPublicProductsProductIdAddStoreRoute
-}
-
-const ProtectedPublicRouteRouteChildren: ProtectedPublicRouteRouteChildren = {
-  ProtectedPublicAddProductRoute: ProtectedPublicAddProductRoute,
-  ProtectedPublicFavoritesRoute: ProtectedPublicFavoritesRoute,
-  ProtectedPublicProfileRoute: ProtectedPublicProfileRoute,
-  ProtectedPublicSearchRoute: ProtectedPublicSearchRoute,
-  ProtectedPublicStoresRoute: ProtectedPublicStoresRoute,
-  ProtectedPublicIndexRoute: ProtectedPublicIndexRoute,
-  ProtectedPublicProductsProductIdRoute: ProtectedPublicProductsProductIdRoute,
-  ProtectedPublicProductsProductIdAddStoreRoute:
-    ProtectedPublicProductsProductIdAddStoreRoute,
-}
-
-const ProtectedPublicRouteRouteWithChildren =
-  ProtectedPublicRouteRoute._addFileChildren(ProtectedPublicRouteRouteChildren)
 
 interface ProtectedAdminRouteRouteChildren {
   ProtectedAdminAddProductRoute: typeof ProtectedAdminAddProductRoute
@@ -628,14 +704,38 @@ const ProtectedAdminRouteRouteChildren: ProtectedAdminRouteRouteChildren = {
 const ProtectedAdminRouteRouteWithChildren =
   ProtectedAdminRouteRoute._addFileChildren(ProtectedAdminRouteRouteChildren)
 
+interface ProtectedAppRouteRouteChildren {
+  ProtectedAppFavoritesRoute: typeof ProtectedAppFavoritesRoute
+  ProtectedAppProfileRoute: typeof ProtectedAppProfileRoute
+  ProtectedAppSearchRoute: typeof ProtectedAppSearchRoute
+  ProtectedAppStoresRoute: typeof ProtectedAppStoresRoute
+  ProtectedAppIndexRoute: typeof ProtectedAppIndexRoute
+  ProtectedAppProductsProductIdRoute: typeof ProtectedAppProductsProductIdRoute
+  ProtectedAppProductsProductIdAddStoreRoute: typeof ProtectedAppProductsProductIdAddStoreRoute
+}
+
+const ProtectedAppRouteRouteChildren: ProtectedAppRouteRouteChildren = {
+  ProtectedAppFavoritesRoute: ProtectedAppFavoritesRoute,
+  ProtectedAppProfileRoute: ProtectedAppProfileRoute,
+  ProtectedAppSearchRoute: ProtectedAppSearchRoute,
+  ProtectedAppStoresRoute: ProtectedAppStoresRoute,
+  ProtectedAppIndexRoute: ProtectedAppIndexRoute,
+  ProtectedAppProductsProductIdRoute: ProtectedAppProductsProductIdRoute,
+  ProtectedAppProductsProductIdAddStoreRoute:
+    ProtectedAppProductsProductIdAddStoreRoute,
+}
+
+const ProtectedAppRouteRouteWithChildren =
+  ProtectedAppRouteRoute._addFileChildren(ProtectedAppRouteRouteChildren)
+
 interface ProtectedRouteRouteChildren {
-  ProtectedPublicRouteRoute: typeof ProtectedPublicRouteRouteWithChildren
   ProtectedAdminRouteRoute: typeof ProtectedAdminRouteRouteWithChildren
+  ProtectedAppRouteRoute: typeof ProtectedAppRouteRouteWithChildren
 }
 
 const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
-  ProtectedPublicRouteRoute: ProtectedPublicRouteRouteWithChildren,
   ProtectedAdminRouteRoute: ProtectedAdminRouteRouteWithChildren,
+  ProtectedAppRouteRoute: ProtectedAppRouteRouteWithChildren,
 }
 
 const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
@@ -643,14 +743,20 @@ const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   ProtectedRouteRoute: ProtectedRouteRouteWithChildren,
+  ConfidentialitateRoute: ConfidentialitateRoute,
+  CookiesRoute: CookiesRoute,
   DisclaimerRoute: DisclaimerRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LandingRoute: LandingRoute,
   LoginRoute: LoginRoute,
   MetodologieRoute: MetodologieRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SignupRoute: SignupRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermeniRoute: TermeniRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
@@ -658,10 +764,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

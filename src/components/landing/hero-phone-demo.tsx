@@ -92,17 +92,23 @@ function ProductArtwork({
 	product,
 	iconClassName,
 	imgClassName,
+	fetchPriority,
 }: {
 	product: HeroDemoProduct;
 	iconClassName?: string;
 	imgClassName?: string;
+	fetchPriority?: "high" | "low" | "auto";
 }) {
 	if (product.imageUrl) {
 		return (
 			<img
 				src={product.imageUrl}
 				alt=""
+				width={320}
+				height={428}
 				loading="eager"
+				decoding="async"
+				fetchPriority={fetchPriority}
 				draggable={false}
 				className={cn(
 					"w-full h-full object-cover object-center select-none",
@@ -440,6 +446,11 @@ export function HeroPhoneDemo() {
 																<ProductArtwork
 																	product={item}
 																	iconClassName="w-8 h-8"
+																	fetchPriority={
+																		item.id === featuredProduct.id
+																			? "high"
+																			: undefined
+																	}
 																/>
 																<div className="absolute top-1 left-1 z-10">
 																	<ScoreBadge

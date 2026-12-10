@@ -17,7 +17,8 @@ export function useImageUploadMutation() {
 			const options = {
 				maxSizeMB: 0.8,
 				maxWidthOrHeight: 2048,
-				useWebWorker: true,
+				// Keep compression in-bundle; useWebWorker: true defaults to loading from cdn.jsdelivr.net
+				useWebWorker: false,
 				fileType: "image/jpeg",
 			};
 			const compressedBlob = await imageCompression(file, options);
@@ -26,7 +27,11 @@ export function useImageUploadMutation() {
 			});
 
 			const { uploadUrl, publicUrl } = await getUploadUrlsFn({
-				data: { fileType: "image/jpeg", type },
+				data: {
+					fileType: "image/jpeg",
+					type,
+					fileSize: compressedFile.size,
+				},
 			});
 
 			const response = await fetch(uploadUrl, {

@@ -21,14 +21,11 @@ const config = defineConfig({
 		}),
 		devtools(),
 		tanstackStart(),
-		nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+		nitro(),
 		tailwindcss(),
 		viteReact(),
 		babel({ presets: [reactCompilerPreset()] }),
 	],
-	server: {
-		allowedHosts: ["earmuff-elephant-boney.ngrok-free.dev"],
-	},
 });
 
 export default config;

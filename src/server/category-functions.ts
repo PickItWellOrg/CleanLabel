@@ -22,7 +22,7 @@ import {
 	products,
 	unmappedOffTags,
 } from "#/db/app-schema";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware } from "./auth-functions";
 
 const getCategoriesSchema = z.object({
 	pageIndex: z.number().default(0),
@@ -136,10 +136,11 @@ const addCategorySchema = z.object({
 export const addCategory = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof addCategorySchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof addCategorySchema>) =>
+		addCategorySchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const parentId = data.parentId?.trim() || null;
 		if (parentId) {
 			await assertValidMainCategoryParent(parentId);
@@ -160,7 +161,7 @@ export const addCategory = createServerFn({
 export const getCategory = createServerFn({
 	method: "GET",
 })
-	.validator((data: { id: string }) => data)
+	.validator((data: { id: string }) => categoryIdSchema.parse(data))
 	.handler(async ({ data }) => {
 		const [category] = await db
 			.select()
@@ -185,10 +186,11 @@ const updateCategorySchema = z.object({
 export const updateCategory = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof updateCategorySchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof updateCategorySchema>) =>
+		updateCategorySchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const normalizedParentId =
 			data.parentId === undefined
 				? undefined
@@ -227,7 +229,10 @@ export const updateCategory = createServerFn({
 export const getUnmappedTags = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof getCategoriesSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof getCategoriesSchema>) =>
+		getCategoriesSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
 		const { pageIndex, pageSize, globalFilter } = data;
 		const offset = pageIndex * pageSize;
@@ -264,10 +269,11 @@ const mapOffTagSchema = z.object({
 export const mapOffTagToCategory = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof mapOffTagSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof mapOffTagSchema>) =>
+		mapOffTagSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		await db
 			.insert(offCategoryMappings)
 			.values({
@@ -375,11 +381,11 @@ async function getCategoryDeletionDependencies(
 export const getCategoryDeletionBlockers = createServerFn({
 	method: "GET",
 })
+	.middleware([adminMiddleware])
 	.validator((data: z.infer<typeof categoryIdSchema>) =>
 		categoryIdSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		await ensureSession();
 		return await getCategoryDeletionDependencies(data.id, true);
 	});
 
@@ -390,12 +396,11 @@ const deleteCategorySchema = z.object({
 export const deleteCategory = createServerFn({
 	method: "POST",
 })
+	.middleware([adminMiddleware])
 	.validator((data: z.infer<typeof deleteCategorySchema>) =>
 		deleteCategorySchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const { subcategories, totalProductCount } =
 			await getCategoryDeletionDependencies(data.id, false);
 

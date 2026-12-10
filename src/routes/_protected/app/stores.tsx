@@ -45,6 +45,7 @@ import {
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import {
@@ -71,7 +72,7 @@ const storesSearchSchema = z.object({
 
 type StoresSearch = z.infer<typeof storesSearchSchema>;
 
-export const Route = createFileRoute("/_protected/_public/stores")({
+export const Route = createFileRoute("/_protected/app/stores")({
 	validateSearch: storesSearchSchema,
 	loaderDeps: ({
 		search: { storeId, categoryId, subCategoryId, q, score },
@@ -135,6 +136,11 @@ export const Route = createFileRoute("/_protected/_public/stores")({
 					}),
 		]);
 	},
+	head: () =>
+		buildSeoHead({
+			title: m.app_stores_meta_title(),
+			noindex: true,
+		}),
 	component: StoresPage,
 });
 
@@ -416,20 +422,20 @@ function StoresPage() {
 
 	const updateFilters = (updates: Partial<StoresSearch>) => {
 		navigate({
-			to: "/stores",
+			to: "/app/stores",
 			search: (prev) => ({ ...prev, ...updates }),
 		});
 	};
 
 	const handleSelectAllStores = () => {
 		setStoreSearchQuery("");
-		navigate({ to: "/stores", search: {} });
+		navigate({ to: "/app/stores", search: {} });
 	};
 
 	const handleSelectStore = (storeId: string) => {
 		setStoreSearchQuery("");
 		navigate({
-			to: "/stores",
+			to: "/app/stores",
 			search: (prev) => ({
 				storeId,
 				score: prev.score,
@@ -454,7 +460,7 @@ function StoresPage() {
 	const handleSelectCategory = (storeId: string, categoryId: string) => {
 		const isSameStore = storeId === selectedStore?.id;
 		navigate({
-			to: "/stores",
+			to: "/app/stores",
 			search: (prev) => ({
 				...(isSameStore ? prev : { score: prev.score }),
 				storeId,
@@ -466,7 +472,7 @@ function StoresPage() {
 
 	const handleSelectSubcategory = (parentId: string, subCategoryId: string) => {
 		navigate({
-			to: "/stores",
+			to: "/app/stores",
 			search: (prev) => ({
 				...prev,
 				categoryId: parentId,
@@ -477,7 +483,7 @@ function StoresPage() {
 
 	const clearStoreFilters = () => {
 		navigate({
-			to: "/stores",
+			to: "/app/stores",
 			search: (prev) => ({
 				storeId: prev.storeId,
 			}),

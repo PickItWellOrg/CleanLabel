@@ -27,7 +27,7 @@ export function LandingFooter({
 	const footerLegalLinks = getFooterLegalLinks();
 	const { isStandalone } = usePwaInstall();
 	const hideMarketingLinks = !isLandingPage && isStandalone;
-	const ctaTarget = isSignedIn ? ("/" as const) : ("/signup" as const);
+	const ctaTarget = isSignedIn ? ("/app" as const) : ("/signup" as const);
 	const ctaLabel = isSignedIn
 		? m.landing_header_cta_signed_in()
 		: m.landing_final_cta_signed_out();
@@ -52,7 +52,7 @@ export function LandingFooter({
 							</a>
 						) : (
 							<Link
-								to={hideMarketingLinks ? "/" : "/landing"}
+								to={hideMarketingLinks ? "/app" : "/"}
 								className={brandClassName}
 							>
 								{brandContent}
@@ -101,7 +101,7 @@ export function LandingFooter({
 											</a>
 										) : (
 											<Link
-												to="/landing"
+												to="/"
 												hash={item.hash}
 												className={exploreLinkClassName}
 											>

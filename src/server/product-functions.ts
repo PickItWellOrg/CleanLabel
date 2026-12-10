@@ -21,7 +21,7 @@ import {
 	products,
 } from "#/db/app-schema";
 import { sanitizeHighlightedAdditives } from "#/lib/additive-highlighting";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware } from "./auth-functions";
 
 export const getCategories = createServerFn({
 	method: "GET",
@@ -49,19 +49,19 @@ const addProductSchema = z.object({
 export const addProduct = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof addProductSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof addProductSchema>) =>
+		addProductSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
-		if (
-			session.user.role === "admin" &&
-			(!data.storeIds || data.storeIds.length === 0)
-		) {
+		if (!data.storeIds || data.storeIds.length === 0) {
 			throw new Error("At least one store is required.");
 		}
 
 		const highlightedAdditives =
-			session.user.role === "admin" && data.highlightedAdditives !== undefined
+			data.highlightedAdditives !== undefined
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
@@ -123,9 +123,11 @@ const getProductsSchema = z.object({
 export const getAllProducts = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof getProductsSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof getProductsSchema>) =>
+		getProductsSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
 		const {
 			pageIndex,
 			pageSize,
@@ -232,12 +234,14 @@ export const getAllProducts = createServerFn({
 		};
 	});
 
+const productIdSchema = z.string().min(1);
+
 export const getProductById = createServerFn({
 	method: "GET",
 })
-	.validator((productId: string) => productId)
+	.middleware([adminMiddleware])
+	.validator((productId: string) => productIdSchema.parse(productId))
 	.handler(async ({ data: productId }) => {
-		await ensureSession();
 		const product = await db.query.products.findFirst({
 			where: eq(products.id, productId),
 			with: {
@@ -270,16 +274,17 @@ const updateProductSchema = z.object({
 export const updateProduct = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof updateProductSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof updateProductSchema>) =>
+		updateProductSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		const session = await ensureSession();
-
 		if (!data.storeIds || data.storeIds.length === 0) {
 			throw new Error("At least one store is required.");
 		}
 
 		const highlightedAdditives =
-			session.user.role === "admin" && data.highlightedAdditives !== undefined
+			data.highlightedAdditives !== undefined
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
@@ -351,7 +356,7 @@ export const updateProduct = createServerFn({
 export const getProductDetailsById = createServerFn({
 	method: "GET",
 })
-	.validator((productId: string) => productId)
+	.validator((productId: string) => productIdSchema.parse(productId))
 	.handler(async ({ data: productId }) => {
 		const product = await db.query.products.findFirst({
 			where: (products, { eq }) => eq(products.id, productId),
@@ -382,16 +387,17 @@ export const getProductDetailsById = createServerFn({
 	});
 
 const deleteProductSchema = z.object({
-	id: z.string(),
+	id: z.string().min(1),
 });
 
 export const deleteProduct = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof deleteProductSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof deleteProductSchema>) =>
+		deleteProductSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		await db.delete(products).where(eq(products.id, data.id));
 
 		return { success: true };
@@ -400,7 +406,7 @@ export const deleteProduct = createServerFn({
 export const getProductAlternatives = createServerFn({
 	method: "GET",
 })
-	.validator((productId: string) => productId)
+	.validator((productId: string) => productIdSchema.parse(productId))
 	.handler(async ({ data: productId }) => {
 		const product = await db.query.products.findFirst({
 			where: eq(products.id, productId),

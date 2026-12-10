@@ -34,7 +34,6 @@ import { ProductCard } from "#/components/home/product-card";
 import { LanguageSwitcher } from "#/components/language-switcher";
 import {
 	AlertDialog,
-	AlertDialogAction,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
@@ -81,16 +80,23 @@ import { FacebookIcon, InstagramIcon } from "#/components/ui/social-icons";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
 import { usePwaInstall } from "#/lib/pwa-install";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import { ingredientsQueryOptions } from "#/queries/ingredient-queries";
 import {
+	userAccountInfoQueryOptions,
 	userExcludedIngredientsQueryOptions,
 	userFavoriteProductsQueryOptions,
 } from "#/queries/profile-queries";
 import { toggleExcludedIngredient } from "#/server/profile-functions";
 
-export const Route = createFileRoute("/_protected/_public/profile")({
+export const Route = createFileRoute("/_protected/app/profile")({
+	head: () =>
+		buildSeoHead({
+			title: m.app_profile_meta_title(),
+			noindex: true,
+		}),
 	component: ProfilePage,
 });
 
@@ -145,7 +151,7 @@ function getCommunityLinks() {
 			id: "instagram",
 			label: "Instagram",
 			description: m.profile_community_instagram_desc(),
-			href: "https://www.instagram.com/pickitwell?obrf=bDU5MWdqY3VjaTE4",
+			href: "https://www.instagram.com/pickitwell",
 			Icon: InstagramIcon,
 			iconStyle:
 				"bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/50",
@@ -203,12 +209,17 @@ function ProfilePage() {
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 	const [isSavingName, setIsSavingName] = useState(false);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
+	const [deletePassword, setDeletePassword] = useState("");
+	const [deleteError, setDeleteError] = useState<string | null>(null);
+	const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+	const [requiresFreshSession, setRequiresFreshSession] = useState(false);
 
 	const [draftFirstName, setDraftFirstName] = useState("");
 	const [draftLastName, setDraftLastName] = useState("");
 
 	const firstNameInputId = useId();
 	const lastNameInputId = useId();
+	const deletePasswordInputId = useId();
 	const favoritesTrackRef = useRef<HTMLDivElement>(null);
 
 	const scrollFavoritesBy = (direction: "prev" | "next") => {
@@ -232,6 +243,11 @@ function ProfilePage() {
 			pageSize: 1000,
 		}),
 	);
+
+	const { data: accountInfo } = useQuery({
+		...userAccountInfoQueryOptions(),
+		enabled: user.role !== "admin",
+	});
 
 	const toggleIngredientFn = useServerFn(toggleExcludedIngredient);
 
@@ -348,9 +364,68 @@ function ProfilePage() {
 		}
 	};
 
-	const handleConfirmDeleteAccount = () => {
-		setIsDeleteDialogOpen(false);
-		toast.info(m.profile_toast_delete_soon());
+	const handleDeleteDialogOpenChange = (open: boolean) => {
+		if (isDeletingAccount) return;
+		setIsDeleteDialogOpen(open);
+		if (!open) {
+			setDeletePassword("");
+			setDeleteError(null);
+			setRequiresFreshSession(false);
+		}
+	};
+
+	const handleConfirmDeleteAccount = async () => {
+		if (isDeletingAccount) return;
+		setDeleteError(null);
+
+		if (accountInfo?.hasPassword && !deletePassword.trim()) {
+			setDeleteError(m.profile_delete_password_required());
+			return;
+		}
+
+		setIsDeletingAccount(true);
+		try {
+			const result = await authClient.deleteUser(
+				accountInfo?.hasPassword ? { password: deletePassword } : undefined,
+			);
+			if (result?.error) {
+				const code = result.error.code?.toUpperCase();
+				if (code === "SESSION_EXPIRED") {
+					setRequiresFreshSession(true);
+					setDeleteError(m.auth_error_session_expired());
+				} else {
+					const message = getLocalizedAuthError(
+						result.error,
+						m.profile_toast_delete_failed(),
+					);
+					setDeleteError(message);
+					toast.error(message);
+				}
+				setIsDeletingAccount(false);
+				return;
+			}
+
+			queryClient.clear();
+			toast.success(m.profile_toast_delete_success());
+			window.location.assign("/");
+		} catch {
+			const fallback = m.profile_toast_delete_failed();
+			setDeleteError(fallback);
+			toast.error(fallback);
+			setIsDeletingAccount(false);
+		}
+	};
+
+	const handleReauthenticateForDelete = async () => {
+		setIsDeletingAccount(true);
+		try {
+			await authClient.signOut();
+		} finally {
+			queryClient.clear();
+			window.location.assign(
+				`/login?redirect=${encodeURIComponent("/app/profile")}`,
+			);
+		}
 	};
 
 	return (
@@ -447,7 +522,7 @@ function ProfilePage() {
 							variant="ghost"
 							className="h-auto gap-2 rounded-full bg-[#FBF4E6]/12 hover:bg-[#FBF4E6]/20 border border-[#FBF4E6]/20 px-3.5 py-1.5 text-xs font-semibold text-[#FCE8C6] hover:text-[#FCE8C6]"
 						>
-							<Link to="/favorites">
+							<Link to="/app/favorites">
 								<Heart
 									className="size-3.5 fill-rose-400 text-rose-300"
 									aria-hidden="true"
@@ -533,7 +608,7 @@ function ProfilePage() {
 							</div>
 
 							<Link
-								to="/favorites"
+								to="/app/favorites"
 								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors shrink-0"
 							>
 								{m.common_see_all()}
@@ -636,7 +711,7 @@ function ProfilePage() {
 									asChild
 									className="h-auto gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540] shrink-0"
 								>
-									<Link to="/search">
+									<Link to="/app/search">
 										<span>{m.profile_browse_products()}</span>
 										<ChevronRight className="size-3.5" aria-hidden="true" />
 									</Link>
@@ -1074,26 +1149,28 @@ function ProfilePage() {
 								<span>{m.profile_logout()}</span>
 							</Button>
 
-							<Card className="flex-row items-center justify-between gap-3 rounded-2xl border-rose-200/70 dark:border-rose-900/40 bg-rose-50/40 dark:bg-rose-950/15 px-4 py-3.5 shadow-none">
-								<div className="min-w-0">
-									<p className="text-xs font-bold text-rose-800 dark:text-rose-300">
-										{m.profile_delete_account_title()}
-									</p>
-									<p className="text-[11px] text-rose-700/80 dark:text-rose-300/75 mt-0.5">
-										{m.profile_delete_account_desc()}
-									</p>
-								</div>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={() => setIsDeleteDialogOpen(true)}
-									className="h-auto min-h-9 px-3 py-1.5 rounded-xl bg-white dark:bg-[#16221C] border-rose-200 dark:border-rose-800/60 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-700 shadow-none shrink-0 focus-visible:ring-rose-600"
-								>
-									<Trash2 className="size-3.5" aria-hidden="true" />
-									<span>{m.profile_delete_btn()}</span>
-								</Button>
-							</Card>
+							{!isAdmin && (
+								<Card className="flex-row items-center justify-between gap-3 rounded-2xl border-rose-200/70 dark:border-rose-900/40 bg-rose-50/40 dark:bg-rose-950/15 px-4 py-3.5 shadow-none">
+									<div className="min-w-0">
+										<p className="text-xs font-bold text-rose-800 dark:text-rose-300">
+											{m.profile_delete_account_title()}
+										</p>
+										<p className="text-[11px] text-rose-700/80 dark:text-rose-300/75 mt-0.5">
+											{m.profile_delete_account_desc()}
+										</p>
+									</div>
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										onClick={() => handleDeleteDialogOpenChange(true)}
+										className="h-auto min-h-9 px-3 py-1.5 rounded-xl bg-white dark:bg-[#16221C] border-rose-200 dark:border-rose-800/60 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-700 shadow-none shrink-0 focus-visible:ring-rose-600"
+									>
+										<Trash2 className="size-3.5" aria-hidden="true" />
+										<span>{m.profile_delete_btn()}</span>
+									</Button>
+								</Card>
+							)}
 						</section>
 					</div>
 				</div>
@@ -1174,7 +1251,7 @@ function ProfilePage() {
 			{/* Delete Account Confirmation AlertDialog */}
 			<AlertDialog
 				open={isDeleteDialogOpen}
-				onOpenChange={setIsDeleteDialogOpen}
+				onOpenChange={handleDeleteDialogOpenChange}
 			>
 				<AlertDialogContent className="sm:max-w-md rounded-2xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] p-5 sm:p-6 text-[#1B3328] dark:text-[#EDF2EE]">
 					<AlertDialogHeader className="text-left sm:place-items-start">
@@ -1193,17 +1270,85 @@ function ProfilePage() {
 						</div>
 					</AlertDialogHeader>
 
+					{requiresFreshSession ? (
+						<div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 space-y-2">
+							<p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+								{m.profile_delete_fresh_session_title()}
+							</p>
+							<p className="text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">
+								{m.profile_delete_fresh_session_desc()}
+							</p>
+						</div>
+					) : accountInfo?.hasPassword ? (
+						<div className="mt-2 space-y-1.5">
+							<Label
+								htmlFor={deletePasswordInputId}
+								className="block text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+							>
+								{m.profile_delete_password_label()}
+							</Label>
+							<Input
+								id={deletePasswordInputId}
+								type="password"
+								autoComplete="current-password"
+								disabled={isDeletingAccount}
+								value={deletePassword}
+								onChange={(e) => {
+									setDeletePassword(e.target.value);
+									if (deleteError) setDeleteError(null);
+								}}
+								placeholder={m.profile_delete_password_placeholder()}
+								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] text-base pointer-fine:md:text-sm text-[#1B3328] dark:text-[#EDF2EE] shadow-none focus-visible:border-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500/25"
+							/>
+							{deleteError && (
+								<p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+									{deleteError}
+								</p>
+							)}
+						</div>
+					) : (
+						<div className="mt-2 space-y-1.5">
+							<p className="text-xs text-[#5C665E] dark:text-[#9AA89E]">
+								{m.profile_delete_google_note()}
+							</p>
+							{deleteError && (
+								<p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+									{deleteError}
+								</p>
+							)}
+						</div>
+					)}
+
 					<AlertDialogFooter className="mt-2">
-						<AlertDialogCancel className="h-auto min-h-10 px-4 py-2 rounded-xl border-[#EAE4D7] dark:border-[#2B3D33] bg-[#FAF8F5] dark:bg-[#1E2C25] text-xs font-bold text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#25362D] shadow-none">
+						<AlertDialogCancel
+							disabled={isDeletingAccount}
+							className="h-auto min-h-10 px-4 py-2 rounded-xl border-[#EAE4D7] dark:border-[#2B3D33] bg-[#FAF8F5] dark:bg-[#1E2C25] text-xs font-bold text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#25362D] shadow-none"
+						>
 							{m.profile_delete_keep()}
 						</AlertDialogCancel>
-						<AlertDialogAction
-							variant="destructive"
-							onClick={handleConfirmDeleteAccount}
-							className="h-auto min-h-10 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-none"
-						>
-							{m.profile_delete_confirm()}
-						</AlertDialogAction>
+						{requiresFreshSession ? (
+							<Button
+								type="button"
+								variant="destructive"
+								disabled={isDeletingAccount}
+								onClick={handleReauthenticateForDelete}
+								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-none"
+							>
+								{m.profile_delete_reauth_btn()}
+							</Button>
+						) : (
+							<Button
+								type="button"
+								variant="destructive"
+								disabled={isDeletingAccount}
+								onClick={handleConfirmDeleteAccount}
+								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-none"
+							>
+								{isDeletingAccount
+									? m.profile_delete_deleting()
+									: m.profile_delete_confirm()}
+							</Button>
+						)}
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

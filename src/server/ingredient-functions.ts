@@ -9,7 +9,7 @@ import {
 	products,
 	unmappedOffIngredients,
 } from "#/db/app-schema";
-import { ensureSession } from "./auth-functions";
+import { adminMiddleware } from "./auth-functions";
 
 const getIngredientsSchema = z.object({
 	pageIndex: z.number().default(0),
@@ -20,7 +20,9 @@ const getIngredientsSchema = z.object({
 export const getIngredients = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof getIngredientsSchema>) => data)
+	.validator((data: z.input<typeof getIngredientsSchema>) =>
+		getIngredientsSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
 		const { pageIndex, pageSize, globalFilter } = data;
 		const offset = pageIndex * pageSize;
@@ -57,10 +59,11 @@ const addIngredientSchema = z.object({
 export const addIngredient = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof addIngredientSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof addIngredientSchema>) =>
+		addIngredientSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const [newIngredient] = await db
 			.insert(ingredients)
 			.values({
@@ -72,10 +75,14 @@ export const addIngredient = createServerFn({
 		return newIngredient;
 	});
 
+const ingredientIdSchema = z.object({
+	id: z.string().min(1),
+});
+
 export const getIngredient = createServerFn({
 	method: "GET",
 })
-	.validator((data: { id: string }) => data)
+	.validator((data: { id: string }) => ingredientIdSchema.parse(data))
 	.handler(async ({ data }) => {
 		const [ingredient] = await db
 			.select()
@@ -99,10 +106,11 @@ const updateIngredientSchema = z.object({
 export const updateIngredient = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof updateIngredientSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof updateIngredientSchema>) =>
+		updateIngredientSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		const [updatedIngredient] = await db
 			.update(ingredients)
 			.set({
@@ -118,7 +126,10 @@ export const updateIngredient = createServerFn({
 export const getUnmappedIngredients = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof getIngredientsSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof getIngredientsSchema>) =>
+		getIngredientsSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
 		const { pageIndex, pageSize, globalFilter } = data;
 		const offset = pageIndex * pageSize;
@@ -155,10 +166,11 @@ const mapOffIngredientSchema = z.object({
 export const mapOffIngredientToIngredient = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof mapOffIngredientSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof mapOffIngredientSchema>) =>
+		mapOffIngredientSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		await db
 			.insert(offIngredientMappings)
 			.values({
@@ -198,16 +210,17 @@ export const mapOffIngredientToIngredient = createServerFn({
 	});
 
 const deleteIngredientSchema = z.object({
-	id: z.string(),
+	id: z.string().min(1),
 });
 
 export const deleteIngredient = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof deleteIngredientSchema>) => data)
+	.middleware([adminMiddleware])
+	.validator((data: z.infer<typeof deleteIngredientSchema>) =>
+		deleteIngredientSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
-		await ensureSession();
-
 		await db.delete(ingredients).where(eq(ingredients.id, data.id));
 
 		return { success: true };

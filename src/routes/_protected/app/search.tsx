@@ -46,6 +46,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import {
@@ -72,7 +73,7 @@ const searchSchema = z.object({
 
 type SearchSchema = z.infer<typeof searchSchema>;
 
-export const Route = createFileRoute("/_protected/_public/search")({
+export const Route = createFileRoute("/_protected/app/search")({
 	validateSearch: searchSchema,
 	loaderDeps: ({
 		search: { q, storeId, categoryId, subCategoryIds, score },
@@ -124,6 +125,11 @@ export const Route = createFileRoute("/_protected/_public/search")({
 					}),
 		]);
 	},
+	head: () =>
+		buildSeoHead({
+			title: m.app_search_meta_title(),
+			noindex: true,
+		}),
 	component: SearchPage,
 });
 
@@ -262,7 +268,7 @@ function SearchPage() {
 
 	const updateFilters = (updates: Partial<SearchSchema>) => {
 		navigate({
-			to: "/search",
+			to: "/app/search",
 			search: (prev) => ({ ...prev, ...updates }),
 		});
 	};
@@ -275,7 +281,7 @@ function SearchPage() {
 	};
 
 	const clearFilters = () => {
-		navigate({ to: "/search", search: {} });
+		navigate({ to: "/app/search", search: {} });
 	};
 
 	const handleSelectAllCategories = () => {

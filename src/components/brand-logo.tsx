@@ -9,6 +9,7 @@ interface BrandLogoProps {
 	size?: "xs" | "sm" | "md" | "lg";
 	alt?: string;
 	loading?: "eager" | "lazy";
+	fetchPriority?: "high" | "low" | "auto";
 	className?: string;
 }
 
@@ -38,16 +39,18 @@ export function BrandLogo({
 	size = "md",
 	alt = "PickItWell",
 	loading = "eager",
+	fetchPriority,
 	className,
 }: BrandLogoProps) {
 	if (surface === "dark") {
 		return (
 			<img
-				src="/pickitwell-logo.png"
+				src="/pickitwell-logo.webp"
 				alt={alt}
-				width={524}
-				height={292}
+				width={320}
+				height={179}
 				loading={loading}
+				fetchPriority={fetchPriority}
 				decoding="async"
 				className={cn(
 					DARK_IMG_SIZE[size],
@@ -67,11 +70,12 @@ export function BrandLogo({
 			)}
 		>
 			<img
-				src="/pickitwell-logo.png"
+				src="/pickitwell-logo.webp"
 				alt={alt}
-				width={524}
-				height={292}
+				width={320}
+				height={179}
 				loading={loading}
+				fetchPriority={fetchPriority}
 				decoding="async"
 				className={cn(ADAPTIVE_IMG_SIZE[size], "w-auto object-contain")}
 			/>

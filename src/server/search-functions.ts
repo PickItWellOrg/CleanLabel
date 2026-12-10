@@ -150,7 +150,9 @@ function toCompactSearchCardItem(
 export const getSearchResults = createServerFn({
 	method: "GET",
 })
-	.validator((data: z.infer<typeof searchOptionsSchema>) => data)
+	.validator((data: z.input<typeof searchOptionsSchema>) =>
+		searchOptionsSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
 		const whereClause = await buildSearchWhereConditions(data);
 

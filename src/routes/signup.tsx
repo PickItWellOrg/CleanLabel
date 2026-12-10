@@ -17,6 +17,7 @@ import {
 import { AuthShell } from "#/components/auth/auth-shell";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
+import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 import { sessionQueryOptions } from "#/queries/auth-queries";
 
@@ -35,6 +36,11 @@ export const Route = createFileRoute("/signup")({
 			});
 		}
 	},
+	head: () =>
+		buildSeoHead({
+			title: m.auth_signup_meta_title(),
+			noindex: true,
+		}),
 	component: Signup,
 });
 
@@ -179,6 +185,24 @@ function Signup() {
 						/>
 					)}
 				</form.Subscribe>
+
+				<p className="pt-1.5 text-center text-[11px] leading-relaxed text-[#5C665E] dark:text-[#9AA89E]">
+					{m.auth_signup_legal_prefix()}{" "}
+					<Link
+						to="/termeni"
+						className="font-semibold text-[#1B4332] dark:text-emerald-300 underline underline-offset-2"
+					>
+						{m.auth_signup_legal_terms()}
+					</Link>{" "}
+					{m.auth_signup_legal_and()}{" "}
+					<Link
+						to="/confidentialitate"
+						className="font-semibold text-[#1B4332] dark:text-emerald-300 underline underline-offset-2"
+					>
+						{m.auth_signup_legal_privacy()}
+					</Link>
+					.
+				</p>
 			</form>
 		</AuthShell>
 	);
