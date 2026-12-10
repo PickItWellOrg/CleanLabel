@@ -11,6 +11,7 @@ import {
 } from "#/lib/analytics-client";
 import { hasLocaleCookie, isAppLocale } from "#/lib/i18n";
 import { usePwaInstall } from "#/lib/pwa-install";
+import { buildSeoHead } from "#/lib/seo";
 import { getLocale, setLocale } from "#/paraglide/runtime.js";
 import { sessionQueryOptions } from "#/queries/auth-queries";
 import { recordClientPresence } from "#/server/analytics-functions";
@@ -32,6 +33,11 @@ export const Route = createFileRoute("/_protected")({
 
 		return { session };
 	},
+	head: () =>
+		buildSeoHead({
+			title: "PickItWell",
+			noindex: true,
+		}),
 
 	component: RouteComponent,
 });

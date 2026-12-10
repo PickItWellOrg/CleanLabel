@@ -9,37 +9,39 @@ import { Heart, Home, Search, Store, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "#/components/brand-logo";
 import { LanguageSwitcher } from "#/components/language-switcher";
+import { NotFound } from "#/components/NotFound";
 import { Onboarding } from "#/components/Onboarding";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 
-export const Route = createFileRoute("/_protected/_public")({
+export const Route = createFileRoute("/_protected/app")({
+	notFoundComponent: () => <NotFound embedded />,
 	component: RouteComponent,
 });
 
 function getNavItems() {
 	return [
-		{ to: "/" as const, label: m.nav_home(), Icon: Home, exact: true },
+		{ to: "/app" as const, label: m.nav_home(), Icon: Home, exact: true },
 		{
-			to: "/search" as const,
+			to: "/app/search" as const,
 			label: m.nav_search(),
 			Icon: Search,
 			exact: false,
 		},
 		{
-			to: "/favorites" as const,
+			to: "/app/favorites" as const,
 			label: m.nav_favorites(),
 			Icon: Heart,
 			exact: false,
 		},
 		{
-			to: "/stores" as const,
+			to: "/app/stores" as const,
 			label: m.nav_stores(),
 			Icon: Store,
 			exact: false,
 		},
 		{
-			to: "/profile" as const,
+			to: "/app/profile" as const,
 			label: m.nav_profile(),
 			Icon: User,
 			exact: false,
@@ -150,10 +152,10 @@ function RouteComponent() {
 			<header className="hidden md:block sticky top-0 z-40 bg-[#1B4332]/95 dark:bg-[#112A1F]/95 backdrop-blur-md border-b border-[#FCE8C6]/12">
 				<div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
 					<Link
-						to="/"
+						to="/app"
 						className="inline-flex items-center rounded-lg px-0.5 py-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8AB54]"
 					>
-						<BrandLogo surface="dark" size="lg" />
+						<BrandLogo surface="dark" size="lg" fetchPriority="high" />
 					</Link>
 
 					<div className="flex items-center gap-3">

@@ -6,6 +6,8 @@ import {
 	useLocation,
 } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { buildSeoHead } from "#/lib/seo";
+import { m } from "#/paraglide/messages.js";
 import { pendingStoreSubmissionsCountQueryOptions } from "#/queries/store-submission-queries";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/_protected/admin")({
 	beforeLoad: ({ context }) => {
 		if (context.session.user.role !== "admin") {
 			throw redirect({
-				to: "/",
+				to: "/app",
 			});
 		}
 	},
@@ -37,6 +39,11 @@ export const Route = createFileRoute("/_protected/admin")({
 			staleTime: "static",
 		});
 	},
+	head: () =>
+		buildSeoHead({
+			title: m.admin_meta_title(),
+			noindex: true,
+		}),
 	component: RouteComponent,
 });
 
@@ -122,7 +129,7 @@ function RouteComponent() {
 					{
 						title: "Ingredient Mappings",
 						url: "/admin/ingredient-mappings",
-						isActive: location.pathname === "/admin/add-ingredient",
+						isActive: location.pathname === "/admin/ingredient-mappings",
 					},
 				],
 			},

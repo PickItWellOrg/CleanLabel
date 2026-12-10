@@ -1,3 +1,8 @@
+/*
+ * Unused Open Food Facts (OFF) server functions preserved on disk for reference
+ * until the dedicated OFF-removal cleanup. Commented out so TanStack Start does
+ * not expose live unauthenticated RPC endpoints in production.
+ *
 import { createServerFn } from "@tanstack/react-start";
 import { eq, sql } from "drizzle-orm";
 import { db } from "#/db";
@@ -82,8 +87,7 @@ export const processBarcodeScan = createServerFn({
 		try {
 			const response = await fetch(url, {
 				headers: {
-					"User-Agent":
-						"PickItWellApp - Web - Version 1.0 (serbandavid83@gmail.com)",
+					"User-Agent": "PickItWellApp - Web - Version 1.0 (hello@pickitwell.ro)",
 				},
 			});
 
@@ -208,8 +212,7 @@ export const testFetchOffProduct = createServerFn({
 		console.log("Fetching OFF product:", url);
 		const response = await fetch(url, {
 			headers: {
-				"User-Agent":
-					"PickItWellApp - Web - Version 1.0 (serbandavid83@gmail.com)",
+				"User-Agent": "PickItWellApp - Web - Version 1.0 (hello@pickitwell.ro)",
 			},
 		});
 
@@ -219,3 +222,5 @@ export const testFetchOffProduct = createServerFn({
 
 		return await response.json();
 	});
+*/
+export {};

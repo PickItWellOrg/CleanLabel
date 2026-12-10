@@ -15,6 +15,7 @@ import { AuthShell } from "#/components/auth/auth-shell";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
+import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 
 const searchSchema = z.object({
@@ -24,6 +25,11 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/reset-password")({
 	validateSearch: searchSchema,
+	head: () =>
+		buildSeoHead({
+			title: m.auth_reset_meta_title(),
+			noindex: true,
+		}),
 	component: ResetPassword,
 });
 

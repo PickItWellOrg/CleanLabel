@@ -22,10 +22,16 @@ import {
 } from "#/components/ui/input-group";
 import { Skeleton } from "#/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 import { userFavoriteProductsQueryOptions } from "#/queries/profile-queries";
 
-export const Route = createFileRoute("/_protected/_public/favorites")({
+export const Route = createFileRoute("/_protected/app/favorites")({
+	head: () =>
+		buildSeoHead({
+			title: m.app_favorites_meta_title(),
+			noindex: true,
+		}),
 	component: FavoritesPage,
 });
 
@@ -260,7 +266,7 @@ function FavoritesPage() {
 										asChild
 										className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
 									>
-										<Link to="/search">{m.favorites_browse_cta()}</Link>
+										<Link to="/app/search">{m.favorites_browse_cta()}</Link>
 									</Button>
 								</EmptyContent>
 							</Empty>

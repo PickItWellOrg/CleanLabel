@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from "react";
-import demoBronzeProduct from "#/assets/demo/demo-bronze-product.jpeg";
-import demoGoldProduct from "#/assets/demo/demo-gold-product.jpeg";
-import demoSilverProduct from "#/assets/demo/demo-silver-product.jpeg";
+import demoBronzeProduct from "#/assets/demo/demo-bronze-product.webp";
+import demoGoldProduct from "#/assets/demo/demo-gold-product.webp";
+import demoSilverProduct from "#/assets/demo/demo-silver-product.webp";
 import type { CategoryIconKey } from "#/components/categories/category-icon";
 import { FacebookIcon, InstagramIcon } from "#/components/ui/social-icons";
 import { formatLocalizedDate } from "#/lib/i18n";
@@ -10,10 +10,8 @@ import { m } from "#/paraglide/messages.js";
 export const LEGAL_LAST_UPDATED_ISO = "2026-11-20";
 // TODO: Replace [x] with client-confirmed number of working days for methodology contestations
 export const METHODOLOGY_REVIEW_SLA_DAYS = "[x]";
-// TODO: Replace [e-mail] with client support email address
-export const SUPPORT_EMAIL = "[e-mail]";
-export const INSTAGRAM_URL =
-	"https://www.instagram.com/pickitwell?obrf=bDU5MWdqY3VjaTE4";
+export const SUPPORT_EMAIL = "hello@pickitwell.ro";
+export const INSTAGRAM_URL = "https://www.instagram.com/pickitwell";
 
 export function getLegalLastUpdatedDate(): string {
 	return formatLocalizedDate(LEGAL_LAST_UPDATED_ISO, {
@@ -23,12 +21,14 @@ export function getLegalLastUpdatedDate(): string {
 	});
 }
 
-export type InfoModalTopic =
-	| "raporteaza"
-	| "contact"
-	| "confidentialitate"
-	| "termeni"
-	| "cookies";
+export type InfoModalTopic = "raporteaza" | "contact";
+
+export type LegalRoutePath =
+	| "/metodologie"
+	| "/disclaimer"
+	| "/confidentialitate"
+	| "/termeni"
+	| "/cookies";
 
 export function getHeaderLinks() {
 	return [
@@ -217,27 +217,6 @@ export function getInfoModalTopics(): readonly InfoModalTopicConfig[] {
 			title: m.landing_modal_contact_title(),
 			description: m.landing_modal_contact_desc(),
 		},
-		{
-			id: "confidentialitate",
-			shortLabel: m.landing_modal_privacy_short(),
-			footerLabel: m.landing_modal_privacy_label(),
-			title: m.landing_modal_privacy_label(),
-			description: m.landing_modal_privacy_desc(),
-		},
-		{
-			id: "termeni",
-			shortLabel: m.landing_modal_terms_label(),
-			footerLabel: m.landing_modal_terms_label(),
-			title: m.landing_modal_terms_label(),
-			description: m.landing_modal_terms_desc(),
-		},
-		{
-			id: "cookies",
-			shortLabel: m.landing_modal_cookies_label(),
-			footerLabel: m.landing_modal_cookies_label(),
-			title: m.landing_modal_cookies_label(),
-			description: m.landing_modal_cookies_desc(),
-		},
 	];
 }
 
@@ -249,15 +228,12 @@ export function getInfoModalTopicMap(): Record<
 	return {
 		raporteaza: topics[0],
 		contact: topics[1],
-		confidentialitate: topics[2],
-		termeni: topics[3],
-		cookies: topics[4],
 	};
 }
 
 export type FooterLegalLink =
 	| { kind: "modal"; topicId: InfoModalTopic; label: string }
-	| { kind: "route"; to: "/metodologie" | "/disclaimer"; label: string };
+	| { kind: "route"; to: LegalRoutePath; label: string };
 
 export function getFooterLegalLinks(): readonly FooterLegalLink[] {
 	return [
@@ -282,14 +258,18 @@ export function getFooterLegalLinks(): readonly FooterLegalLink[] {
 			label: m.landing_footer_disclaimer(),
 		},
 		{
-			kind: "modal",
-			topicId: "confidentialitate",
+			kind: "route",
+			to: "/confidentialitate",
 			label: m.landing_modal_privacy_label(),
 		},
-		{ kind: "modal", topicId: "termeni", label: m.landing_modal_terms_label() },
 		{
-			kind: "modal",
-			topicId: "cookies",
+			kind: "route",
+			to: "/termeni",
+			label: m.landing_modal_terms_label(),
+		},
+		{
+			kind: "route",
+			to: "/cookies",
 			label: m.landing_modal_cookies_label(),
 		},
 	];

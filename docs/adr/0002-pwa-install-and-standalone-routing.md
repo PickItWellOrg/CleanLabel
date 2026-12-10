@@ -1,6 +1,6 @@
 # 0002. Unified PWA Scope with Client-Side Standalone Gating and Progressive Install
 
-Status: accepted
+Status: partially superseded by ADR 0005
 
 ## Context
 

@@ -59,6 +59,7 @@ import { ScoreBadge } from "#/components/ui/score-badge";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { isPhraseFoundInText } from "#/lib/additive-highlighting";
 import { formatLocalizedDate } from "#/lib/i18n";
+import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import {
@@ -71,56 +72,59 @@ import {
 } from "#/queries/profile-queries";
 import { toggleFavoriteProduct } from "#/server/profile-functions";
 
-export const Route = createFileRoute("/_protected/_public/products/$productId")(
-	{
-		loader: async ({ context: { queryClient }, params: { productId } }) => {
-			const [product] = await Promise.all([
-				queryClient.query({
-					...productDetailsQueryOptions(productId),
-					staleTime: "static",
-				}),
-				queryClient.query({
-					...productAlternativesQueryOptions(productId),
-					staleTime: "static",
-				}),
-			]);
-			if (!product) {
-				throw notFound();
-			}
-		},
-		notFoundComponent: () => (
-			<div className="bg-[#FAF8F5] dark:bg-[#0E1612] min-h-[65vh] flex items-center justify-center px-4 py-12">
-				<Card className="max-w-md w-full py-0 gap-0 bg-white dark:bg-[#16221C] rounded-2xl border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
-					<Empty className="py-12 px-6 md:py-12 md:px-6 gap-5">
-						<EmptyHeader className="gap-1">
-							<EmptyMedia
-								variant="icon"
-								className="size-12 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-2"
-							>
-								<Package className="size-6" aria-hidden="true" />
-							</EmptyMedia>
-							<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
-								<h1>{m.product_not_found_title()}</h1>
-							</EmptyTitle>
-							<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
-								{m.product_not_found_desc()}
-							</EmptyDescription>
-						</EmptyHeader>
-						<EmptyContent>
-							<Button
-								asChild
-								className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
-							>
-								<Link to="/">{m.product_return_home()}</Link>
-							</Button>
-						</EmptyContent>
-					</Empty>
-				</Card>
-			</div>
-		),
-		component: ProductDetails,
+export const Route = createFileRoute("/_protected/app/products/$productId")({
+	loader: async ({ context: { queryClient }, params: { productId } }) => {
+		const [product] = await Promise.all([
+			queryClient.query({
+				...productDetailsQueryOptions(productId),
+				staleTime: "static",
+			}),
+			queryClient.query({
+				...productAlternativesQueryOptions(productId),
+				staleTime: "static",
+			}),
+		]);
+		if (!product) {
+			throw notFound();
+		}
 	},
-);
+	head: () =>
+		buildSeoHead({
+			title: m.app_product_meta_title(),
+			noindex: true,
+		}),
+	notFoundComponent: () => (
+		<div className="bg-[#FAF8F5] dark:bg-[#0E1612] min-h-[65vh] flex items-center justify-center px-4 py-12">
+			<Card className="max-w-md w-full py-0 gap-0 bg-white dark:bg-[#16221C] rounded-2xl border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+				<Empty className="py-12 px-6 md:py-12 md:px-6 gap-5">
+					<EmptyHeader className="gap-1">
+						<EmptyMedia
+							variant="icon"
+							className="size-12 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-2"
+						>
+							<Package className="size-6" aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+							<h1>{m.product_not_found_title()}</h1>
+						</EmptyTitle>
+						<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
+							{m.product_not_found_desc()}
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							asChild
+							className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+						>
+							<Link to="/app">{m.product_return_home()}</Link>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		</div>
+	),
+	component: ProductDetails,
+});
 
 type ImageSide = "front" | "back";
 
@@ -760,7 +764,7 @@ function ProductDetails() {
 												{product.productCategories.map((pc) => (
 													<Link
 														key={pc.category.id}
-														to="/search"
+														to="/app/search"
 														search={{
 															categoryId:
 																pc.category.parentId || pc.category.id,
@@ -1129,7 +1133,7 @@ function ProductDetails() {
 											{product.productStores.map(({ store }) => (
 												<li key={store.id}>
 													<Link
-														to="/stores"
+														to="/app/stores"
 														search={{ storeId: store.id }}
 														className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] hover:bg-[#E3EDE7]/45 dark:hover:bg-[#1E3A2C]/55 transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
 													>
@@ -1158,7 +1162,7 @@ function ProductDetails() {
 											className="w-full h-auto min-h-10 px-4 py-2 rounded-xl border-dashed border-[#2D5A44]/45 dark:border-[#3D6E54] bg-[#E3EDE7]/35 dark:bg-[#1E3A2C]/35 hover:bg-[#E3EDE7]/70 dark:hover:bg-[#1E3A2C]/65 text-xs font-bold text-[#1B4332] dark:text-[#CBE3D4] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] gap-1.5 shadow-none"
 										>
 											<Link
-												to="/products/$productId/add-store"
+												to="/app/products/$productId/add-store"
 												params={{ productId: product.id }}
 											>
 												<Plus className="size-3.5" aria-hidden="true" />
@@ -1188,7 +1192,7 @@ function ProductDetails() {
 												className="h-auto min-h-9 gap-1.5 px-4 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
 											>
 												<Link
-													to="/products/$productId/add-store"
+													to="/app/products/$productId/add-store"
 													params={{ productId: product.id }}
 												>
 													<Plus className="size-3.5" aria-hidden="true" />
@@ -1220,7 +1224,7 @@ function ProductDetails() {
 							</div>
 							{alternativesSearchLink && (
 								<Link
-									to="/search"
+									to="/app/search"
 									search={alternativesSearchLink}
 									className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors shrink-0"
 								>

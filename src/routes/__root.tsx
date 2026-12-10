@@ -1,17 +1,18 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
+// import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
 	Scripts,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+// import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { ErrorBoundary } from "#/components/ErrorBoundary";
 import { NotFound } from "#/components/NotFound";
 import { Toaster } from "#/components/ui/sonner";
 import { TooltipProvider } from "#/components/ui/tooltip";
 import { PwaInstallProvider } from "#/lib/pwa-install";
 import { getLocale } from "#/paraglide/runtime.js";
-import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+// import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanstackQueryProvider from "../integrations/tanstack-query/root-provider";
 import appCss from "../styles.css?url";
 
@@ -68,6 +69,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		],
 	}),
 	shellComponent: RootDocument,
+	errorComponent: ErrorBoundary,
 	notFoundComponent: () => <NotFound />,
 });
 

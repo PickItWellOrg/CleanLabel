@@ -97,11 +97,11 @@ export function sanitizeRedirectPath(redirect?: string): string {
 	) {
 		const pathname = redirect.split(/[?#]/)[0];
 		if (pathname === "/login" || pathname === "/signup") {
-			return "/";
+			return "/app";
 		}
 		return redirect;
 	}
-	return "/";
+	return "/app";
 }
 
 export function validateEmail(value: string) {

@@ -74,6 +74,10 @@ export function getLocalizedAuthError(
 			return m.auth_error_user_not_found();
 		case "TOO_MANY_REQUESTS":
 			return m.auth_error_too_many_requests();
+		case "INVALID_PASSWORD":
+			return m.auth_error_invalid_password();
+		case "SESSION_EXPIRED":
+			return m.auth_error_session_expired();
 		default:
 			return fallback;
 	}

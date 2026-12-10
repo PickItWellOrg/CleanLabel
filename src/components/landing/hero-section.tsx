@@ -12,7 +12,9 @@ export function HeroSection({
 	heroHeadingId: string;
 	isSignedIn: boolean;
 }) {
-	const primaryCtaTarget = isSignedIn ? ("/" as const) : ("/signup" as const);
+	const primaryCtaTarget = isSignedIn
+		? ("/app" as const)
+		: ("/signup" as const);
 	const primaryCtaLabel = isSignedIn
 		? m.landing_header_cta_signed_in()
 		: m.landing_hero_cta_signed_out();
@@ -27,21 +29,22 @@ export function HeroSection({
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12">
 					{/* Left Column: Copy + CTAs */}
 					<div className="lg:mt-20 lg:col-span-6 space-y-5">
+						<p
+							lang="en"
+							className="display-title text-[2.5rem] sm:text-5xl lg:text-[3.65rem] font-bold tracking-tight leading-[1.04] text-[#FCE8C6] text-balance"
+						>
+							{m.landing_hero_slogan_line1()}
+							<br />
+							{m.landing_hero_slogan_line2()}
+						</p>
+
 						<h1
 							id={heroHeadingId}
 							tabIndex={-1}
-							className="display-title text-[2.5rem] sm:text-5xl lg:text-[3.65rem] font-bold tracking-tight leading-[1.04] text-[#FCE8C6] text-balance outline-none"
+							className="text-xl sm:text-2xl font-medium leading-snug text-white max-w-xl text-pretty outline-none"
 						>
-							<span lang="en">
-								{m.landing_hero_slogan_line1()}
-								<br />
-								{m.landing_hero_slogan_line2()}
-							</span>
-						</h1>
-
-						<p className="text-xl sm:text-2xl font-medium leading-snug text-white max-w-xl text-pretty">
 							{m.landing_hero_subtitle()}
-						</p>
+						</h1>
 
 						<p className="text-base sm:text-[17px] text-[#FBF4E6]/82 leading-relaxed max-w-lg text-pretty">
 							{m.landing_hero_body()}

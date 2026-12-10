@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { z } from "zod";
 import { db } from "#/db";
 import {
 	categories,
@@ -10,10 +11,18 @@ import {
 	stores,
 } from "#/db/app-schema";
 
+const getHomeDataSchema = z
+	.object({
+		storeId: z.string().optional(),
+	})
+	.optional();
+
 export const getHomeData = createServerFn({
 	method: "GET",
 })
-	.validator((data: { storeId?: string } | undefined) => data)
+	.validator((data: z.input<typeof getHomeDataSchema>) =>
+		getHomeDataSchema.parse(data),
+	)
 	.handler(async ({ data }) => {
 		const storeId = data?.storeId;
 		const allStores = await db

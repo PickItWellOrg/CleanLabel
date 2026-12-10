@@ -337,7 +337,7 @@ function StoreSubmissionsAdminPage() {
 												</h3>
 												{submission.product?.id && (
 													<Link
-														to="/products/$productId"
+														to="/app/products/$productId"
 														params={{ productId: submission.product.id }}
 														className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline mt-1 font-medium"
 													>

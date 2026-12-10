@@ -151,7 +151,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
 	return (
 		<Link
-			to="/products/$productId"
+			to="/app/products/$productId"
 			params={{ productId: product.id }}
 			className="block h-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332] rounded-2xl"
 		>
@@ -336,7 +336,7 @@ export function ProductCard({ product }: ProductCardProps) {
 														return (
 															<Link
 																key={storeKey}
-																to="/stores"
+																to="/app/stores"
 																search={{ storeId: s.id }}
 																onClick={(e) => {
 																	e.stopPropagation();

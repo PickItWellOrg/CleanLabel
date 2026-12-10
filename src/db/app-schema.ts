@@ -64,7 +64,9 @@ export const products = pgTable("products", {
 	status: productStatusEnum("status").default("approved").notNull(),
 	offTags: jsonb("off_tags").$type<string[]>(),
 	isReviewed: boolean("is_reviewed").default(false).notNull(),
-	submittedById: text("submitted_by_id").references(() => user.id),
+	submittedById: text("submitted_by_id").references(() => user.id, {
+		onDelete: "set null",
+	}),
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	updatedAt: timestamp("updated_at")
 		.defaultNow()

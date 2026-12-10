@@ -5,6 +5,7 @@ import {
 	getLegalLastUpdatedDate,
 	type InfoModalTopic,
 	LEGAL_LAST_UPDATED_ISO,
+	type LegalRoutePath,
 } from "#/components/landing/landing-data";
 import { LandingFooter } from "#/components/landing/landing-footer";
 import { LandingHeader } from "#/components/landing/landing-header";
@@ -37,13 +38,13 @@ export interface LegalSectionTocItem {
 interface LandingLegalLayoutProps {
 	isSignedIn: boolean;
 	from?: "profile";
-	currentPath: "/metodologie" | "/disclaimer";
+	currentPath: LegalRoutePath;
 	breadcrumbLabel: string;
 	badgeLabel: string;
 	title: string;
 	subtitle: string;
 	companionLink: {
-		to: "/metodologie" | "/disclaimer";
+		to: LegalRoutePath;
 		label: string;
 		description: string;
 	};
@@ -77,10 +78,10 @@ export function LandingLegalLayout({
 
 	const fromProfile = from === "profile";
 	const backTo = fromProfile
-		? ("/profile" as const)
+		? ("/app/profile" as const)
 		: isStandalone
-			? ("/" as const)
-			: ("/landing" as const);
+			? ("/app" as const)
+			: ("/" as const);
 	const breadcrumbRootLabel = fromProfile ? m.nav_profile() : m.nav_home();
 	const backButtonLabel = fromProfile
 		? m.legal_back_to_profile()

@@ -20,11 +20,13 @@ const s3 = new S3Client({
 export async function generatePresignedUploadUrl(
 	key: string,
 	contentType: string,
+	contentLength: number,
 ) {
 	const command = new PutObjectCommand({
 		Bucket: getR2BucketName(),
 		Key: key,
 		ContentType: contentType,
+		ContentLength: contentLength,
 	});
 
 	// URL expires in 5 minutes

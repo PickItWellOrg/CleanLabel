@@ -8,38 +8,65 @@ import {
 	userExcludedIngredients,
 	userFavoriteProducts,
 } from "#/db/app-schema";
-import { ensureSession } from "./auth-functions";
+import { account } from "#/db/auth-schema";
+import { authMiddleware } from "./auth-functions";
+
+export const getUserAccountInfo = createServerFn({
+	method: "GET",
+})
+	.middleware([authMiddleware])
+	.handler(async ({ context }) => {
+		const accounts = await db
+			.select({
+				providerId: account.providerId,
+				password: account.password,
+			})
+			.from(account)
+			.where(eq(account.userId, context.session.user.id));
+
+		return {
+			hasPassword: accounts.some(
+				(acc) => acc.providerId === "credential" && Boolean(acc.password),
+			),
+			providers: accounts.map((acc) => acc.providerId),
+		};
+	});
 
 export const getUserExcludedIngredients = createServerFn({
 	method: "GET",
-}).handler(async () => {
-	const session = await ensureSession();
+})
+	.middleware([authMiddleware])
+	.handler(async ({ context }) => {
+		const { session } = context;
 
-	const excluded = await db
-		.select({
-			id: ingredients.id,
-			name: ingredients.name,
-		})
-		.from(userExcludedIngredients)
-		.innerJoin(
-			ingredients,
-			eq(userExcludedIngredients.ingredientId, ingredients.id),
-		)
-		.where(eq(userExcludedIngredients.userId, session.user.id));
+		const excluded = await db
+			.select({
+				id: ingredients.id,
+				name: ingredients.name,
+			})
+			.from(userExcludedIngredients)
+			.innerJoin(
+				ingredients,
+				eq(userExcludedIngredients.ingredientId, ingredients.id),
+			)
+			.where(eq(userExcludedIngredients.userId, session.user.id));
 
-	return excluded;
-});
+		return excluded;
+	});
 
 const toggleExcludedIngredientSchema = z.object({
-	ingredientId: z.string(),
+	ingredientId: z.string().min(1),
 });
 
 export const toggleExcludedIngredient = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof toggleExcludedIngredientSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
+	.middleware([authMiddleware])
+	.validator((data: z.infer<typeof toggleExcludedIngredientSchema>) =>
+		toggleExcludedIngredientSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
 		const existing = await db.query.userExcludedIngredients.findFirst({
 			where: and(
@@ -69,53 +96,58 @@ export const toggleExcludedIngredient = createServerFn({
 
 export const getUserFavoriteProducts = createServerFn({
 	method: "GET",
-}).handler(async () => {
-	const session = await ensureSession();
+})
+	.middleware([authMiddleware])
+	.handler(async ({ context }) => {
+		const { session } = context;
 
-	const favRows = await db
-		.select({
-			productId: userFavoriteProducts.productId,
-		})
-		.from(userFavoriteProducts)
-		.where(eq(userFavoriteProducts.userId, session.user.id));
+		const favRows = await db
+			.select({
+				productId: userFavoriteProducts.productId,
+			})
+			.from(userFavoriteProducts)
+			.where(eq(userFavoriteProducts.userId, session.user.id));
 
-	if (favRows.length === 0) return [];
+		if (favRows.length === 0) return [];
 
-	const fullProducts = await db.query.products.findMany({
-		where: inArray(
-			products.id,
-			favRows.map((r) => r.productId),
-		),
-		with: {
-			productStores: {
-				with: { store: true },
+		const fullProducts = await db.query.products.findMany({
+			where: inArray(
+				products.id,
+				favRows.map((r) => r.productId),
+			),
+			with: {
+				productStores: {
+					with: { store: true },
+				},
+				productIngredients: true,
 			},
-			productIngredients: true,
-		},
+		});
+
+		return fullProducts.map((p) => ({
+			id: p.id,
+			name: p.name,
+			brand: p.brand,
+			score: p.score,
+			imageFrontUrl: p.imageFrontUrl,
+			storeName: p.productStores?.[0]?.store?.name || null,
+			stores: p.productStores?.map((ps) => ps.store).filter(Boolean) || [],
+			ingredientIds: p.productIngredients?.map((pi) => pi.ingredientId) || [],
+		}));
 	});
 
-	return fullProducts.map((p) => ({
-		id: p.id,
-		name: p.name,
-		brand: p.brand,
-		score: p.score,
-		imageFrontUrl: p.imageFrontUrl,
-		storeName: p.productStores?.[0]?.store?.name || null,
-		stores: p.productStores?.map((ps) => ps.store).filter(Boolean) || [],
-		ingredientIds: p.productIngredients?.map((pi) => pi.ingredientId) || [],
-	}));
-});
-
 const toggleFavoriteProductSchema = z.object({
-	productId: z.string(),
+	productId: z.string().min(1),
 });
 
 export const toggleFavoriteProduct = createServerFn({
 	method: "POST",
 })
-	.validator((data: z.infer<typeof toggleFavoriteProductSchema>) => data)
-	.handler(async ({ data }) => {
-		const session = await ensureSession();
+	.middleware([authMiddleware])
+	.validator((data: z.infer<typeof toggleFavoriteProductSchema>) =>
+		toggleFavoriteProductSchema.parse(data),
+	)
+	.handler(async ({ data, context }) => {
+		const { session } = context;
 
 		const existing = await db.query.userFavoriteProducts.findFirst({
 			where: and(

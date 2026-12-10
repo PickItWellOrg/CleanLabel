@@ -105,7 +105,7 @@ export function AuthShell({
 						</div>
 					) : (
 						<Link
-							to="/landing"
+							to="/"
 							className="inline-flex items-center justify-center rounded-2xl px-2 py-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
 						>
 							<BrandLogo surface="dark" size="lg" />
@@ -174,7 +174,7 @@ export function AuthShell({
 				{!isStandalone && (
 					<div className="mt-3 text-center">
 						<Link
-							to="/landing"
+							to="/"
 							className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D5A44] dark:text-emerald-400 hover:text-[#1B4332] dark:hover:text-emerald-300 hover:underline underline-offset-4 transition-colors"
 						>
 							<span>{m.auth_view_landing()}</span>

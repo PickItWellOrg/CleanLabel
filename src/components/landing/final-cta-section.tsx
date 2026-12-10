@@ -5,7 +5,7 @@ import { usePwaInstall } from "#/lib/pwa-install";
 import { m } from "#/paraglide/messages.js";
 
 export function FinalCtaSection({ isSignedIn }: { isSignedIn: boolean }) {
-	const ctaTarget = isSignedIn ? ("/" as const) : ("/signup" as const);
+	const ctaTarget = isSignedIn ? ("/app" as const) : ("/signup" as const);
 	const ctaLabel = isSignedIn
 		? m.landing_header_cta_signed_in()
 		: m.landing_final_cta_signed_out();
