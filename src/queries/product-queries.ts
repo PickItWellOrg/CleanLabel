@@ -50,6 +50,7 @@ type ProductQueryArgs = {
 	statusFilter?: string;
 	storeFilter?: string;
 	additivesFilter?: string;
+	reportsFilter?: "all" | "has_open";
 };
 
 export const allProductsQueryOptions = (args: ProductQueryArgs) =>

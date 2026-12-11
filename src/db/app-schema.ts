@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
 	boolean,
 	date,
@@ -10,6 +10,7 @@ import {
 	primaryKey,
 	text,
 	timestamp,
+	uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
@@ -29,6 +30,10 @@ export const appInstallPlatformEnum = pgEnum("app_install_platform", [
 	"android",
 	"desktop",
 ]);
+export const productErrorReportStatusEnum = pgEnum(
+	"product_error_report_status",
+	["open", "resolved", "dismissed"],
+);
 
 export const categories = pgTable("categories", {
 	id: text("id")
@@ -196,6 +201,35 @@ export const productStoreSubmissions = pgTable("product_store_submissions", {
 	}),
 });
 
+export const productErrorReports = pgTable(
+	"product_error_reports",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		productId: text("product_id")
+			.notNull()
+			.references(() => products.id, { onDelete: "cascade" }),
+		details: text("details").notNull(),
+		submittedById: text("submitted_by_id").references(() => user.id, {
+			onDelete: "set null",
+		}),
+		status: productErrorReportStatusEnum("status").default("open").notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		reviewedAt: timestamp("reviewed_at"),
+		reviewedById: text("reviewed_by_id").references(() => user.id, {
+			onDelete: "set null",
+		}),
+	},
+	(t) => [
+		uniqueIndex("product_error_reports_open_user_product_uidx")
+			.on(t.productId, t.submittedById)
+			.where(sql`${t.status} = 'open' AND ${t.submittedById} IS NOT NULL`),
+		index("product_error_reports_product_status_idx").on(t.productId, t.status),
+		index("product_error_reports_status_created_idx").on(t.status, t.createdAt),
+	],
+);
+
 export const userDailyActivity = pgTable(
 	"user_daily_activity",
 	{
@@ -246,6 +280,7 @@ export const productsRelations = relations(products, ({ one, many }) => ({
 	productStores: many(productStores),
 	productCategories: many(productCategories),
 	storeSubmissions: many(productStoreSubmissions),
+	errorReports: many(productErrorReports),
 }));
 
 export const categoriesRelations = relations(categories, ({ one, many }) => ({
@@ -399,6 +434,26 @@ export const userAppInstallsRelations = relations(
 		user: one(user, {
 			fields: [userAppInstalls.userId],
 			references: [user.id],
+		}),
+	}),
+);
+
+export const productErrorReportsRelations = relations(
+	productErrorReports,
+	({ one }) => ({
+		product: one(products, {
+			fields: [productErrorReports.productId],
+			references: [products.id],
+		}),
+		submittedBy: one(user, {
+			fields: [productErrorReports.submittedById],
+			references: [user.id],
+			relationName: "error_report_submitter",
+		}),
+		reviewedBy: one(user, {
+			fields: [productErrorReports.reviewedById],
+			references: [user.id],
+			relationName: "error_report_reviewer",
 		}),
 	}),
 );

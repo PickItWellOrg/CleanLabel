@@ -62,6 +62,7 @@ import { formatLocalizedDate } from "#/lib/i18n";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
+import { myOpenProductErrorReportQueryOptions } from "#/queries/error-report-queries";
 import {
 	productAlternativesQueryOptions,
 	productDetailsQueryOptions,
@@ -384,6 +385,11 @@ function ProductDetails() {
 
 	const { data: favoriteProducts, refetch: refetchFavorites } = useQuery({
 		...userFavoriteProductsQueryOptions(),
+		enabled: !!session.user,
+	});
+
+	const { data: openReportStatus } = useQuery({
+		...myOpenProductErrorReportQueryOptions(productId),
 		enabled: !!session.user,
 	});
 
@@ -1261,9 +1267,10 @@ function ProductDetails() {
 			<ProductReportErrorDialog
 				open={isReportDialogOpen}
 				onClose={() => setIsReportDialogOpen(false)}
+				productId={product.id}
 				productName={product.name}
 				productBrand={product.brand}
-				defaultEmail={session?.user?.email}
+				hasOpenReport={openReportStatus?.hasOpenReport ?? false}
 			/>
 		</div>
 	);

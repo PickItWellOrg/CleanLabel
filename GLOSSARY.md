@@ -51,3 +51,11 @@ _Avoid_: Top-level category, parent category, primary category
 **Subcategory**:
 A second-level category belonging to a single Main Category; the category hierarchy is strictly limited to two levels.
 _Avoid_: Secondary category, child category
+
+**Product Error Report**:
+A discrepancy submitted by a Registered User on a product page flagging an inaccuracy in its declared ingredients, additives, or store availability, tracked through `open`, `resolved`, and `dismissed` states.
+_Avoid_: Bug report, ticket, issue, bare "report"
+
+**Store Submission**:
+A community contribution from a Registered User indicating that a product is stocked in a specific retail store, backed by a verification photo and reviewed as `pending_review`, `approved`, or `rejected`.
+_Avoid_: Store report (in internal contexts), availability ticket

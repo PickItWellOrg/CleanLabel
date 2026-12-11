@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "#/db";
 import {
 	categories,
+	productErrorReports,
 	productStoreSubmissions,
 	products,
 	stores,
@@ -133,6 +134,7 @@ export type AdminDashboardStats = {
 		storesTotal: number;
 		categoriesTotal: number;
 		pendingStoreSubmissions: number;
+		openErrorReports: number;
 		usersWithFavorites: number;
 		usersWithExcludedIngredients: number;
 	};
@@ -154,6 +156,7 @@ export const getAdminDashboardStats = createServerFn({
 			storesCountRows,
 			categoriesCountRows,
 			pendingSubmissionsRows,
+			openErrorReportsRows,
 			favoritesUsersResult,
 			excludedUsersResult,
 		] = await Promise.all([
@@ -310,6 +313,10 @@ export const getAdminDashboardStats = createServerFn({
 				.select({ value: count() })
 				.from(productStoreSubmissions)
 				.where(eq(productStoreSubmissions.status, "pending_review")),
+			db
+				.select({ value: count() })
+				.from(productErrorReports)
+				.where(eq(productErrorReports.status, "open")),
 			db.execute(sql<{ cnt: string }>`
 			SELECT COUNT(DISTINCT f.user_id) AS cnt
 			FROM ${userFavoriteProducts} f
@@ -403,6 +410,7 @@ export const getAdminDashboardStats = createServerFn({
 				storesTotal: Number(storesCountRows[0]?.value ?? 0),
 				categoriesTotal: Number(categoriesCountRows[0]?.value ?? 0),
 				pendingStoreSubmissions: Number(pendingSubmissionsRows[0]?.value ?? 0),
+				openErrorReports: Number(openErrorReportsRows[0]?.value ?? 0),
 				usersWithFavorites: Number(
 					(favoritesUsersResult.rows[0] as { cnt?: unknown } | undefined)
 						?.cnt ?? 0,

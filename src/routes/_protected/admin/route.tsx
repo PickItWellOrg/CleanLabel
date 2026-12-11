@@ -8,6 +8,7 @@ import {
 import { useMemo } from "react";
 import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
+import { openErrorReportsCountQueryOptions } from "#/queries/error-report-queries";
 import { pendingStoreSubmissionsCountQueryOptions } from "#/queries/store-submission-queries";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Badge } from "@/components/ui/badge";
@@ -34,10 +35,16 @@ export const Route = createFileRoute("/_protected/admin")({
 		}
 	},
 	loader: async ({ context: { queryClient } }) => {
-		await queryClient.query({
-			...pendingStoreSubmissionsCountQueryOptions(),
-			staleTime: "static",
-		});
+		await Promise.all([
+			queryClient.query({
+				...pendingStoreSubmissionsCountQueryOptions(),
+				staleTime: "static",
+			}),
+			queryClient.query({
+				...openErrorReportsCountQueryOptions(),
+				staleTime: "static",
+			}),
+		]);
 	},
 	head: () =>
 		buildSeoHead({
@@ -53,6 +60,11 @@ function RouteComponent() {
 		pendingStoreSubmissionsCountQueryOptions(),
 	);
 	const pendingCount = pendingStoreSubmissions?.count ?? 0;
+
+	const { data: openErrorReports } = useQuery(
+		openErrorReportsCountQueryOptions(),
+	);
+	const openReportsCount = openErrorReports?.count ?? 0;
 
 	const sidebarData = useMemo(
 		() => [
@@ -79,6 +91,17 @@ function RouteComponent() {
 						title: "Add Product",
 						url: "/admin/add-product",
 						isActive: location.pathname === "/admin/add-product",
+					},
+					{
+						title: "Error Reports",
+						url: "/admin/error-reports",
+						isActive: location.pathname === "/admin/error-reports",
+						badge:
+							openReportsCount > 0 ? (
+								<Badge className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500 text-white tabular-nums">
+									{openReportsCount}
+								</Badge>
+							) : undefined,
 					},
 				],
 			},
@@ -134,7 +157,7 @@ function RouteComponent() {
 				],
 			},
 		],
-		[location.pathname, pendingCount],
+		[location.pathname, pendingCount, openReportsCount],
 	);
 
 	const { breadcrumbGroup, breadcrumbPage } = useMemo(() => {
