@@ -18,7 +18,7 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Flag, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -77,6 +77,7 @@ const allProductsSearchSchema = z.object({
 		.catch(undefined),
 	store: z.string().optional().catch(undefined),
 	additives: z.enum(["unreviewed", "reviewed"]).optional().catch(undefined),
+	reports: z.enum(["has_open"]).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_protected/admin/all-products")({
@@ -88,6 +89,7 @@ export const Route = createFileRoute("/_protected/admin/all-products")({
 		status: search.status ?? "all",
 		store: search.store ?? "all",
 		additives: search.additives ?? "all",
+		reports: search.reports ?? "all",
 	}),
 	loader: async ({ context: { queryClient }, deps }) => {
 		await Promise.all([
@@ -99,6 +101,7 @@ export const Route = createFileRoute("/_protected/admin/all-products")({
 					statusFilter: deps.status,
 					storeFilter: deps.store,
 					additivesFilter: deps.additives,
+					reportsFilter: deps.reports as "all" | "has_open",
 				}),
 				staleTime: "static",
 			}),
@@ -137,6 +140,7 @@ function RouteComponent() {
 	const statusFilter = search.status ?? "all";
 	const storeFilter = search.store ?? "all";
 	const additivesFilter = search.additives ?? "all";
+	const reportsFilter = (search.reports ?? "all") as "all" | "has_open";
 
 	const [searchInput, setSearchInput] = useState(urlQ);
 	const [prevUrlQ, setPrevUrlQ] = useState(urlQ);
@@ -181,8 +185,16 @@ function RouteComponent() {
 			statusFilter,
 			storeFilter,
 			additivesFilter,
+			reportsFilter,
 		}),
-		[pageIndex, urlQ, statusFilter, storeFilter, additivesFilter],
+		[
+			pageIndex,
+			urlQ,
+			statusFilter,
+			storeFilter,
+			additivesFilter,
+			reportsFilter,
+		],
 	);
 
 	const {
@@ -219,6 +231,9 @@ function RouteComponent() {
 			toast.success("Product deleted successfully!");
 			setDeletingProduct(null);
 			queryClient.invalidateQueries({ queryKey: ["allProducts"] });
+			queryClient.invalidateQueries({ queryKey: ["productErrorReports"] });
+			queryClient.invalidateQueries({ queryKey: ["openErrorReportsCount"] });
+			queryClient.invalidateQueries({ queryKey: ["adminDashboardStats"] });
 			queryClient.invalidateQueries({ queryKey: ["homeData"] });
 			queryClient.invalidateQueries({ queryKey: ["searchResults"] });
 			queryClient.invalidateQueries({ queryKey: ["categories"] });
@@ -438,6 +453,32 @@ function RouteComponent() {
 					);
 				},
 			}),
+			columnHelper.accessor((row) => row.openErrorReportsCount, {
+				id: "reports",
+				header: "Reports",
+				enableColumnFilter: false,
+				cell: (info) => {
+					const count = info.getValue();
+					if (!count || count <= 0) {
+						return <span className="text-muted-foreground">—</span>;
+					}
+					return (
+						<Link
+							to="/admin/add-product"
+							search={{ productId: info.row.original.product.id }}
+							className="inline-flex"
+						>
+							<Badge
+								variant="outline"
+								className="gap-1 font-medium text-xs whitespace-nowrap border-red-300 dark:border-red-800/80 text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-950/80 transition-colors tabular-nums"
+							>
+								<Flag className="size-3" aria-hidden="true" />
+								<span>{count} open</span>
+							</Badge>
+						</Link>
+					);
+				},
+			}),
 			columnHelper.accessor((row) => row.product.createdAt, {
 				id: "date",
 				header: "Date Added",
@@ -625,6 +666,31 @@ function RouteComponent() {
 							<SelectItem value="all">All Additives</SelectItem>
 							<SelectItem value="unreviewed">Needs Review</SelectItem>
 							<SelectItem value="reviewed">Reviewed</SelectItem>
+						</SelectContent>
+					</Select>
+
+					<Select
+						value={reportsFilter}
+						onValueChange={(val) => {
+							navigate({
+								search: (prev) => ({
+									...prev,
+									reports: val === "has_open" ? "has_open" : undefined,
+									page: undefined,
+								}),
+								replace: true,
+							});
+						}}
+					>
+						<SelectTrigger
+							aria-label="Filter by error reports"
+							className="w-full sm:w-44 h-9 text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+						>
+							<SelectValue placeholder="All Reports" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="all">All Reports</SelectItem>
+							<SelectItem value="has_open">Has Open Reports</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>

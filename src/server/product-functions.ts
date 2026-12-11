@@ -16,6 +16,7 @@ import { db } from "#/db";
 import {
 	categories,
 	productCategories,
+	productErrorReports,
 	productIngredients,
 	productStores,
 	products,
@@ -118,6 +119,7 @@ const getProductsSchema = z.object({
 	statusFilter: z.string().optional(),
 	storeFilter: z.string().optional(),
 	additivesFilter: z.string().optional(),
+	reportsFilter: z.enum(["all", "has_open"]).optional(),
 });
 
 export const getAllProducts = createServerFn({
@@ -135,6 +137,7 @@ export const getAllProducts = createServerFn({
 			statusFilter,
 			storeFilter,
 			additivesFilter,
+			reportsFilter,
 		} = data;
 		const offset = pageIndex * pageSize;
 
@@ -148,6 +151,16 @@ export const getAllProducts = createServerFn({
 			whereConditions.push(isNull(products.highlightedAdditives));
 		} else if (additivesFilter === "reviewed") {
 			whereConditions.push(isNotNull(products.highlightedAdditives));
+		}
+
+		if (reportsFilter === "has_open") {
+			whereConditions.push(
+				sql`EXISTS (
+					SELECT 1 FROM ${productErrorReports}
+					WHERE ${productErrorReports.productId} = ${products.id}
+					AND ${productErrorReports.status} = 'open'
+				)`,
+			);
 		}
 
 		if (storeFilter && storeFilter !== "all") {
@@ -206,18 +219,39 @@ export const getAllProducts = createServerFn({
 			};
 		}
 
-		const fullProducts = await db.query.products.findMany({
-			where: or(...productRows.map((p) => eq(products.id, p.id))),
-			with: {
-				productCategories: {
-					with: { category: true },
+		const productIds = productRows.map((p) => p.id);
+
+		const [fullProducts, openReportCountRows] = await Promise.all([
+			db.query.products.findMany({
+				where: inArray(products.id, productIds),
+				with: {
+					productCategories: {
+						with: { category: true },
+					},
+					productStores: {
+						with: { store: true },
+					},
 				},
-				productStores: {
-					with: { store: true },
-				},
-			},
-			orderBy: (products, { asc }) => [asc(products.createdAt)],
-		});
+				orderBy: (products, { asc }) => [asc(products.createdAt)],
+			}),
+			db
+				.select({
+					productId: productErrorReports.productId,
+					openCount: count(productErrorReports.id),
+				})
+				.from(productErrorReports)
+				.where(
+					and(
+						inArray(productErrorReports.productId, productIds),
+						eq(productErrorReports.status, "open"),
+					),
+				)
+				.groupBy(productErrorReports.productId),
+		]);
+
+		const openReportCountMap = new Map(
+			openReportCountRows.map((row) => [row.productId, Number(row.openCount)]),
+		);
 
 		const sortedProducts = productRows
 			.map((pr) => fullProducts.find((fp) => fp.id === pr.id)!)
@@ -229,6 +263,7 @@ export const getAllProducts = createServerFn({
 				categories:
 					p.productCategories?.map((pc) => pc.category).filter(Boolean) || [],
 				stores: p.productStores?.map((ps) => ps.store).filter(Boolean) || [],
+				openErrorReportsCount: openReportCountMap.get(p.id) ?? 0,
 			})),
 			rowCount: totalCount,
 		};

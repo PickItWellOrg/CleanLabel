@@ -1,4 +1,8 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+	useQuery,
+	useQueryClient,
+	useSuspenseQuery,
+} from "@tanstack/react-query";
 import {
 	createFileRoute,
 	useCanGoBack,
@@ -18,11 +22,13 @@ import { useEffect, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ProductOpenReportsPanel } from "#/components/admin/ProductOpenReportsPanel";
 import { ProductForm } from "#/components/ProductForm";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { cn } from "#/lib/utils";
+import { productOpenErrorReportsQueryOptions } from "#/queries/error-report-queries";
 import { ingredientsQueryOptions } from "#/queries/ingredient-queries";
 import {
 	categoriesQueryOptions,
@@ -33,6 +39,7 @@ import { addProduct, updateProduct } from "#/server/product-functions";
 
 const searchSchema = z.object({
 	productId: z.string().optional(),
+	reportId: z.string().optional(),
 });
 
 export const Route = createFileRoute("/_protected/admin/add-product")({
@@ -58,17 +65,24 @@ export const Route = createFileRoute("/_protected/admin/add-product")({
 					staleTime: "static",
 				})
 			: Promise.resolve(null);
+		const openReportsPromise = productId
+			? queryClient.query({
+					...productOpenErrorReportsQueryOptions(productId),
+					staleTime: "static",
+				})
+			: Promise.resolve([]);
 		await Promise.all([
 			categoriesPromise,
 			storesPromise,
 			ingredientsPromise,
 			productPromise,
+			openReportsPromise,
 		]);
 	},
 });
 
 function RouteComponent() {
-	const { productId } = Route.useSearch();
+	const { productId, reportId } = Route.useSearch();
 	const { data: categories } = useSuspenseQuery({
 		...categoriesQueryOptions(),
 	});
@@ -80,6 +94,10 @@ function RouteComponent() {
 	});
 	const { data: product } = useSuspenseQuery({
 		...productQueryOptions(productId),
+	});
+	const { data: openReports = [] } = useQuery({
+		...productOpenErrorReportsQueryOptions(productId ?? ""),
+		enabled: Boolean(productId),
 	});
 	const addProductFn = useServerFn(addProduct);
 	const updateProductFn = useServerFn(updateProduct);
@@ -123,12 +141,18 @@ function RouteComponent() {
 	const activeReferenceUrl =
 		resolvedSide === "front" ? product?.imageFrontUrl : product?.imageBackUrl;
 
+	const showReferenceCard = Boolean(
+		hasReferencePhotos && showReferencePanel && activeReferenceUrl,
+	);
+	const hasOpenReports = Boolean(product && openReports.length > 0);
+	const showLeftColumn = showReferenceCard || hasOpenReports;
+
 	return (
 		<div className="w-full px-4 md:px-6 mt-4 mb-12 flex flex-col items-center">
 			<div
 				className={cn(
 					"w-full space-y-4",
-					hasReferencePhotos && showReferencePanel ? "max-w-7xl" : "max-w-5xl",
+					showLeftColumn ? "max-w-7xl" : "max-w-5xl",
 				)}
 			>
 				{(Boolean(productId) || hasReferencePhotos) && (
@@ -172,114 +196,142 @@ function RouteComponent() {
 				<div
 					className={cn(
 						"w-full",
-						hasReferencePhotos && showReferencePanel
+						showLeftColumn
 							? "grid grid-cols-1 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] gap-6 items-start"
 							: "block",
 					)}
 				>
-					{hasReferencePhotos && showReferencePanel && activeReferenceUrl && (
-						<Card className="lg:sticky lg:top-4 py-0 gap-0 overflow-hidden border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-							<div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-								<span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-									Reference Photo
-								</span>
-								{hasBothReference ? (
-									<Tabs
-										value={resolvedSide}
-										onValueChange={(val) => {
-											if (val === "front" || val === "back") {
-												setActiveReferenceSide(val);
-											}
-										}}
-									>
-										<TabsList className="h-auto p-0.5">
-											<TabsTrigger
-												value="front"
-												className="px-2.5 py-1 text-xs"
-											>
-												Front
-											</TabsTrigger>
-											<TabsTrigger value="back" className="px-2.5 py-1 text-xs">
-												Back
-											</TabsTrigger>
-										</TabsList>
-									</Tabs>
-								) : (
-									<span className="text-xs font-medium text-muted-foreground">
-										{resolvedSide === "front" ? "Front" : "Back"}
-									</span>
-								)}
-							</div>
-							<div className="relative bg-secondary min-h-64 flex flex-col items-center justify-center overflow-hidden">
-								<TransformWrapper
-									key={`${product?.id ?? "new"}-${resolvedSide}`}
-									initialScale={1}
-									minScale={1}
-									maxScale={5}
-									centerOnInit
-									doubleClick={{ mode: "toggle" }}
-								>
-									{({ zoomIn, zoomOut, resetTransform }) => (
-										<>
-											<TransformComponent
-												wrapperStyle={{ width: "100%", height: "100%" }}
-												contentStyle={{
-													width: "100%",
-													display: "flex",
-													alignItems: "center",
-													justifyContent: "center",
+					{showLeftColumn && (
+						<div className="lg:sticky lg:top-4 space-y-4">
+							{showReferenceCard && activeReferenceUrl && (
+								<Card className="py-0 gap-0 overflow-hidden border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+									<div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+										<span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+											Reference Photo
+										</span>
+										{hasBothReference ? (
+											<Tabs
+												value={resolvedSide}
+												onValueChange={(val) => {
+													if (val === "front" || val === "back") {
+														setActiveReferenceSide(val);
+													}
 												}}
 											>
-												<img
-													src={activeReferenceUrl}
-													alt={
-														resolvedSide === "front"
-															? "Front reference"
-															: "Back reference"
-													}
-													className="w-full h-auto max-h-[60vh] object-contain p-2 select-none"
-												/>
-											</TransformComponent>
-											<div className="px-3 py-2 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center justify-between gap-2 w-full">
-												<span className="text-[11px] text-muted-foreground">
-													Drag or scroll to zoom
-												</span>
-												<div className="inline-flex items-center gap-1">
-													<Button
-														type="button"
-														variant="ghost"
-														size="icon-xs"
-														aria-label="Zoom out"
-														onClick={() => zoomOut()}
+												<TabsList className="h-auto p-0.5">
+													<TabsTrigger
+														value="front"
+														className="px-2.5 py-1 text-xs"
 													>
-														<ZoomOut className="size-3.5" aria-hidden="true" />
-													</Button>
-													<Button
-														type="button"
-														variant="ghost"
-														size="xs"
-														aria-label="Reset zoom"
-														onClick={() => resetTransform()}
+														Front
+													</TabsTrigger>
+													<TabsTrigger
+														value="back"
+														className="px-2.5 py-1 text-xs"
 													>
-														<RotateCcw className="size-3" aria-hidden="true" />
-														<span>Reset</span>
-													</Button>
-													<Button
-														type="button"
-														variant="ghost"
-														size="icon-xs"
-														aria-label="Zoom in"
-														onClick={() => zoomIn()}
+														Back
+													</TabsTrigger>
+												</TabsList>
+											</Tabs>
+										) : (
+											<span className="text-xs font-medium text-muted-foreground">
+												{resolvedSide === "front" ? "Front" : "Back"}
+											</span>
+										)}
+									</div>
+									<div className="relative bg-secondary min-h-64 flex flex-col items-center justify-center overflow-hidden">
+										<TransformWrapper
+											key={`${product?.id ?? "new"}-${resolvedSide}`}
+											initialScale={1}
+											minScale={1}
+											maxScale={5}
+											centerOnInit
+											doubleClick={{ mode: "toggle" }}
+										>
+											{({ zoomIn, zoomOut, resetTransform }) => (
+												<>
+													<TransformComponent
+														wrapperStyle={{ width: "100%", height: "100%" }}
+														contentStyle={{
+															width: "100%",
+															display: "flex",
+															alignItems: "center",
+															justifyContent: "center",
+														}}
 													>
-														<ZoomIn className="size-3.5" aria-hidden="true" />
-													</Button>
-												</div>
-											</div>
-										</>
-									)}
-								</TransformWrapper>
-							</div>
-						</Card>
+														<img
+															src={activeReferenceUrl}
+															alt={
+																resolvedSide === "front"
+																	? "Front reference"
+																	: "Back reference"
+															}
+															className={cn(
+																"w-full h-auto object-contain p-2 select-none",
+																hasOpenReports
+																	? "max-h-[44vh]"
+																	: "max-h-[60vh]",
+															)}
+														/>
+													</TransformComponent>
+													<div className="px-3 py-2 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center justify-between gap-2 w-full">
+														<span className="text-[11px] text-muted-foreground">
+															Drag or scroll to zoom
+														</span>
+														<div className="inline-flex items-center gap-1">
+															<Button
+																type="button"
+																variant="ghost"
+																size="icon-xs"
+																aria-label="Zoom out"
+																onClick={() => zoomOut()}
+															>
+																<ZoomOut
+																	className="size-3.5"
+																	aria-hidden="true"
+																/>
+															</Button>
+															<Button
+																type="button"
+																variant="ghost"
+																size="xs"
+																aria-label="Reset zoom"
+																onClick={() => resetTransform()}
+															>
+																<RotateCcw
+																	className="size-3"
+																	aria-hidden="true"
+																/>
+																<span>Reset</span>
+															</Button>
+															<Button
+																type="button"
+																variant="ghost"
+																size="icon-xs"
+																aria-label="Zoom in"
+																onClick={() => zoomIn()}
+															>
+																<ZoomIn
+																	className="size-3.5"
+																	aria-hidden="true"
+																/>
+															</Button>
+														</div>
+													</div>
+												</>
+											)}
+										</TransformWrapper>
+									</div>
+								</Card>
+							)}
+							{product && hasOpenReports && (
+								<ProductOpenReportsPanel
+									productId={product.id}
+									reports={openReports}
+									highlightedReportId={reportId}
+								/>
+							)}
+						</div>
 					)}
 					<Card className="w-full min-w-0">
 						<CardContent>

@@ -4,6 +4,7 @@ import {
 	Activity,
 	ChevronDown,
 	Download,
+	Flag,
 	FolderTree,
 	Heart,
 	Package,
@@ -154,8 +155,8 @@ function AdminDashboardSkeleton() {
 
 			<div className="flex flex-col gap-5">
 				<Skeleton className="h-6 w-56" />
-				<div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-4">
-					{["snap-1", "snap-2", "snap-3", "snap-4"].map((id) => (
+				<div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
+					{["snap-1", "snap-2", "snap-3", "snap-4", "snap-5"].map((id) => (
 						<Card key={id}>
 							<CardHeader className="pb-0">
 								<div className="flex items-center justify-between gap-2">
@@ -731,7 +732,7 @@ function AdminDashboardPage() {
 					Catalog &amp; Community Snapshot
 				</h2>
 
-				<div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-4">
+				<div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
 					<Card asChild>
 						<article>
 							<CardHeader className="pb-0">
@@ -812,6 +813,45 @@ function AdminDashboardPage() {
 									className="text-xs font-medium text-primary underline-offset-4 hover:underline"
 								>
 									Review submissions
+								</Link>
+							</CardFooter>
+						</article>
+					</Card>
+
+					<Card asChild>
+						<article>
+							<CardHeader className="pb-0">
+								<div className="flex items-center justify-between gap-2">
+									<h3 className="text-sm font-medium text-muted-foreground">
+										Open Error Reports
+									</h3>
+									<Flag
+										aria-hidden="true"
+										className="size-4 text-muted-foreground"
+									/>
+								</div>
+							</CardHeader>
+							<CardContent className="flex flex-col gap-3">
+								<div className="flex items-center gap-2">
+									<p className="text-3xl font-bold tracking-tight tabular-nums">
+										{catalogSnapshot.openErrorReports.toLocaleString()}
+									</p>
+									{catalogSnapshot.openErrorReports > 0 && (
+										<Badge className="bg-amber-500 text-white hover:bg-amber-500">
+											Needs review
+										</Badge>
+									)}
+								</div>
+								<p className="text-xs text-muted-foreground">
+									User-reported label or recipe discrepancies awaiting triage
+								</p>
+							</CardContent>
+							<CardFooter className="mt-auto">
+								<Link
+									to="/admin/error-reports"
+									className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+								>
+									Review error reports
 								</Link>
 							</CardFooter>
 						</article>
