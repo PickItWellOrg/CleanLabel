@@ -27,10 +27,10 @@ import { m } from "#/paraglide/messages.js";
 export type ScoreFilterValue = "gold" | "silver" | "bronze" | "none";
 
 export const FILTER_TRIGGER_ACTIVE_CLASS =
-	"bg-[#E3EDE7]/75 dark:bg-[#1E3A2C] border-[#2D5A44]/40 dark:border-[#3D6E54] text-[#1B4332] dark:text-[#CBE3D4] font-semibold hover:bg-[#E3EDE7] dark:hover:bg-[#234535] hover:text-[#1B4332] dark:hover:text-[#CBE3D4]";
+	"bg-accent/75 border-ring/40 text-accent-foreground font-semibold hover:bg-accent hover:text-accent-foreground";
 
 export const FILTER_TRIGGER_INACTIVE_CLASS =
-	"bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#1B3328] dark:text-[#EDF2EE] hover:border-[#C9B382] dark:hover:border-[#365043] hover:bg-white dark:hover:bg-[#16221C] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]";
+	"bg-card border-border text-foreground hover:border-brand-ochre/50 hover:bg-card hover:text-foreground";
 
 export type CatalogProductResult = {
 	product: {
@@ -84,7 +84,7 @@ export function ScoreFilterSelect({
 			>
 				<SelectValue placeholder={m.search_score_placeholder()} />
 			</SelectTrigger>
-			<SelectContent className="rounded-xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C]">
+			<SelectContent className="rounded-xl border-border bg-popover">
 				<SelectItem value="all">{m.search_any_score()}</SelectItem>
 				<SelectItem value="gold">Gold</SelectItem>
 				<SelectItem value="silver">Silver</SelectItem>
@@ -114,7 +114,7 @@ export function CategorySectionsView({
 						key={section.category.id}
 						aria-labelledby={`cat-section-${section.category.id}`}
 					>
-						<div className="flex items-center justify-between gap-3 mb-3.5 pb-2 border-b border-[#EAE4D7]/80 dark:border-[#24362D]">
+						<div className="flex items-center justify-between gap-3 mb-3.5 pb-2 border-b border-border/80">
 							<div className="flex items-center gap-2.5 min-w-0">
 								<CategoryIcon
 									name={section.category.name}
@@ -123,13 +123,13 @@ export function CategorySectionsView({
 								/>
 								<h2
 									id={`cat-section-${section.category.id}`}
-									className="text-base sm:text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6] truncate"
+									className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate"
 								>
 									{section.category.name}
 								</h2>
 								<Badge
 									variant="secondary"
-									className="rounded-full bg-[#F3EFE6] dark:bg-[#1E2E26] text-[#5C665E] dark:text-[#9AA89E] px-2 py-0.5 text-[11px] font-bold tabular-nums shrink-0"
+									className="rounded-full bg-secondary text-muted-foreground px-2 py-0.5 text-[11px] font-bold tabular-nums shrink-0"
 								>
 									{section.totalCount}
 								</Badge>
@@ -140,7 +140,7 @@ export function CategorySectionsView({
 								variant="ghost"
 								size="sm"
 								onClick={() => onSelectCategory(section.category.id)}
-								className="h-auto gap-1 px-2 py-1 text-xs sm:text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] hover:bg-[#E3EDE7]/50 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:bg-[#1E3A2C]/60 shrink-0"
+								className="h-auto gap-1 px-2 py-1 text-xs sm:text-sm font-semibold text-brand-link hover:text-primary hover:bg-accent/50 shrink-0"
 							>
 								<span>
 									{hasMoreInCategory
@@ -207,7 +207,7 @@ export function PaginatedProductsGrid({
 						variant="outline"
 						onClick={onFetchNextPage}
 						disabled={isFetchingNextPage}
-						className="h-auto min-h-10 px-5 py-2 rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-sm font-semibold text-[#1B4332] dark:text-[#CBE3D4] hover:border-[#2D5A44] hover:bg-[#E3EDE7]/50 dark:hover:bg-[#1E3A2C] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] shadow-none"
+						className="h-auto min-h-10 px-5 py-2 rounded-full bg-card border-border text-sm font-semibold text-primary hover:border-ring hover:bg-accent/50 hover:text-accent-foreground shadow-none"
 					>
 						{isFetchingNextPage && <Spinner aria-hidden="true" />}
 						<span>
@@ -245,19 +245,19 @@ export function EmptyProductsState({
 	const resolvedActionLabel = actionLabel ?? m.common_clear_all_filters();
 
 	return (
-		<Card className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+		<Card className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card">
 			<Empty className="py-16 px-4 md:py-16 md:px-4 gap-5">
 				<EmptyHeader>
 					<EmptyMedia
 						variant="icon"
-						className="size-12 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-1 [&_svg:not([class*='size-'])]:size-5"
+						className="size-12 rounded-full bg-muted text-muted-foreground mb-1 [&_svg:not([class*='size-'])]:size-5"
 					>
 						{icon ?? <SearchX className="size-5" aria-hidden="true" />}
 					</EmptyMedia>
-					<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+					<EmptyTitle className="text-lg font-bold text-foreground">
 						{resolvedTitle}
 					</EmptyTitle>
-					<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
+					<EmptyDescription className="text-sm text-muted-foreground">
 						{resolvedDescription}
 					</EmptyDescription>
 				</EmptyHeader>
@@ -266,7 +266,7 @@ export function EmptyProductsState({
 						<Button
 							type="button"
 							onClick={onAction}
-							className="h-auto px-4 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+							className="h-auto px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 						>
 							{resolvedActionLabel}
 						</Button>

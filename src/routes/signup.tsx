@@ -92,7 +92,7 @@ function Signup() {
 					<Link
 						to="/login"
 						search={search.redirect ? { redirect: search.redirect } : undefined}
-						className="font-bold text-[#1B4332] dark:text-emerald-300 hover:underline underline-offset-4"
+						className="font-bold text-brand-link hover:underline underline-offset-4"
 					>
 						{m.auth_signup_login_link()}
 					</Link>
@@ -186,18 +186,18 @@ function Signup() {
 					)}
 				</form.Subscribe>
 
-				<p className="pt-1.5 text-center text-[11px] leading-relaxed text-[#5C665E] dark:text-[#9AA89E]">
+				<p className="pt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
 					{m.auth_signup_legal_prefix()}{" "}
 					<Link
 						to="/termeni"
-						className="font-semibold text-[#1B4332] dark:text-emerald-300 underline underline-offset-2"
+						className="font-semibold text-brand-link underline underline-offset-2"
 					>
 						{m.auth_signup_legal_terms()}
 					</Link>{" "}
 					{m.auth_signup_legal_and()}{" "}
 					<Link
 						to="/confidentialitate"
-						className="font-semibold text-[#1B4332] dark:text-emerald-300 underline underline-offset-2"
+						className="font-semibold text-brand-link underline underline-offset-2"
 					>
 						{m.auth_signup_legal_privacy()}
 					</Link>

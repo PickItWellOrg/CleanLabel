@@ -1,0 +1,56 @@
+@layer base {
+	html,
+	body {
+		min-height: 100%;
+	}
+
+	html {
+		touch-action: manipulation;
+	}
+
+	@media (width < 48rem) {
+		html {
+			scroll-padding-bottom: var(--mobile-nav-clearance);
+		}
+	}
+
+	body {
+		margin: 0;
+		color: var(--foreground);
+		font-family: var(--font-sans);
+		background-color: var(--background);
+		overflow-x: clip;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none !important;
+		}
+	}
+}
+
+/* Hide scrollbars cleanly on horizontal mobile snap carousels */
+@utility no-scrollbar {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@utility bg-hero-glow {
+	background-image: radial-gradient(
+		ellipse at top right,
+		rgb(251 244 230 / 0.12),
+		transparent 58%
+	);
+}

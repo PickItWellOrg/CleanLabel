@@ -26,7 +26,7 @@ export function HighlightedIngredientsText({
 				segment.highlighted ? (
 					<mark
 						key={segment.key}
-						className="inline box-decoration-clone rounded-md bg-amber-100/95 dark:bg-amber-950/75 border border-amber-400/75 dark:border-amber-600/70 text-[#78350F] dark:text-amber-200 px-1 py-0.5 font-semibold"
+						className="inline box-decoration-clone rounded-md bg-warning/95 border border-warning-border/75 text-warning-foreground px-1 py-0.5 font-semibold"
 					>
 						{segment.text}
 					</mark>

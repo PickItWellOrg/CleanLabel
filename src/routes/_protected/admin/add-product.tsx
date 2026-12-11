@@ -210,7 +210,7 @@ function RouteComponent() {
 									</span>
 								)}
 							</div>
-							<div className="relative bg-[#F5F1E8] dark:bg-[#1A2821] min-h-64 flex flex-col items-center justify-center overflow-hidden">
+							<div className="relative bg-secondary min-h-64 flex flex-col items-center justify-center overflow-hidden">
 								<TransformWrapper
 									key={`${product?.id ?? "new"}-${resolvedSide}`}
 									initialScale={1}

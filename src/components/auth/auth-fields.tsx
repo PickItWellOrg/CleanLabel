@@ -129,7 +129,7 @@ export function AuthSubmitButton({
 		<Button
 			type="submit"
 			disabled={isSubmitting}
-			className="w-full h-auto min-h-12 mt-1 px-5 py-3 rounded-xl bg-[#1B4332] text-[#FCE8C6] hover:bg-[#245540] dark:bg-[#CBE3D4] dark:text-[#12241B] dark:hover:bg-[#DCECE2] font-bold text-sm sm:text-[15px] shadow-sm focus-visible:ring-[#2D5A44] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-[#6EC89A] dark:focus-visible:ring-offset-[#16221C]"
+			className="w-full h-auto min-h-12 mt-1 px-5 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-sm sm:text-[15px] shadow-sm focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
 		>
 			{isSubmitting ? submittingLabel : idleLabel}
 		</Button>
@@ -137,13 +137,13 @@ export function AuthSubmitButton({
 }
 
 const INPUT_BASE_CLASS =
-	"w-full h-auto min-h-12 px-3.5 py-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border shadow-none text-base sm:text-sm text-[#1B3328] dark:text-[#EDF2EE] placeholder:text-[#7D857E] dark:placeholder:text-[#7F8D84] transition-colors outline-none focus-visible:ring-2";
+	"w-full h-auto min-h-12 px-3.5 py-2 rounded-xl bg-background border shadow-none text-base sm:text-sm text-foreground placeholder:text-muted-foreground/80 transition-colors outline-none focus-visible:ring-2";
 
 const INPUT_VALID_CLASS =
-	"border-[#EAE4D7] dark:border-[#2B3D33] hover:border-[#C9B382] dark:hover:border-[#365043] focus-visible:border-[#2D5A44] focus-visible:ring-[#2D5A44]/25 dark:focus-visible:border-[#6EC89A] dark:focus-visible:ring-[#6EC89A]/25";
+	"border-border hover:border-brand-ochre/50 focus-visible:border-ring focus-visible:ring-ring/25";
 
 const INPUT_ERROR_CLASS =
-	"border-rose-500 dark:border-rose-400 bg-rose-50/40 dark:bg-rose-950/20 focus-visible:border-rose-600 focus-visible:ring-rose-500/25";
+	"border-destructive bg-danger/40 focus-visible:border-destructive focus-visible:ring-destructive/25";
 
 type AuthFieldBaseProps = {
 	field: AnyFieldApi;
@@ -181,7 +181,7 @@ export function AuthEmailField({
 			<div className="flex items-center justify-between gap-2 mb-1.5">
 				<Label
 					htmlFor={id}
-					className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+					className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 				>
 					{label}
 				</Label>
@@ -223,7 +223,7 @@ export function AuthEmailField({
 				{hasError && (
 					<p
 						id={errorId}
-						className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+						className="flex items-center gap-1.5 text-xs font-medium text-danger-foreground"
 					>
 						<AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
 						<span>{error}</span>
@@ -262,7 +262,7 @@ export function AuthPasswordField({
 			<div className="flex items-center justify-between gap-2 mb-1.5">
 				<Label
 					htmlFor={id}
-					className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+					className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 				>
 					{label}
 				</Label>
@@ -312,7 +312,7 @@ export function AuthPasswordField({
 							: m.auth_show_field({ field: label.toLowerCase() })
 					}
 					aria-describedby={warningId}
-					className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-[#687069] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:bg-[#EAE4D7]/50 dark:hover:bg-[#1E2E26] focus-visible:ring-2 focus-visible:ring-[#2D5A44] dark:focus-visible:ring-[#6EC89A]"
+					className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-muted-foreground hover:text-primary hover:bg-border/50 focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					{showPassword ? (
 						<EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function AuthPasswordField({
 				{hasError && (
 					<p
 						id={errorId}
-						className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+						className="flex items-center gap-1.5 text-xs font-medium text-danger-foreground"
 					>
 						<AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
 						<span>{error}</span>

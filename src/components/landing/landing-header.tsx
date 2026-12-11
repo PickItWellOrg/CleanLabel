@@ -35,18 +35,18 @@ export function LandingHeader({
 		: m.landing_header_cta_signed_out();
 
 	const brandClassName =
-		"inline-flex items-center rounded-lg px-0.5 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8AB54] shrink-0";
+		"inline-flex items-center rounded-lg px-0.5 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold shrink-0";
 	const brandContent = (
 		<BrandLogo surface="dark" size="lg" fetchPriority="high" />
 	);
 
 	const desktopNavLinkClassName =
-		"inline-flex items-center min-h-9 px-3.5 py-1.5 rounded-xl text-sm font-semibold text-[#FCE8C6]/82 hover:text-[#FCE8C6] hover:bg-[#FBF4E6]/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54]";
+		"inline-flex items-center min-h-9 px-3.5 py-1.5 rounded-xl text-sm font-semibold text-brand-forest-foreground/82 hover:text-brand-forest-foreground hover:bg-brand-forest-foreground/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold";
 	const mobileNavLinkClassName =
-		"flex items-center min-h-11 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#FCE8C6]/85 hover:text-[#FCE8C6] hover:bg-[#FBF4E6]/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54]";
+		"flex items-center min-h-11 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-brand-forest-foreground/85 hover:text-brand-forest-foreground hover:bg-brand-forest-foreground/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold";
 
 	return (
-		<header className="sticky top-0 z-40 bg-[#1B4332]/95 dark:bg-[#112A1F]/95 backdrop-blur-md border-b border-[#FCE8C6]/12">
+		<header className="sticky top-0 z-40 bg-brand-forest/95 backdrop-blur-md border-b border-brand-forest-foreground/12">
 			<div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
 				{isLandingPage ? (
 					<a href="#top" className={brandClassName}>
@@ -95,7 +95,7 @@ export function LandingHeader({
 
 					<Button
 						asChild
-						className="h-auto min-h-10 px-4 sm:px-5 py-2 rounded-full bg-[#D8AB54] hover:bg-[#E2BA68] text-[#112A1F] text-xs sm:text-sm font-extrabold shadow-xs shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+						className="h-auto min-h-10 px-4 sm:px-5 py-2 rounded-full bg-brand-gold hover:bg-brand-gold/90 text-brand-gold-foreground text-xs sm:text-sm font-extrabold shadow-xs shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 					>
 						<Link to={ctaTarget}>{ctaLabel}</Link>
 					</Button>
@@ -107,17 +107,17 @@ export function LandingHeader({
 								variant="outline"
 								size="icon"
 								aria-label={m.landing_header_open_menu()}
-								className="md:hidden w-11 h-11 rounded-xl border-[#FCE8C6]/22 bg-[#FBF4E6]/8 text-[#FCE8C6] hover:bg-[#FBF4E6]/15 hover:text-[#FCE8C6] touch-manipulation"
+								className="md:hidden w-11 h-11 rounded-xl border-brand-forest-foreground/22 bg-brand-forest-foreground/8 text-brand-forest-foreground hover:bg-brand-forest-foreground/15 hover:text-brand-forest-foreground touch-manipulation"
 							>
 								<Menu className="w-5 h-5" aria-hidden="true" />
 							</Button>
 						</SheetTrigger>
 						<SheetContent
 							side="right"
-							className="bg-[#1B4332] dark:bg-[#112A1F] text-[#FBF4E6] border-[#FCE8C6]/15 p-0 gap-0"
+							className="bg-brand-forest text-brand-forest-foreground border-brand-forest-foreground/15 p-0 gap-0"
 						>
-							<SheetHeader className="p-5 pb-4 border-b border-[#FCE8C6]/12 text-left">
-								<SheetTitle className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#FCE8C6]">
+							<SheetHeader className="p-5 pb-4 border-b border-brand-forest-foreground/12 text-left">
+								<SheetTitle className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-brand-forest-foreground">
 									<BrandLogo surface="dark" size="sm" />
 									<span className="sr-only">PickItWell</span>
 								</SheetTitle>
@@ -155,12 +155,12 @@ export function LandingHeader({
 											),
 										)}
 
-										<Separator className="my-3 bg-[#FCE8C6]/14" />
+										<Separator className="my-3 bg-brand-forest-foreground/14" />
 									</>
 								)}
 
 								<div className="flex items-center justify-between px-3.5 py-2">
-									<span className="text-xs font-semibold text-[#FCE8C6]/80">
+									<span className="text-xs font-semibold text-brand-forest-foreground/80">
 										{m.nav_language_switcher_label()}
 									</span>
 									<LanguageSwitcher
@@ -170,11 +170,11 @@ export function LandingHeader({
 									/>
 								</div>
 
-								<Separator className="my-3 bg-[#FCE8C6]/14" />
+								<Separator className="my-3 bg-brand-forest-foreground/14" />
 
 								<Button
 									asChild
-									className="w-full h-auto min-h-11 px-5 py-2.5 rounded-full bg-[#D8AB54] hover:bg-[#E2BA68] text-[#112A1F] text-sm font-extrabold shadow-xs"
+									className="w-full h-auto min-h-11 px-5 py-2.5 rounded-full bg-brand-gold hover:bg-brand-gold/90 text-brand-gold-foreground text-sm font-extrabold shadow-xs"
 								>
 									<Link to={ctaTarget} onClick={() => setMobileNavOpen(false)}>
 										{ctaLabel}

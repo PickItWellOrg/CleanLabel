@@ -167,7 +167,7 @@ function MetodologiePage() {
 				number={4}
 				title={m.methodology_s4_title()}
 			>
-				<div className="overflow-x-auto rounded-2xl border border-border bg-background dark:bg-[#121D17]">
+				<div className="overflow-x-auto rounded-2xl border border-border bg-background">
 					<table className="w-full border-collapse text-left text-sm">
 						<caption className="sr-only">
 							{m.methodology_table_caption()}
@@ -176,13 +176,13 @@ function MetodologiePage() {
 							<tr className="border-b border-border bg-sidebar">
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground dark:text-[#FBF4E6]"
+									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
 								>
 									{m.methodology_table_col_level()}
 								</th>
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground dark:text-[#FBF4E6]"
+									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
 								>
 									{m.methodology_table_col_count()}
 								</th>
@@ -203,7 +203,7 @@ function MetodologiePage() {
 					</table>
 				</div>
 
-				<div className="rounded-2xl bg-[#FBF4E6] dark:bg-[#121D17] border border-border p-4 text-xs sm:text-sm font-medium text-foreground text-pretty">
+				<div className="rounded-2xl bg-brand-cream border border-border p-4 text-xs sm:text-sm font-medium text-foreground text-pretty">
 					{m.methodology_s4_callout()}
 				</div>
 			</LegalSection>
@@ -225,7 +225,7 @@ function MetodologiePage() {
 					{m.methodology_s6_body_prefix()}{" "}
 					<a
 						href="#procedura-de-contestare"
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 					>
 						{m.methodology_s6_section_link()}
 					</a>
@@ -247,7 +247,7 @@ function MetodologiePage() {
 						>
 							<span
 								aria-hidden="true"
-								className="mt-2 w-1.5 h-1.5 rounded-full bg-[#A67C37] dark:bg-[#D4AF6A] shrink-0"
+								className="mt-2 w-1.5 h-1.5 rounded-full bg-brand-ochre shrink-0"
 							/>
 							<span>{item}</span>
 						</li>
@@ -266,7 +266,7 @@ function MetodologiePage() {
 					<button
 						type="button"
 						onClick={() => setModalTopic("contact")}
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 					>
 						{m.methodology_s8_contact_btn()}
 					</button>

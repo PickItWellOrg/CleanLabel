@@ -33,15 +33,15 @@ export function LandingFooter({
 		: m.landing_final_cta_signed_out();
 
 	const brandClassName =
-		"inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54]";
+		"inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold";
 	const brandContent = <BrandLogo surface="dark" size="lg" loading="lazy" />;
 	const exploreLinkClassName =
-		"inline-flex items-center py-1 text-[#FBF4E6]/85 hover:text-[#FCE8C6] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54] rounded-sm";
+		"inline-flex items-center py-1 text-brand-forest-foreground/85 hover:text-brand-forest-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
 	const legalLinkClassName =
-		"inline-flex items-center py-1 text-left text-[#FBF4E6]/85 hover:text-[#FCE8C6] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54] rounded-sm";
+		"inline-flex items-center py-1 text-left text-brand-forest-foreground/85 hover:text-brand-forest-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
 
 	return (
-		<footer className="bg-[#112A1F] dark:bg-[#09140F] text-[#FBF4E6] border-t border-[#FCE8C6]/10">
+		<footer className="bg-brand-forest text-brand-forest-foreground border-t border-brand-forest-foreground/10">
 			<div className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
 				<div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10">
 					{/* Column 1 – PickItWell */}
@@ -59,7 +59,7 @@ export function LandingFooter({
 							</Link>
 						)}
 
-						<p className="text-sm text-[#FBF4E6]/78 leading-relaxed max-w-sm">
+						<p className="text-sm text-brand-forest-foreground/78 leading-relaxed max-w-sm">
 							{m.landing_footer_tagline()}
 						</p>
 
@@ -72,10 +72,10 @@ export function LandingFooter({
 											href={social.href}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-[#FCE8C6]/82 hover:text-[#FCE8C6] underline-offset-4 hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54] rounded-sm"
+											className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-brand-forest-foreground/82 hover:text-brand-forest-foreground underline-offset-4 hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm"
 										>
 											<Icon
-												className="w-3.5 h-3.5 text-[#D8AB54] shrink-0"
+												className="w-3.5 h-3.5 text-brand-gold shrink-0"
 												aria-hidden="true"
 											/>
 											<span>{social.label}</span>
@@ -88,7 +88,7 @@ export function LandingFooter({
 
 					{/* Column 2 – Explore */}
 					<div className="md:col-span-3 space-y-3">
-						<h2 className="text-xs font-bold uppercase tracking-wider text-[#FCE8C6]/65">
+						<h2 className="text-xs font-bold uppercase tracking-wider text-brand-forest-foreground/65">
 							{m.landing_footer_explore_heading()}
 						</h2>
 						<ul className="space-y-2 text-sm font-semibold">
@@ -113,7 +113,7 @@ export function LandingFooter({
 							<li>
 								<Link
 									to={ctaTarget}
-									className="inline-flex items-center py-1 text-[#D8AB54] hover:text-[#E8C476] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8AB54] rounded-sm"
+									className="inline-flex items-center py-1 text-brand-gold hover:text-brand-gold/85 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm"
 								>
 									{ctaLabel}
 								</Link>
@@ -123,7 +123,7 @@ export function LandingFooter({
 
 					{/* Column 3 – Support & Legal */}
 					<div className="md:col-span-4 space-y-3">
-						<h2 className="text-xs font-bold uppercase tracking-wider text-[#FCE8C6]/65">
+						<h2 className="text-xs font-bold uppercase tracking-wider text-brand-forest-foreground/65">
 							{m.landing_footer_support_heading()}
 						</h2>
 						<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5 text-sm font-semibold">
@@ -136,7 +136,7 @@ export function LandingFooter({
 											className={legalLinkClassName}
 											activeProps={{
 												className:
-													"text-[#D8AB54] underline underline-offset-4",
+													"text-brand-gold underline underline-offset-4",
 											}}
 										>
 											{item.label}
@@ -157,11 +157,11 @@ export function LandingFooter({
 					</div>
 				</div>
 
-				<Separator className="mt-10 mb-6 bg-[#FCE8C6]/12" />
+				<Separator className="mt-10 mb-6 bg-brand-forest-foreground/12" />
 
 				{/* TODO: Add/replace with client legal entity details once provided:
 				© 2026 [denumirea firmei], CUI [număr], [sediul], [e-mail]. Toate drepturile rezervate. */}
-				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#FBF4E6]/68">
+				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-brand-forest-foreground/68">
 					<p>{m.landing_footer_copyright()}</p>
 				</div>
 			</div>

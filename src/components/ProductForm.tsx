@@ -259,7 +259,7 @@ function PhotoUploadCard({
 							type="button"
 							onClick={onPreview}
 							aria-label={`Preview full ${label.toLowerCase()}`}
-							className="relative flex h-56 sm:h-64 w-full items-center justify-center bg-[#F5F1E8] dark:bg-[#1A2821] p-3 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							className="relative flex h-56 sm:h-64 w-full items-center justify-center bg-secondary p-3 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 						>
 							<img
 								src={previewUrl}
@@ -463,7 +463,7 @@ function ProductPhotoPreviewDialog({
 					</div>
 				</DialogHeader>
 				{activeUrl && (
-					<div className="rounded-xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-border p-3 flex items-center justify-center overflow-hidden min-h-60">
+					<div className="rounded-xl bg-secondary border border-border p-3 flex items-center justify-center overflow-hidden min-h-60">
 						<img
 							src={activeUrl}
 							alt={
@@ -1211,7 +1211,7 @@ export function ProductForm({
 																	variant="outline"
 																	className={
 																		foundInText
-																			? "gap-1.5 border-amber-400/75 dark:border-amber-700/70 bg-amber-100/90 dark:bg-amber-950/70 px-2.5 py-1 text-xs font-semibold text-[#78350F] dark:text-amber-200"
+																			? "gap-1.5 border-warning-border/75 bg-warning/90 px-2.5 py-1 text-xs font-semibold text-warning-foreground"
 																			: "gap-1.5 border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 text-xs font-semibold text-rose-800 dark:text-rose-200"
 																	}
 																>

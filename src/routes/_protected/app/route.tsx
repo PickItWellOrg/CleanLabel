@@ -147,13 +147,13 @@ function RouteComponent() {
 	const isCompact = useCompactMobileNav();
 
 	return (
-		<div className="relative min-h-screen pb-(--mobile-nav-clearance) md:pb-10 bg-[#FAF8F5] dark:bg-[#0E1612] text-[#1B3328] dark:text-[#EDF2EE]">
+		<div className="relative min-h-screen pb-(--mobile-nav-clearance) md:pb-10 bg-background text-foreground">
 			{/* Desktop & Tablet Slim Top Navigation */}
-			<header className="hidden md:block sticky top-0 z-40 bg-[#1B4332]/95 dark:bg-[#112A1F]/95 backdrop-blur-md border-b border-[#FCE8C6]/12">
+			<header className="hidden md:block sticky top-0 z-40 bg-brand-forest/95 backdrop-blur-md border-b border-brand-forest-foreground/12">
 				<div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
 					<Link
 						to="/app"
-						className="inline-flex items-center rounded-lg px-0.5 py-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8AB54]"
+						className="inline-flex items-center rounded-lg px-0.5 py-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
 					>
 						<BrandLogo surface="dark" size="lg" fetchPriority="high" />
 					</Link>
@@ -168,14 +168,14 @@ function RouteComponent() {
 									key={to}
 									to={to}
 									activeOptions={{ exact }}
-									className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8AB54]"
+									className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
 									inactiveProps={{
 										className:
-											"font-medium text-[#FCE8C6]/82 hover:text-[#FCE8C6] hover:bg-[#FBF4E6]/10",
+											"font-medium text-brand-forest-foreground/82 hover:text-brand-forest-foreground hover:bg-brand-forest-foreground/10",
 									}}
 									activeProps={{
 										className:
-											"bg-[#FBF4E6]/16 text-[#FCE8C6] font-semibold ring-1 ring-[#FCE8C6]/18 hover:bg-[#FBF4E6]/20",
+											"bg-brand-forest-foreground/16 text-brand-forest-foreground font-semibold ring-1 ring-brand-forest-foreground/18 hover:bg-brand-forest-foreground/20",
 									}}
 								>
 									<Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -198,7 +198,7 @@ function RouteComponent() {
 					aria-label={m.nav_mobile_aria()}
 					data-compact={isCompact ? "true" : "false"}
 					className={cn(
-						"relative pointer-events-auto max-w-md mx-auto grid grid-cols-5 items-center gap-0.5 p-1.5 min-h-(--mobile-nav-height) rounded-[28px] origin-bottom bg-[#FDFBF7]/92 supports-backdrop-filter:bg-[#FDFBF7]/58 dark:bg-[#131F19]/92 dark:supports-backdrop-filter:bg-[#131F19]/58 backdrop-blur-2xl backdrop-saturate-180 border border-white/65 dark:border-white/12 shadow-[0_8px_32px_rgba(27,67,50,0.14),0_1px_3px_rgba(27,67,50,0.08),inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.5),0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out has-focus-visible:scale-100 has-focus-visible:translate-y-0",
+						"relative pointer-events-auto max-w-md mx-auto grid grid-cols-5 items-center gap-0.5 p-1.5 min-h-(--mobile-nav-height) rounded-[28px] origin-bottom bg-sidebar/92 supports-backdrop-filter:bg-sidebar/58 backdrop-blur-2xl backdrop-saturate-180 border border-white/65 dark:border-white/12 shadow-hero ring-1 ring-inset ring-white/50 dark:ring-white/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out has-focus-visible:scale-100 has-focus-visible:translate-y-0",
 						isCompact
 							? "motion-safe:scale-[0.88] motion-safe:translate-y-1"
 							: "scale-100 translate-y-0",
@@ -209,10 +209,10 @@ function RouteComponent() {
 							key={to}
 							to={to}
 							activeOptions={{ exact }}
-							className="flex flex-col items-center justify-center gap-1 min-h-13 min-w-11 px-0.5 rounded-[22px] text-[#3E4D44] dark:text-[#B8C7BD] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[color,background-color,transform] duration-150 motion-safe:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#6EC89A] forced-colors:border forced-colors:border-transparent"
+							className="flex flex-col items-center justify-center gap-1 min-h-13 min-w-11 px-0.5 rounded-[22px] text-foreground/80 hover:text-primary select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[color,background-color,transform] duration-150 motion-safe:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring forced-colors:border forced-colors:border-transparent"
 							activeProps={{
 								className:
-									"bg-[#E3EDE7]/85 dark:bg-[#1E3A2C]/85 text-[#1B4332] dark:text-[#CBE3D4] font-semibold shadow-[inset_0_0_0_1px_rgba(27,67,50,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(203,227,212,0.12)] forced-colors:border-[Highlight]",
+									"bg-accent/85 text-accent-foreground font-semibold ring-1 ring-inset ring-primary/10 forced-colors:border-[Highlight]",
 							}}
 						>
 							{({ isActive }) => (

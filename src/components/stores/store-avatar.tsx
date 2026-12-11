@@ -2,8 +2,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { cn } from "#/lib/utils";
 
 const STORE_AVATAR_PALETTES = [
-	"bg-[#E3EDE7] text-[#1B4332] border-[#C8DBD0] dark:bg-[#1E3A2C] dark:text-[#CBE3D4] dark:border-[#2E5440]",
-	"bg-[#FCE8C6] text-[#6B4411] border-[#EED3A1] dark:bg-[#332714] dark:text-[#FCE8C6] dark:border-[#4D3B1E]",
+	"bg-accent text-accent-foreground border-primary/20",
+	"bg-warning text-warning-foreground border-warning-border/50",
 	"bg-sky-50 text-sky-900 border-sky-200/80 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800/50",
 	"bg-rose-50 text-rose-900 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/50",
 	"bg-amber-50 text-amber-900 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/50",
@@ -73,7 +73,7 @@ export function StoreAvatar({
 					alt=""
 					loading="lazy"
 					className={cn(
-						"object-cover border border-[#EAE4D7] dark:border-[#24362D] bg-white",
+						"object-cover border border-border bg-white",
 						radiusClass,
 					)}
 				/>

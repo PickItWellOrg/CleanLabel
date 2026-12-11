@@ -36,11 +36,11 @@ export function HowItWorksSection({
 			<div className="max-w-2xl space-y-3">
 				<h2
 					id="how-it-works-heading"
-					className="display-title text-3xl sm:text-4xl md:text-[2.65rem] font-bold tracking-tight text-[#1B4332] dark:text-[#FCE8C6] text-balance"
+					className="font-display text-3xl sm:text-4xl md:text-[2.65rem] font-bold tracking-tight text-foreground text-balance"
 				>
 					{m.landing_how_title()}
 				</h2>
-				<p className="text-base sm:text-lg text-[#4A554E] dark:text-[#B8C4BC] font-medium leading-relaxed text-pretty">
+				<p className="text-base sm:text-lg text-foreground/80 font-medium leading-relaxed text-pretty">
 					{m.landing_how_subtitle()}
 				</p>
 			</div>
@@ -53,14 +53,14 @@ export function HowItWorksSection({
 					>
 						<div
 							aria-hidden="true"
-							className="w-12 h-12 rounded-full bg-[#1B4332] dark:bg-[#234332] text-[#D8AB54] display-title font-bold text-xl flex items-center justify-center shrink-0"
+							className="w-12 h-12 rounded-full bg-brand-forest text-brand-gold font-display font-bold text-xl flex items-center justify-center shrink-0"
 						>
 							{step.number}
 						</div>
-						<h3 className="text-xl font-bold tracking-tight text-foreground dark:text-[#FBF4E6]">
+						<h3 className="text-xl font-bold tracking-tight text-foreground">
 							{step.title}
 						</h3>
-						<p className="text-sm sm:text-base text-[#4A554E] dark:text-[#B8C4BC] leading-relaxed">
+						<p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
 							{step.description}
 						</p>
 					</Card>

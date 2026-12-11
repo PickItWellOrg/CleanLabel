@@ -71,12 +71,12 @@ function Home() {
 	};
 
 	return (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612]">
+		<div className="bg-background">
 			{/* Deep Botanical Forest Hero */}
-			<section className="relative overflow-hidden bg-[#1B4332] text-[#FBF4E6] rounded-b-4xl md:rounded-b-[2.5rem] shadow-[0_12px_32px_rgba(27,67,50,0.16)]">
+			<section className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground rounded-b-4xl md:rounded-b-[2.5rem] shadow-hero">
 				{/* Subtle warm sunlit radial highlight */}
 				<div
-					className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.1),transparent_58%)]"
+					className="pointer-events-none absolute inset-0 bg-hero-glow"
 					aria-hidden="true"
 				/>
 
@@ -87,11 +87,11 @@ function Home() {
 					</div>
 
 					<div className="max-w-2xl">
-						<h1 className="text-[2.5rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.03] text-[#FCE8C6]">
+						<h1 className="text-[2.5rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.03] text-brand-forest-foreground">
 							{m.home_hero_title_line1()}
 							<br className="sm:hidden" /> {m.home_hero_title_line2()}
 						</h1>
-						<p className="hidden sm:block mt-3 text-sm md:text-base text-[#FCE8C6]/80 font-medium max-w-xl">
+						<p className="hidden sm:block mt-3 text-sm md:text-base text-brand-forest-foreground/80 font-medium max-w-xl">
 							{m.home_hero_subtitle()}
 						</p>
 					</div>
@@ -109,10 +109,10 @@ function Home() {
 											variant="ghost"
 											aria-label={m.home_store_filter_aria()}
 											className={cn(
-												"relative h-full rounded-none px-3.5 sm:px-4 gap-2 text-xs font-semibold shrink-0 focus-visible:ring-0 focus-visible:border-transparent focus-visible:bg-[#FAF8F5] dark:focus-visible:bg-[#1E2E26]",
+												"relative h-full rounded-none px-3.5 sm:px-4 gap-2 text-xs font-semibold shrink-0 focus-visible:ring-0 focus-visible:border-transparent focus-visible:bg-background",
 												selectedStore
-													? "text-[#1B4332] bg-[#FAF8F5] hover:bg-[#FAF8F5] hover:text-[#1B4332] dark:bg-[#1E2E26] dark:text-[#CBE3D4] dark:hover:bg-[#1E2E26] dark:hover:text-[#CBE3D4]"
-													: "text-[#4A554E] hover:text-[#1B4332] hover:bg-[#FAF8F5] dark:text-[#9AA89E] dark:hover:text-[#CBE3D4] dark:hover:bg-[#1E2E26]",
+													? "text-primary bg-background hover:bg-background hover:text-primary"
+													: "text-foreground/80 hover:text-primary hover:bg-background",
 											)}
 										>
 											<SlidersHorizontal
@@ -127,7 +127,7 @@ function Home() {
 											</span>
 											{selectedStore && (
 												<span
-													className="sm:hidden absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#A67C37] ring-2 ring-white"
+													className="sm:hidden absolute top-2 right-2.5 w-2 h-2 rounded-full bg-brand-ochre ring-2 ring-card"
 													aria-hidden="true"
 												/>
 											)}
@@ -136,20 +136,20 @@ function Home() {
 									<DropdownMenuContent
 										align="end"
 										sideOffset={8}
-										className="w-60 p-1.5 rounded-2xl border border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] shadow-xl"
+										className="w-60 p-1.5 rounded-2xl border border-border bg-popover shadow-xl"
 									>
-										<DropdownMenuLabel className="px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+										<DropdownMenuLabel className="px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
 											{m.home_filter_by_store()}
 										</DropdownMenuLabel>
-										<DropdownMenuSeparator className="mx-0 my-1 bg-[#F3EFE6] dark:bg-[#24362D]" />
+										<DropdownMenuSeparator className="mx-0 my-1 bg-secondary" />
 										<div className="max-h-64 overflow-y-auto space-y-0.5">
 											<DropdownMenuItem
 												onSelect={() => handleStoreSelect("all")}
 												className={cn(
 													"flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium cursor-pointer",
 													!storeId
-														? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] font-semibold focus:bg-[#E3EDE7] dark:focus:bg-[#1E3A2C] focus:text-[#1B4332] dark:focus:text-[#CBE3D4]"
-														: "text-[#1B3328] dark:text-[#EDF2EE] focus:bg-[#FAF8F5] dark:focus:bg-[#1E2E26] focus:text-[#1B3328] dark:focus:text-[#EDF2EE]",
+														? "bg-accent text-accent-foreground font-semibold focus:bg-accent focus:text-accent-foreground"
+														: "text-foreground focus:bg-background focus:text-foreground",
 												)}
 											>
 												<span className="flex items-center gap-2">
@@ -175,8 +175,8 @@ function Home() {
 														className={cn(
 															"flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium cursor-pointer",
 															isSelected
-																? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] font-semibold focus:bg-[#E3EDE7] dark:focus:bg-[#1E3A2C] focus:text-[#1B4332] dark:focus:text-[#CBE3D4]"
-																: "text-[#1B3328] dark:text-[#EDF2EE] focus:bg-[#FAF8F5] dark:focus:bg-[#1E2E26] focus:text-[#1B3328] dark:focus:text-[#EDF2EE]",
+																? "bg-accent text-accent-foreground font-semibold focus:bg-accent focus:text-accent-foreground"
+																: "text-foreground focus:bg-background focus:text-foreground",
 														)}
 													>
 														<span className="flex items-center gap-2 min-w-0">
@@ -207,7 +207,7 @@ function Home() {
 							<div className="mt-3 flex items-center gap-2">
 								<Badge
 									variant="secondary"
-									className="gap-1.5 rounded-full bg-[#FBF4E6]/15 border border-[#FBF4E6]/25 pl-3 pr-1.5 py-1 text-xs font-medium text-[#FBF4E6]"
+									className="gap-1.5 rounded-full bg-brand-forest-foreground/15 border border-brand-forest-foreground/25 pl-3 pr-1.5 py-1 text-xs font-medium text-brand-forest-foreground"
 								>
 									<StoreIcon className="size-3.5" aria-hidden="true" />
 									<span>
@@ -219,7 +219,7 @@ function Home() {
 										size="icon-xs"
 										onClick={() => handleStoreSelect("all")}
 										aria-label={m.home_clear_store_filter()}
-										className="ml-0.5 size-5 p-0 rounded-full text-[#FBF4E6] hover:bg-[#FBF4E6]/20 hover:text-[#FBF4E6] dark:hover:bg-[#FBF4E6]/20"
+										className="ml-0.5 size-5 p-0 rounded-full text-brand-forest-foreground hover:bg-brand-forest-foreground/20 hover:text-brand-forest-foreground"
 									>
 										<X className="size-3" aria-hidden="true" />
 									</Button>
@@ -239,14 +239,14 @@ function Home() {
 						<div className="flex items-baseline justify-between mb-4 md:mb-5">
 							<h2
 								id="categories-heading"
-								className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+								className="text-xl md:text-2xl font-bold tracking-tight text-foreground"
 							>
 								{m.home_categories_heading()}
 							</h2>
 							<Link
 								to="/app/search"
 								search={{ ...(storeId ? { storeId } : {}) }}
-								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
+								className="text-sm font-semibold text-brand-link hover:text-primary transition-colors"
 							>
 								{m.common_see_all()}
 							</Link>
@@ -262,19 +262,19 @@ function Home() {
 											categoryId: category.id,
 											...(storeId ? { storeId } : {}),
 										}}
-										className="group snap-start shrink-0 w-21.5 md:w-auto min-w-0 flex flex-col items-center gap-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332] rounded-2xl"
+										className="group snap-start shrink-0 w-21.5 md:w-auto min-w-0 flex flex-col items-center gap-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
 									>
 										<CategoryIcon
 											name={category.name}
 											iconUrl={category.iconUrl}
 											loading="eager"
-											className="w-20 h-20 md:w-22 md:h-22 drop-shadow-[0_6px_14px_rgba(4,42,32,0.16)] transition-transform duration-200 group-hover:scale-105"
+											className="w-20 h-20 md:w-22 md:h-22 drop-shadow-md transition-transform duration-200 group-hover:scale-105"
 										/>
 										<div className="flex flex-col items-center gap-0.5 w-full min-w-0">
-											<span className="w-full min-w-0 text-[13px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] group-hover:text-[#1B4332] dark:group-hover:text-emerald-300 transition-colors line-clamp-2 leading-tight wrap-anywhere">
+											<span className="w-full min-w-0 text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight wrap-anywhere">
 												{category.name}
 											</span>
-											<span className="hidden md:block text-[11px] text-[#5C665E] dark:text-[#9AA89E] font-medium">
+											<span className="hidden md:block text-[11px] text-muted-foreground font-medium">
 												{m.common_products_count({
 													count: category.productCount,
 												})}
@@ -285,10 +285,10 @@ function Home() {
 								<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />
 							</div>
 						) : (
-							<Card className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-none">
+							<Card className="py-0 gap-0 rounded-2xl bg-card border-border shadow-none">
 								<Empty className="py-10 px-4 md:py-10 gap-3">
 									<EmptyHeader>
-										<EmptyDescription className="text-[#5C665E] dark:text-[#9AA89E] font-medium">
+										<EmptyDescription className="text-muted-foreground font-medium">
 											{m.home_no_categories_for_store()}
 										</EmptyDescription>
 									</EmptyHeader>
@@ -299,7 +299,7 @@ function Home() {
 												variant="secondary"
 												size="sm"
 												onClick={() => handleStoreSelect("all")}
-												className="h-auto px-3.5 py-1.5 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] text-xs font-semibold hover:bg-[#D5E5DC] dark:hover:bg-[#264837]"
+												className="h-auto px-3.5 py-1.5 rounded-full bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent/80"
 											>
 												{m.home_show_all_stores()}
 											</Button>
@@ -316,14 +316,14 @@ function Home() {
 					<div className="flex items-baseline justify-between mb-4 md:mb-5">
 						<h2
 							id="recent-heading"
-							className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+							className="text-xl md:text-2xl font-bold tracking-tight text-foreground"
 						>
 							{m.home_recent_heading()}
 						</h2>
 						<Link
 							to="/app/search"
 							search={{ ...(storeId ? { storeId } : {}) }}
-							className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
+							className="text-sm font-semibold text-brand-link hover:text-primary transition-colors"
 						>
 							{m.home_browse_all()}
 						</Link>
@@ -347,10 +347,10 @@ function Home() {
 							<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />
 						</div>
 					) : (
-						<Card className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-none">
+						<Card className="py-0 gap-0 rounded-2xl bg-card border-border shadow-none">
 							<Empty className="py-10 px-4 md:py-10 gap-2">
 								<EmptyHeader>
-									<EmptyDescription className="text-[#5C665E] dark:text-[#9AA89E] font-medium">
+									<EmptyDescription className="text-muted-foreground font-medium">
 										{m.home_no_products_yet()}
 									</EmptyDescription>
 								</EmptyHeader>
@@ -365,13 +365,13 @@ function Home() {
 						<div className="flex items-baseline justify-between mb-3.5 md:mb-5">
 							<h2
 								id="stores-heading"
-								className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+								className="text-xl md:text-2xl font-bold tracking-tight text-foreground"
 							>
 								{m.home_stores_heading()}
 							</h2>
 							<Link
 								to="/app/stores"
-								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
+								className="text-sm font-semibold text-brand-link hover:text-primary transition-colors"
 							>
 								{m.common_all_stores()}
 							</Link>

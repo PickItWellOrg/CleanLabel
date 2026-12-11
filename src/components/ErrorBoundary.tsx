@@ -51,16 +51,16 @@ export function ErrorBoundary({ error, reset }: ErrorComponentProps) {
 	};
 
 	return (
-		<div className="min-h-dvh flex flex-col bg-[#FAF8F5] dark:bg-[#0E1612] text-[#1B3328] dark:text-[#EDF2EE]">
-			<header className="relative overflow-hidden bg-[#1B4332] dark:bg-[#112A1F] text-[#FBF4E6] rounded-b-[1.75rem] md:rounded-b-[2.5rem] shadow-[0_12px_32px_rgba(27,67,50,0.16)] pt-8 pb-16 px-4">
+		<div className="min-h-dvh flex flex-col bg-background text-foreground">
+			<header className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground rounded-b-[1.75rem] md:rounded-b-[2.5rem] shadow-hero pt-8 pb-16 px-4">
 				<div
-					className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.12),transparent_58%)]"
+					className="pointer-events-none absolute inset-0 bg-hero-glow"
 					aria-hidden="true"
 				/>
 				<div className="relative z-10 flex justify-center">
 					<Link
 						to={homeTarget}
-						className="inline-flex items-center justify-center rounded-2xl px-2 py-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+						className="inline-flex items-center justify-center rounded-2xl px-2 py-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 					>
 						<BrandLogo surface="dark" size="lg" />
 					</Link>
@@ -68,26 +68,26 @@ export function ErrorBoundary({ error, reset }: ErrorComponentProps) {
 			</header>
 
 			<main className="relative z-10 flex-1 w-full flex flex-col items-center justify-start px-4 -mt-10 pb-12">
-				<Card className="w-full max-w-md py-0 gap-0 rounded-3xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] shadow-[0_12px_32px_rgba(27,67,50,0.08)]">
+				<Card className="w-full max-w-md py-0 gap-0 rounded-3xl border-border bg-card shadow-card-hover">
 					<Empty className="py-10 px-6 sm:py-12 sm:px-8 md:py-12 md:px-8 gap-6">
 						<EmptyHeader className="gap-2.5">
 							<EmptyMedia
 								variant="icon"
-								className="size-18 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 [&_svg:not([class*='size-'])]:size-8 mb-1"
+								className="size-18 rounded-full bg-danger border border-danger-border text-danger-foreground [&_svg:not([class*='size-'])]:size-8 mb-1"
 							>
 								<AlertTriangle aria-hidden="true" />
 							</EmptyMedia>
 
-							<EmptyTitle className="display-title text-2xl sm:text-3xl font-bold tracking-tight text-[#1B4332] dark:text-[#FCE8C6]">
+							<EmptyTitle className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
 								<h1>{m.error_boundary_title()}</h1>
 							</EmptyTitle>
 
-							<EmptyDescription className="text-sm sm:text-[15px] text-[#5C665E] dark:text-[#9AA89E] leading-relaxed text-pretty">
+							<EmptyDescription className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed text-pretty">
 								{m.error_boundary_description()}
 							</EmptyDescription>
 
 							{import.meta.env.DEV && devErrorMessage && (
-								<pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[#EAE4D7] dark:border-[#24362D] bg-[#FAF8F5] dark:bg-[#121D17] p-3 text-left text-xs text-[#5C665E] dark:text-[#9AA89E]">
+								<pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-border bg-background p-3 text-left text-xs text-muted-foreground">
 									{devErrorMessage}
 								</pre>
 							)}
@@ -99,7 +99,7 @@ export function ErrorBoundary({ error, reset }: ErrorComponentProps) {
 									type="button"
 									variant="outline"
 									onClick={handleRetry}
-									className="h-auto min-h-11 px-5 py-2.5 rounded-full border-[#EAE4D7] dark:border-[#2B3D33] bg-[#FAF8F5] dark:bg-[#121D17] text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2E26] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] shadow-none gap-2"
+									className="h-auto min-h-11 px-5 py-2.5 rounded-full border-border bg-background text-sm font-bold text-foreground hover:bg-secondary hover:text-foreground shadow-none gap-2"
 								>
 									<RotateCcw className="size-4 shrink-0" aria-hidden="true" />
 									<span>{m.error_boundary_retry()}</span>
@@ -107,7 +107,7 @@ export function ErrorBoundary({ error, reset }: ErrorComponentProps) {
 
 								<Button
 									asChild
-									className="h-auto min-h-11 px-6 py-2.5 rounded-full bg-[#1B4332] hover:bg-[#245540] dark:bg-[#D8AB54] dark:hover:bg-[#E2BA68] text-[#FCE8C6] dark:text-[#112A1F] text-sm font-bold shadow-xs gap-2"
+									className="h-auto min-h-11 px-6 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold shadow-xs gap-2"
 								>
 									<Link to={homeTarget}>
 										<Home className="size-4 shrink-0" aria-hidden="true" />

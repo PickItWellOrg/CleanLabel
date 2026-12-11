@@ -19,7 +19,7 @@ function RomaniaFlagIcon({ className }: { className?: string }) {
 			viewBox="0 0 24 18"
 			aria-hidden="true"
 			className={cn(
-				"size-auto w-4 h-3 rounded-[2px] shrink-0 shadow-[0_0_0_0.5px_rgba(0,0,0,0.16)]",
+				"size-auto w-4 h-3 rounded-[2px] shrink-0 ring-1 ring-black/15",
 				className,
 			)}
 		>
@@ -37,7 +37,7 @@ function UkFlagIcon({ className }: { className?: string }) {
 			viewBox="0 0 24 18"
 			aria-hidden="true"
 			className={cn(
-				"size-auto w-4 h-3 rounded-[2px] shrink-0 shadow-[0_0_0_0.5px_rgba(0,0,0,0.16)]",
+				"size-auto w-4 h-3 rounded-[2px] shrink-0 ring-1 ring-black/15",
 				className,
 			)}
 		>
@@ -122,8 +122,8 @@ export function LanguageSwitcher({
 					className={cn(
 						"h-auto min-h-9 px-2.5 py-1.5 rounded-xl text-xs font-bold touch-manipulation shrink-0 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2",
 						surface === "dark"
-							? "bg-[#FBF4E6]/10 hover:bg-[#FBF4E6]/18 hover:text-[#FCE8C6] dark:hover:bg-[#FBF4E6]/18 border border-[#FCE8C6]/20 text-[#FCE8C6] focus-visible:outline-[#D8AB54]"
-							: "bg-white dark:bg-[#16221C] hover:bg-[#F3EFE6] hover:text-[#1B3328] dark:hover:bg-[#1E2C25] dark:hover:text-[#EDF2EE] border border-[#EAE4D7] dark:border-[#24362D] text-[#1B3328] dark:text-[#EDF2EE] focus-visible:outline-[#1B4332]",
+							? "bg-brand-forest-foreground/10 hover:bg-brand-forest-foreground/18 hover:text-brand-forest-foreground border border-brand-forest-foreground/20 text-brand-forest-foreground focus-visible:outline-brand-gold"
+							: "bg-card hover:bg-secondary hover:text-foreground border border-border text-foreground focus-visible:outline-ring",
 						className,
 					)}
 				>
@@ -139,7 +139,7 @@ export function LanguageSwitcher({
 			<DropdownMenuContent
 				align="end"
 				sideOffset={6}
-				className="min-w-40 rounded-xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] p-1 text-[#1B3328] dark:text-[#EDF2EE] shadow-xl"
+				className="min-w-40 rounded-xl border-border bg-popover p-1 text-popover-foreground shadow-xl"
 			>
 				{options.map((option) => {
 					const isActive = option.code === currentLocale;
@@ -152,8 +152,8 @@ export function LanguageSwitcher({
 							className={cn(
 								"flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer",
 								isActive
-									? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4]"
-									: "text-[#1B3328] dark:text-[#EDF2EE] focus:bg-[#F3EFE6] dark:focus:bg-[#1E2C25]",
+									? "bg-accent text-accent-foreground"
+									: "text-popover-foreground focus:bg-secondary",
 							)}
 						>
 							<span className="flex items-center gap-2.5">

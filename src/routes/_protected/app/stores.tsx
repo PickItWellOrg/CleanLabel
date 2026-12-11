@@ -499,9 +499,9 @@ function StoresPage() {
 		: m.common_all_stores_title();
 
 	return (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612]">
+		<div className="bg-background">
 			{/* Top Bar with Search & Filters */}
-			<div className="bg-[#FDFBF7]/95 dark:bg-[#131F19]/95 backdrop-blur-md border-b border-[#EAE4D7] dark:border-[#24362D] sticky top-0 md:top-16 z-30">
+			<div className="bg-sidebar/95 backdrop-blur-md border-b border-border sticky top-0 md:top-16 z-30">
 				<div className="max-w-6xl mx-auto px-4 md:px-6 py-3.5 md:py-4 flex flex-col gap-3">
 					{selectedStore ? (
 						<>
@@ -522,7 +522,7 @@ function StoresPage() {
 								className="flex flex-col gap-2"
 							>
 								<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-									<div className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E] mr-1">
+									<div className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
 										<SlidersHorizontal
 											className="w-3.5 h-3.5"
 											aria-hidden="true"
@@ -607,7 +607,7 @@ function StoresPage() {
 											type="button"
 											variant="ghost"
 											onClick={clearStoreFilters}
-											className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 sm:ml-auto"
+											className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-semibold text-danger-foreground hover:bg-danger hover:text-danger-foreground sm:ml-auto"
 										>
 											<X className="w-3.5 h-3.5" aria-hidden="true" />
 											<span>{m.common_clear_all()}</span>
@@ -617,7 +617,7 @@ function StoresPage() {
 
 								{hasActiveStoreFilters && (
 									<div className="flex sm:hidden items-center justify-between pt-0.5">
-										<span className="text-xs font-medium text-[#5C665E] dark:text-[#9AA89E]">
+										<span className="text-xs font-medium text-muted-foreground">
 											{activeStoreFilterCount > 0
 												? m.common_filters_active_count({
 														count: activeStoreFilterCount,
@@ -629,7 +629,7 @@ function StoresPage() {
 											variant="outline"
 											size="sm"
 											onClick={clearStoreFilters}
-											className="h-auto min-h-8 gap-1 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border-rose-200/80 dark:border-rose-800/50 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/70 shadow-none"
+											className="h-auto min-h-8 gap-1 px-3 py-1 rounded-full bg-danger border-danger-border text-xs font-semibold text-danger-foreground hover:bg-danger/80 shadow-none"
 										>
 											<X className="w-3.5 h-3.5" aria-hidden="true" />
 											<span>{m.common_clear_all()}</span>
@@ -700,14 +700,14 @@ function StoresPage() {
 					<aside
 						aria-label={m.stores_browse_by_store_aria()}
 						className={cn(
-							"hidden lg:block w-64 shrink-0 lg:sticky lg:overflow-y-auto rounded-2xl bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] p-3 shadow-[0_2px_10px_rgba(27,67,50,0.03)]",
+							"hidden lg:block w-64 shrink-0 lg:sticky lg:overflow-y-auto rounded-2xl bg-card border border-border p-3 shadow-card",
 							selectedStore
 								? "lg:top-44 lg:max-h-[calc(100dvh-12rem)]"
 								: "lg:top-36 lg:max-h-[calc(100dvh-10rem)]",
 						)}
 					>
 						<div className="px-2.5 pt-1 pb-2">
-							<h2 className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+							<h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
 								{m.nav_stores()}
 							</h2>
 						</div>
@@ -739,20 +739,20 @@ function StoresPage() {
 									<div>
 										<h1
 											id="all-stores-heading"
-											className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6] text-balance"
+											className="text-xl md:text-2xl font-bold tracking-tight text-foreground text-balance"
 										>
 											{trimmedStoreQuery
 												? m.stores_matching_title()
 												: m.common_all_stores_title()}
 										</h1>
-										<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+										<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 											{m.stores_subtitle()}
 										</p>
 									</div>
 
 									<Badge
 										variant="secondary"
-										className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
+										className="rounded-full bg-accent text-accent-foreground px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
 									>
 										{m.common_stores_count({ count: filteredStores.length })}
 									</Badge>
@@ -796,7 +796,7 @@ function StoresPage() {
 										<div className="min-w-0">
 											<h1
 												id="store-overview-heading"
-												className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6] text-balance truncate"
+												className="text-xl md:text-2xl font-bold tracking-tight text-foreground text-balance truncate"
 											>
 												{trimmedProductQuery
 													? m.stores_results_in_store({
@@ -805,7 +805,7 @@ function StoresPage() {
 														})
 													: selectedStore.name}
 											</h1>
-											<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+											<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 												{m.stores_overview_subtitle({
 													store: selectedStore.name,
 												})}
@@ -816,7 +816,7 @@ function StoresPage() {
 									{typeof sectionsData?.totalProductsCount === "number" && (
 										<Badge
 											variant="secondary"
-											className="gap-1.5 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
+											className="gap-1.5 rounded-full bg-accent text-accent-foreground px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
 										>
 											{isFetchingSections && (
 												<Spinner className="size-3" aria-hidden="true" />
@@ -833,7 +833,7 @@ function StoresPage() {
 								{isPendingSections && !sectionsData ? (
 									<div className="py-16 flex justify-center">
 										<Spinner
-											className="size-6 text-[#2D5A44]"
+											className="size-6 text-brand-link"
 											aria-label={m.common_loading_products()}
 										/>
 									</div>
@@ -878,7 +878,7 @@ function StoresPage() {
 											variant="outline"
 											size="sm"
 											onClick={() => handleSelectStore(selectedStore.id)}
-											className="h-auto min-h-9 gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-xs font-semibold text-[#1B3328] dark:text-[#EDF2EE] hover:border-[#2D5A44] hover:bg-[#E3EDE7]/50 dark:hover:bg-[#1E3A2C] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] shadow-none"
+											className="h-auto min-h-9 gap-1.5 px-3 py-1.5 rounded-full bg-card border-border text-xs font-semibold text-foreground hover:border-ring hover:bg-accent/50 hover:text-foreground shadow-none"
 										>
 											<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
 											<StoreAvatar
@@ -917,18 +917,18 @@ function StoresPage() {
 																		activeParentCategory.id,
 																	)
 																}
-																className="h-auto p-0 text-sm font-semibold text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] hover:no-underline"
+																className="h-auto p-0 text-sm font-semibold text-muted-foreground hover:text-primary hover:no-underline"
 															>
 																{activeParentCategory.name}
 															</Button>
 														</BreadcrumbLink>
 													</BreadcrumbItem>
-													<BreadcrumbSeparator className="text-[#9AA09A] [&>svg]:size-4" />
+													<BreadcrumbSeparator className="text-muted-foreground [&>svg]:size-4" />
 													<BreadcrumbItem>
 														<BreadcrumbPage className="font-normal">
 															<h1
 																id="store-category-heading"
-																className="text-lg sm:text-xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+																className="text-lg sm:text-xl font-bold tracking-tight text-foreground"
 															>
 																{selectedSubcategory.name}
 															</h1>
@@ -939,7 +939,7 @@ function StoresPage() {
 										) : (
 											<h1
 												id="store-category-heading"
-												className="text-lg sm:text-xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+												className="text-lg sm:text-xl font-bold tracking-tight text-foreground"
 											>
 												{activeParentCategory?.name ||
 													m.search_category_results_fallback()}
@@ -949,7 +949,7 @@ function StoresPage() {
 
 									<Badge
 										variant="secondary"
-										className="gap-1.5 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
+										className="gap-1.5 rounded-full bg-accent text-accent-foreground px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
 									>
 										{isFetchingFiltered && !isFetchingNextPage && (
 											<Spinner className="size-3" aria-hidden="true" />
@@ -999,8 +999,8 @@ function StoresPage() {
 														size="sm"
 														className={cn(
 															"h-auto min-h-8.5 gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shadow-none transition-colors cursor-pointer",
-															"bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:border-[#2D5A44] hover:bg-white dark:hover:bg-[#16221C] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]",
-															"data-[state=on]:bg-[#E3EDE7] dark:data-[state=on]:bg-[#1E3A2C] data-[state=on]:border-[#2D5A44]/50 dark:data-[state=on]:border-[#3D6E54] data-[state=on]:text-[#1B4332] dark:data-[state=on]:text-[#CBE3D4] data-[state=on]:hover:bg-[#D5E6DC] dark:data-[state=on]:hover:bg-[#234535] data-[state=on]:hover:border-[#2D5A44] data-[state=on]:hover:text-[#1B4332] dark:data-[state=on]:hover:text-[#CBE3D4]",
+															"bg-card border-border text-muted-foreground hover:border-ring hover:bg-card hover:text-foreground",
+															"data-[state=on]:bg-accent data-[state=on]:border-ring/50 data-[state=on]:text-accent-foreground data-[state=on]:hover:bg-accent/80 data-[state=on]:hover:border-ring data-[state=on]:hover:text-accent-foreground",
 														)}
 													>
 														<span>{subcat.name}</span>
@@ -1009,8 +1009,8 @@ function StoresPage() {
 															className={cn(
 																"px-1.5 py-0 text-[10px] font-bold rounded-full tabular-nums",
 																isSubSelected
-																	? "bg-white/90 dark:bg-[#16221C] text-[#1B4332] dark:text-[#CBE3D4]"
-																	: "bg-[#F3EFE6] dark:bg-[#1E2E26] text-[#5C665E] dark:text-[#9AA89E]",
+																	? "bg-card/90 text-accent-foreground"
+																	: "bg-secondary text-muted-foreground",
 															)}
 														>
 															{subCount}
@@ -1031,7 +1031,7 @@ function StoresPage() {
 								{isPendingFiltered && !infiniteData ? (
 									<div className="py-16 flex justify-center">
 										<Spinner
-											className="size-6 text-[#2D5A44]"
+											className="size-6 text-brand-link"
 											aria-label={m.common_loading_products()}
 										/>
 									</div>

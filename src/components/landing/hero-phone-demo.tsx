@@ -310,23 +310,23 @@ export function HeroPhoneDemo() {
 			</figcaption>
 
 			{/* Phone Hardware Bezel */}
-			<div className="relative w-full rounded-[2.6rem] bg-[#0B120F] p-2.5 shadow-[0_28px_70px_rgba(0,0,0,0.4)] border border-[#FCE8C6]/22">
+			<div className="relative w-full rounded-[2.6rem] bg-neutral-950 p-2.5 shadow-2xl border border-brand-forest-foreground/22">
 				{/* Decorative App Screen (excluded from AT & tab order; described by figcaption) */}
 				<div
 					aria-hidden="true"
-					className="relative h-[510px] sm:h-[548px] rounded-[2rem] bg-[#FAF8F5] dark:bg-[#0E1612] text-[#1B3328] dark:text-[#EDF2EE] overflow-hidden flex flex-col select-none"
+					className="relative h-[510px] sm:h-[548px] rounded-[2rem] bg-background text-foreground overflow-hidden flex flex-col select-none"
 				>
 					{/* Top Phone Status Bar + Dynamic Island */}
 					<div
 						className={cn(
 							"relative z-30 h-9 px-5 flex items-center justify-between shrink-0 transition-colors duration-300",
 							isDarkTopBar
-								? "bg-[#1B4332] text-[#FCE8C6]"
-								: "bg-[#FDFBF7] dark:bg-[#131F19] text-[#1B3328] dark:text-[#EDF2EE]",
+								? "bg-brand-forest text-brand-forest-foreground"
+								: "bg-sidebar text-foreground",
 						)}
 					>
 						<span className="text-[11px] font-bold tracking-tight">9:41</span>
-						<div className="w-20 h-4.5 rounded-full bg-[#0B120F] shadow-inner" />
+						<div className="w-20 h-4.5 rounded-full bg-neutral-950 shadow-inner" />
 						<div className="flex items-center gap-1.5">
 							<div className="flex items-end gap-0.5 h-2.5">
 								<span className="w-0.5 h-1 rounded-full bg-current opacity-85" />
@@ -348,30 +348,30 @@ export function HeroPhoneDemo() {
 								{/* Scene 1: Miniature Home Browse & Tap */}
 								<div
 									className={cn(
-										"absolute inset-0 flex flex-col bg-[#FAF8F5] dark:bg-[#0E1612] hero-demo-screen-transition",
+										"absolute inset-0 flex flex-col bg-background hero-demo-screen-transition",
 										isProductView
 											? "-translate-x-8 opacity-0 pointer-events-none"
 											: "translate-x-0 opacity-100",
 									)}
 								>
 									{/* Botanical Home Hero Header */}
-									<div className="relative bg-[#1B4332] text-[#FBF4E6] px-4 pt-1 pb-3.5 rounded-b-3xl shadow-sm shrink-0">
-										<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.1),transparent_58%)] rounded-b-3xl" />
+									<div className="relative bg-brand-forest text-brand-forest-foreground px-4 pt-1 pb-3.5 rounded-b-3xl shadow-sm shrink-0">
+										<div className="pointer-events-none absolute inset-0 bg-hero-glow rounded-b-3xl" />
 										<div className="relative z-10 mb-1 flex items-center">
 											<BrandLogo surface="dark" size="xs" className="h-5" />
 										</div>
-										<p className="relative z-10 text-xl font-extrabold tracking-tight leading-tight text-[#FCE8C6]">
+										<p className="relative z-10 text-xl font-extrabold tracking-tight leading-tight text-brand-forest-foreground">
 											{m.home_hero_title_line1()} {m.home_hero_title_line2()}
 										</p>
 										{/* Mock Integrated Search Bar */}
-										<div className="relative z-10 mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] px-3 py-2 shadow-xs">
+										<div className="relative z-10 mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-card border border-border px-3 py-2 shadow-xs">
 											<div className="flex items-center gap-2 min-w-0">
-												<Search className="w-3.5 h-3.5 text-[#2D5A44] dark:text-emerald-400 shrink-0" />
-												<span className="text-[11px] font-medium text-[#5C665E] dark:text-[#9AA89E] truncate">
+												<Search className="w-3.5 h-3.5 text-brand-link shrink-0" />
+												<span className="text-[11px] font-medium text-muted-foreground truncate">
 													{m.home_search_placeholder()}
 												</span>
 											</div>
-											<SlidersHorizontal className="w-3.5 h-3.5 text-[#5C665E] dark:text-[#9AA89E] shrink-0" />
+											<SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
 										</div>
 									</div>
 
@@ -380,10 +380,10 @@ export function HeroPhoneDemo() {
 										{/* Quick Categories Strip */}
 										<div className="space-y-1.5">
 											<div className="flex items-baseline justify-between gap-2">
-												<p className="text-[11px] font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]">
+												<p className="text-[11px] font-bold tracking-tight text-foreground">
 													{m.home_categories_heading()}
 												</p>
-												<span className="text-[10px] font-semibold text-[#2D5A44] dark:text-emerald-400 shrink-0">
+												<span className="text-[10px] font-semibold text-brand-link shrink-0">
 													{m.common_see_all()}
 												</span>
 											</div>
@@ -396,9 +396,9 @@ export function HeroPhoneDemo() {
 														<CategoryIcon
 															iconKey={category.iconKey}
 															loading="eager"
-															className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_4px_10px_rgba(4,42,32,0.14)]"
+															className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-sm"
 														/>
-														<span className="text-[9px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] line-clamp-1 leading-tight">
+														<span className="text-[9px] font-semibold text-foreground line-clamp-1 leading-tight">
 															{category.label}
 														</span>
 													</div>
@@ -409,10 +409,10 @@ export function HeroPhoneDemo() {
 										{/* Recently Added 3-Column Mini ProductCards */}
 										<div className="space-y-1.5">
 											<div className="flex items-baseline justify-between gap-2">
-												<p className="text-[11px] font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]">
+												<p className="text-[11px] font-bold tracking-tight text-foreground">
 													{m.home_recent_heading()}
 												</p>
-												<span className="text-[10px] font-semibold text-[#2D5A44] dark:text-emerald-400 shrink-0">
+												<span className="text-[10px] font-semibold text-brand-link shrink-0">
 													{m.common_see_all()}
 												</span>
 											</div>
@@ -427,22 +427,22 @@ export function HeroPhoneDemo() {
 														<div
 															key={item.id}
 															className={cn(
-																"relative rounded-xl bg-white dark:bg-[#16221C] border shadow-[0_2px_8px_rgba(27,67,50,0.04)] overflow-hidden flex flex-col transition-transform duration-200",
+																"relative rounded-xl bg-card border shadow-card overflow-hidden flex flex-col transition-transform duration-200",
 																isTapped
-																	? "scale-[0.96] border-[#D8AB54] ring-2 ring-[#D8AB54]/45"
-																	: "border-[#EAE4D7] dark:border-[#24362D]",
+																	? "scale-[0.96] border-brand-gold ring-2 ring-brand-gold/45"
+																	: "border-border",
 															)}
 														>
 															{/* Translucent Touch Ripple on Tap */}
 															{isTapped && (
 																<span
 																	data-paused={isPaused ? "true" : "false"}
-																	className="hero-demo-tap-ripple absolute left-1/2 top-1/2 -ml-8 -mt-8 w-16 h-16 rounded-full bg-[#D8AB54]/35 dark:bg-[#D8AB54]/30 z-20"
+																	className="hero-demo-tap-ripple absolute left-1/2 top-1/2 -ml-8 -mt-8 w-16 h-16 rounded-full bg-brand-gold/35 z-20"
 																/>
 															)}
 
 															{/* Product Photo Frame */}
-															<div className="relative aspect-square w-full bg-[#F5F1E8] dark:bg-[#1A2821] overflow-hidden border-b border-[#F5F1E8] dark:border-[#24362D]/80 flex items-center justify-center">
+															<div className="relative aspect-square w-full bg-secondary overflow-hidden border-b border-border/80 flex items-center justify-center">
 																<ProductArtwork
 																	product={item}
 																	iconClassName="w-8 h-8"
@@ -459,13 +459,13 @@ export function HeroPhoneDemo() {
 																		className="h-3.5 drop-shadow-sm"
 																	/>
 																</div>
-																<span className="absolute top-1 right-1 z-10 w-4.5 h-4.5 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7]/80 dark:border-[#2C4035] flex items-center justify-center shadow-2xs">
+																<span className="absolute top-1 right-1 z-10 w-4.5 h-4.5 rounded-full bg-card/90 border border-border/80 flex items-center justify-center shadow-2xs">
 																	<Heart
 																		className={cn(
 																			"w-2.5 h-2.5",
 																			item.isFavorited
 																				? "fill-rose-500 text-rose-500"
-																				: "text-[#9AA09A] dark:text-slate-400",
+																				: "text-muted-foreground",
 																		)}
 																	/>
 																</span>
@@ -473,18 +473,18 @@ export function HeroPhoneDemo() {
 
 															{/* Card Body */}
 															<div className="p-1.5 flex-1 flex flex-col gap-1">
-																<p className="text-[10px] font-bold text-[#1B3328] dark:text-[#EDF2EE] leading-tight line-clamp-2">
+																<p className="text-[10px] font-bold text-foreground leading-tight line-clamp-2">
 																	{item.name}
 																</p>
 																<div className="mt-auto flex items-center gap-0.5 min-w-0">
-																	<span className="inline-flex items-center gap-0.5 rounded-full bg-[#F6F3EB] dark:bg-[#1E2C25] border border-[#EAE4D7] dark:border-[#2B3D33] px-1 py-0.5 text-[8px] font-semibold text-[#243B30] dark:text-[#CBE3D4] min-w-0">
-																		<Store className="w-2 h-2 shrink-0 text-[#687069] dark:text-[#9AA89E]" />
+																	<span className="inline-flex items-center gap-0.5 rounded-full bg-secondary border border-border px-1 py-0.5 text-[8px] font-semibold text-foreground/85 min-w-0">
+																		<Store className="w-2 h-2 shrink-0 text-muted-foreground" />
 																		<span className="truncate">
 																			{item.stores[0]}
 																		</span>
 																	</span>
 																	{item.stores.length > 2 && (
-																		<span className="inline-flex items-center rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2F5442] px-1 py-0.5 text-[8px] font-bold text-[#1B4332] dark:text-[#CBE3D4] shrink-0">
+																		<span className="inline-flex items-center rounded-full bg-accent border border-primary/20 px-1 py-0.5 text-[8px] font-bold text-accent-foreground shrink-0">
 																			+{item.stores.length - 1}
 																		</span>
 																	)}
@@ -501,20 +501,20 @@ export function HeroPhoneDemo() {
 								{/* Scenes 2-3: Product Detail View + Guided Scroll */}
 								<div
 									className={cn(
-										"absolute inset-0 flex flex-col bg-[#FAF8F5] dark:bg-[#0E1612] hero-demo-screen-transition",
+										"absolute inset-0 flex flex-col bg-background hero-demo-screen-transition",
 										isProductView
 											? "translate-x-0 opacity-100"
 											: "translate-x-full opacity-0 pointer-events-none",
 									)}
 								>
 									{/* Sticky Sub-Header matching $productId.tsx */}
-									<div className="shrink-0 h-11 px-3 bg-[#FDFBF7]/95 dark:bg-[#131F19]/95 border-b border-[#EAE4D7] dark:border-[#24362D] flex items-center justify-between gap-2 z-10">
+									<div className="shrink-0 h-11 px-3 bg-sidebar/95 border-b border-border flex items-center justify-between gap-2 z-10">
 										<div className="flex items-center gap-1.5 min-w-0">
-											<span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] text-[10px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] shrink-0">
+											<span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-card border border-border text-[10px] font-semibold text-foreground shrink-0">
 												<ArrowLeft className="w-2.5 h-2.5" />
 												<span>{m.common_back()}</span>
 											</span>
-											<span className="text-[11px] font-semibold text-[#5C665E] dark:text-[#9AA89E] truncate">
+											<span className="text-[11px] font-semibold text-muted-foreground truncate">
 												{featuredProduct.name}
 											</span>
 										</div>
@@ -529,8 +529,8 @@ export function HeroPhoneDemo() {
 												className={cn(
 													"inline-flex items-center gap-1 px-2 py-1 rounded-full border text-[10px] font-semibold",
 													featuredProduct.isFavorited
-														? "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60"
-														: "bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D]",
+														? "bg-danger border-danger-border"
+														: "bg-card border-border",
 												)}
 											>
 												<Heart
@@ -538,7 +538,7 @@ export function HeroPhoneDemo() {
 														"w-2.5 h-2.5",
 														featuredProduct.isFavorited
 															? "fill-rose-500 text-rose-500"
-															: "text-[#687069] dark:text-[#9AA89E]",
+															: "text-muted-foreground",
 													)}
 												/>
 											</span>
@@ -561,59 +561,59 @@ export function HeroPhoneDemo() {
 											className="hero-demo-scroll-track p-3 space-y-2.5"
 										>
 											{/* Overview Hero Card matching $productId.tsx */}
-											<div className="rounded-2xl bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] p-3 space-y-3 shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+											<div className="rounded-2xl bg-card border border-border p-3 space-y-3 shadow-card">
 												{/* Large Product Photo Trigger Frame */}
 												<div>
-													<div className="relative h-40 sm:h-44 w-full rounded-xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-[#EAE4D7] dark:border-[#24362D] overflow-hidden flex items-center justify-center">
-														<span className="absolute top-2 left-2 z-10 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#1B3328] dark:text-[#EDF2EE] shadow-2xs">
+													<div className="relative h-40 sm:h-44 w-full rounded-xl bg-secondary border border-border overflow-hidden flex items-center justify-center">
+														<span className="absolute top-2 left-2 z-10 rounded-full bg-card/90 border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-foreground shadow-2xs">
 															{m.product_photo_front_badge()}
 														</span>
 														<ProductArtwork
 															product={featuredProduct}
 															iconClassName="w-16 h-16"
 														/>
-														<span className="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] text-[#1B3328] dark:text-[#CBE3D4] flex items-center justify-center shadow-xs">
+														<span className="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs">
 															<ZoomIn className="w-3 h-3" />
 														</span>
 													</div>
-													<p className="mt-1.5 flex items-center justify-center gap-1 text-[10px] font-medium text-[#5C665E] dark:text-[#9AA89E]">
-														<ZoomIn className="w-3 h-3 text-[#2D5A44] dark:text-emerald-400 shrink-0" />
+													<p className="mt-1.5 flex items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground">
+														<ZoomIn className="w-3 h-3 text-brand-link shrink-0" />
 														<span>{m.product_tap_to_zoom()}</span>
 													</p>
 												</div>
 
 												{/* Gold Score Spotlight */}
-												<div className="rounded-xl bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/70 to-[#FBF4E6] dark:from-amber-950/50 dark:via-amber-950/30 dark:to-[#16221C] border border-[#F59E0B]/40 dark:border-amber-700/50 p-2.5 space-y-2">
+												<div className="rounded-xl bg-gradient-to-br from-amber-50 via-amber-100/70 to-brand-cream dark:from-amber-950/50 dark:via-amber-950/30 dark:to-card border border-amber-500/40 dark:border-amber-700/50 p-2.5 space-y-2">
 													<div className="flex items-center gap-1.5 flex-wrap">
 														<ScoreBadge
 															score={featuredProduct.score}
 															size="sm"
 															className="h-4.5"
 														/>
-														<p className="text-[11px] font-extrabold text-[#78350F] dark:text-amber-200 leading-tight">
+														<p className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 leading-tight">
 															{m.product_tier_gold_title()}
 														</p>
 													</div>
-													<p className="text-[10px] text-[#4A554E] dark:text-[#B8C4BC] leading-snug">
+													<p className="text-[10px] text-foreground/80 leading-snug">
 														{m.product_tier_gold_desc()}
 													</p>
-													<span className="inline-flex items-center gap-1 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] px-2 py-0.5 text-[9px] font-bold text-[#1B3328] dark:text-[#EDF2EE]">
-														<ShieldAlert className="w-2.5 h-2.5 text-[#2D5A44] dark:text-emerald-400 shrink-0" />
+													<span className="inline-flex items-center gap-1 rounded-full bg-card/90 border border-border px-2 py-0.5 text-[9px] font-bold text-foreground">
+														<ShieldAlert className="w-2.5 h-2.5 text-brand-link shrink-0" />
 														<span>{featuredProduct.additivesLabel}</span>
 													</span>
 												</div>
 
 												{/* Brand, Title & Category Pill */}
 												<div className="space-y-1">
-													<p className="text-[10px] font-bold uppercase tracking-wider text-[#2D5A44] dark:text-emerald-400">
+													<p className="text-[10px] font-bold uppercase tracking-wider text-brand-link">
 														{featuredProduct.brand}
 													</p>
-													<p className="text-base font-extrabold tracking-tight leading-tight text-[#1B3328] dark:text-[#FBF4E6]">
+													<p className="text-base font-extrabold tracking-tight leading-tight text-foreground">
 														{featuredProduct.name}
 													</p>
 													{featuredProduct.categoryLabel && (
 														<div className="pt-1">
-															<span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] border border-[#EAE4D7] dark:border-[#2B3D33] pl-1 pr-2.5 py-0.5 text-[10px] font-semibold text-[#1B3328] dark:text-[#CBE3D4] max-w-full">
+															<span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border pl-1 pr-2.5 py-0.5 text-[10px] font-semibold text-foreground max-w-full">
 																<CategoryIcon
 																	iconKey={featuredProduct.categoryIconKey}
 																	loading="eager"
@@ -628,25 +628,25 @@ export function HeroPhoneDemo() {
 												</div>
 
 												{/* Metadata Grid (Updated Date & Submitted By) */}
-												<div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#F0EAE0] dark:border-[#22332A]">
-													<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] px-2.5 py-2 flex items-start gap-1.5">
-														<Calendar className="w-3 h-3 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5" />
+												<div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-border/70">
+													<div className="rounded-xl bg-background border border-border px-2.5 py-2 flex items-start gap-1.5">
+														<Calendar className="w-3 h-3 text-brand-link shrink-0 mt-0.5" />
 														<div className="min-w-0">
-															<p className="text-[8px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E] truncate">
+															<p className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground truncate">
 																{m.product_last_updated()}
 															</p>
-															<p className="text-[10px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] truncate">
+															<p className="text-[10px] font-semibold text-foreground truncate">
 																{featuredProduct.updatedAt}
 															</p>
 														</div>
 													</div>
-													<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] px-2.5 py-2 flex items-start gap-1.5">
-														<User className="w-3 h-3 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5" />
+													<div className="rounded-xl bg-background border border-border px-2.5 py-2 flex items-start gap-1.5">
+														<User className="w-3 h-3 text-brand-link shrink-0 mt-0.5" />
 														<div className="min-w-0">
-															<p className="text-[8px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E] truncate">
+															<p className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground truncate">
 																{m.product_added_by()}
 															</p>
-															<p className="text-[10px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] truncate">
+															<p className="text-[10px] font-semibold text-foreground truncate">
 																{featuredProduct.submittedBy}
 															</p>
 														</div>
@@ -655,45 +655,45 @@ export function HeroPhoneDemo() {
 											</div>
 
 											{/* Declared Ingredients Card matching $productId.tsx */}
-											<div className="rounded-2xl bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden">
-												<div className="p-3 border-b border-[#F0EAE0] dark:border-[#22332A] flex items-center justify-between gap-2">
+											<div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
+												<div className="p-3 border-b border-border/70 flex items-center justify-between gap-2">
 													<div className="flex items-start gap-2 min-w-0">
-														<span className="w-7 h-7 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+														<span className="w-7 h-7 rounded-full bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 															<ShieldAlert className="w-3.5 h-3.5" />
 														</span>
 														<div className="min-w-0">
-															<p className="text-xs font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6] leading-snug">
+															<p className="text-xs font-bold tracking-tight text-foreground leading-snug">
 																{m.product_declared_ingredients_title()}
 															</p>
-															<p className="text-[10px] text-[#5C665E] dark:text-[#9AA89E] leading-tight">
+															<p className="text-[10px] text-muted-foreground leading-tight">
 																{m.product_declared_ingredients_subtitle()}
 															</p>
 														</div>
 													</div>
-													<span className="inline-flex items-center rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] px-2 py-0.5 text-[9px] font-semibold shrink-0">
+													<span className="inline-flex items-center rounded-full bg-accent border border-primary/20 text-accent-foreground px-2 py-0.5 text-[9px] font-semibold shrink-0">
 														{featuredProduct.additivesLabel}
 													</span>
 												</div>
 
 												<div className="p-3 space-y-2">
-													<p className="text-[9px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+													<p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
 														{m.product_label_ingredients()}
 													</p>
-													<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] p-2.5 text-[11px] leading-relaxed text-[#1B3328] dark:text-[#EDF2EE]">
+													<div className="rounded-xl bg-background border border-border p-2.5 text-[11px] leading-relaxed text-foreground">
 														{featuredProduct.ingredients}
 													</div>
-													<p className="text-[10px] text-[#5C665E] dark:text-[#9AA89E]">
+													<p className="text-[10px] text-muted-foreground">
 														{m.product_no_additives_marked()}
 													</p>
-													<div className="pt-2 border-t border-[#F0EAE0] dark:border-[#22332A] flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
-														<span className="inline-flex items-center gap-1 text-[#5C665E] dark:text-[#9AA89E] font-medium">
+													<div className="pt-2 border-t border-border/70 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+														<span className="inline-flex items-center gap-1 text-muted-foreground font-medium">
 															<Calendar className="w-3 h-3 shrink-0" />
 															<span>
 																{m.product_label_checked_on()}{" "}
 																{featuredProduct.checkedDate}
 															</span>
 														</span>
-														<span className="inline-flex items-center gap-1 font-bold text-[#A67C37] dark:text-[#D4AF6A]">
+														<span className="inline-flex items-center gap-1 font-bold text-brand-ochre">
 															<Flag className="w-3 h-3 shrink-0" />
 															<span>{m.product_report_error()}</span>
 														</span>
@@ -702,22 +702,22 @@ export function HeroPhoneDemo() {
 											</div>
 
 											{/* Available Stores Card matching $productId.tsx */}
-											<div className="rounded-2xl bg-white dark:bg-[#16221C] border border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden">
-												<div className="p-3 border-b border-[#F0EAE0] dark:border-[#22332A] flex items-center justify-between gap-2">
+											<div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
+												<div className="p-3 border-b border-border/70 flex items-center justify-between gap-2">
 													<div className="flex items-start gap-2 min-w-0">
-														<span className="w-7 h-7 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+														<span className="w-7 h-7 rounded-full bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 															<Store className="w-3.5 h-3.5" />
 														</span>
 														<div className="min-w-0">
-															<p className="text-xs font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6] leading-snug">
+															<p className="text-xs font-bold tracking-tight text-foreground leading-snug">
 																{m.product_available_at()}
 															</p>
-															<p className="text-[10px] text-[#5C665E] dark:text-[#9AA89E] leading-tight">
+															<p className="text-[10px] text-muted-foreground leading-tight">
 																{m.product_stores_spotted_subtitle()}
 															</p>
 														</div>
 													</div>
-													<span className="inline-flex items-center rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2 py-0.5 text-[9px] font-semibold shrink-0">
+													<span className="inline-flex items-center rounded-full bg-accent text-accent-foreground px-2 py-0.5 text-[9px] font-semibold shrink-0">
 														{m.common_stores_count({
 															count: featuredProduct.stores.length,
 														})}
@@ -729,22 +729,22 @@ export function HeroPhoneDemo() {
 														{featuredProduct.stores.map((store) => (
 															<li
 																key={store}
-																className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D]"
+																className="flex items-center justify-between gap-2 p-2 rounded-xl bg-background border border-border"
 															>
 																<div className="flex items-center gap-2 min-w-0">
-																	<span className="w-5 h-5 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+																	<span className="w-5 h-5 rounded-full bg-accent text-accent-foreground flex items-center justify-center shrink-0">
 																		<Store className="w-3 h-3" />
 																	</span>
-																	<span className="text-[11px] font-bold text-[#1B3328] dark:text-[#EDF2EE] truncate">
+																	<span className="text-[11px] font-bold text-foreground truncate">
 																		{store}
 																	</span>
 																</div>
-																<ChevronRight className="w-3.5 h-3.5 text-[#7D857E] shrink-0" />
+																<ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
 															</li>
 														))}
 													</ul>
 
-													<div className="w-full px-2.5 py-2 rounded-xl border border-dashed border-[#2D5A44]/45 dark:border-[#3D6E54] bg-[#E3EDE7]/35 dark:bg-[#1E3A2C]/35 text-[10px] font-bold text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center gap-1 text-center">
+													<div className="w-full px-2.5 py-2 rounded-xl border border-dashed border-ring/45 bg-accent/35 text-[10px] font-bold text-accent-foreground flex items-center justify-center gap-1 text-center">
 														<Plus className="w-3 h-3 shrink-0" />
 														<span>{m.product_report_another_store()}</span>
 													</div>
@@ -756,15 +756,15 @@ export function HeroPhoneDemo() {
 							</div>
 
 							{/* Miniature 5-Tab Mobile Bottom Navigation */}
-							<div className="shrink-0 bg-[#FDFBF7]/95 dark:bg-[#131F19]/95 border-t border-[#EAE4D7] dark:border-[#24362D] px-2 py-1.5 grid grid-cols-5 items-center">
+							<div className="shrink-0 bg-sidebar/95 border-t border-border px-2 py-1.5 grid grid-cols-5 items-center">
 								{navItems.map(({ id, label, Icon, active }) => (
 									<div
 										key={id}
 										className={cn(
 											"flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg",
 											active
-												? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] font-semibold"
-												: "text-[#687069] dark:text-[#9AA89E]",
+												? "bg-accent text-accent-foreground font-semibold"
+												: "text-muted-foreground",
 										)}
 									>
 										<Icon
@@ -782,13 +782,13 @@ export function HeroPhoneDemo() {
 						{/* Scene 4: Staggered "So, PickItWell" Closing Slide */}
 						<div
 							className={cn(
-								"absolute inset-0 z-20 bg-[#1B4332] text-[#FCE8C6] flex flex-col items-center justify-center px-6 text-center hero-demo-screen-transition",
+								"absolute inset-0 z-20 bg-brand-forest text-brand-forest-foreground flex flex-col items-center justify-center px-6 text-center hero-demo-screen-transition",
 								isOutroView
 									? "opacity-100 scale-100"
 									: "opacity-0 scale-105 pointer-events-none",
 							)}
 						>
-							<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.14),transparent_60%)]" />
+							<div className="pointer-events-none absolute inset-0 bg-hero-glow" />
 							<div
 								key={
 									isOutroView
@@ -800,7 +800,7 @@ export function HeroPhoneDemo() {
 								<p
 									lang="en"
 									data-paused={isPaused ? "true" : "false"}
-									className="display-title text-3xl sm:text-[2rem] font-bold tracking-tight text-[#FCE8C6] hero-demo-outro-so"
+									className="font-display text-3xl sm:text-[2rem] font-bold tracking-tight text-brand-forest-foreground hero-demo-outro-so"
 								>
 									{m.landing_hero_demo_outro_lead()}
 								</p>
@@ -828,7 +828,7 @@ export function HeroPhoneDemo() {
 							? m.landing_hero_demo_play()
 							: m.landing_hero_demo_pause()
 					}
-					className="absolute inset-2.5 z-40 rounded-[2rem] cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FCE8C6]"
+					className="absolute inset-2.5 z-40 rounded-[2rem] cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-forest-foreground"
 				/>
 			</div>
 
@@ -849,14 +849,14 @@ export function HeroPhoneDemo() {
 									type="button"
 									onClick={() => handleSelectChapter(chapter.index)}
 									aria-current={isActive ? "step" : undefined}
-									className="group min-h-11 py-1.5 px-1 flex flex-col justify-center gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+									className="group min-h-11 py-1.5 px-1 flex flex-col justify-center gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 								>
 									<span
 										className={cn(
 											"block w-full h-1.5 rounded-full overflow-hidden transition-colors",
 											isActive && isPaused
-												? "bg-[#FCE8C6]/35"
-												: "bg-[#FCE8C6]/22",
+												? "bg-brand-forest-foreground/35"
+												: "bg-brand-forest-foreground/22",
 										)}
 									>
 										{isActive ? (
@@ -868,13 +868,13 @@ export function HeroPhoneDemo() {
 														"--demo-duration": `${demoState.chapterDurationMs}ms`,
 													} as React.CSSProperties
 												}
-												className="hero-demo-progress-bar block w-full h-full rounded-full bg-[#D8AB54]"
+												className="hero-demo-progress-bar block w-full h-full rounded-full bg-brand-gold"
 											/>
 										) : (
 											<span
 												className={cn(
 													"block w-full h-full rounded-full transition-colors",
-													isCompleted ? "bg-[#D8AB54]/80" : "bg-transparent",
+													isCompleted ? "bg-brand-gold/80" : "bg-transparent",
 												)}
 											/>
 										)}
@@ -883,8 +883,8 @@ export function HeroPhoneDemo() {
 										className={cn(
 											"text-[11px] font-semibold tracking-tight transition-colors",
 											isActive
-												? "text-[#FCE8C6]"
-												: "text-[#FBF4E6]/65 group-hover:text-[#FCE8C6]/90",
+												? "text-brand-forest-foreground"
+												: "text-brand-forest-foreground/65 group-hover:text-brand-forest-foreground/90",
 										)}
 									>
 										{chapter.label}
@@ -905,10 +905,10 @@ export function HeroPhoneDemo() {
 								: m.landing_hero_demo_pause()
 						}
 						className={cn(
-							"min-w-11 min-h-11 rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]",
+							"min-w-11 min-h-11 rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground",
 							isManuallyPaused
-								? "bg-[#D8AB54] hover:bg-[#E2BA68] border-[#D8AB54] text-[#112A1F] hover:text-[#112A1F] dark:bg-[#D8AB54] dark:hover:bg-[#E2BA68] dark:border-[#D8AB54] shadow-xs"
-								: "bg-[#FBF4E6]/10 hover:bg-[#FBF4E6]/18 border-[#FCE8C6]/25 text-[#FCE8C6] hover:text-[#FCE8C6] dark:bg-[#FBF4E6]/10 dark:hover:bg-[#FBF4E6]/18 dark:border-[#FCE8C6]/25",
+								? "bg-brand-gold hover:bg-brand-gold/90 border-brand-gold text-brand-gold-foreground hover:text-brand-gold-foreground shadow-xs"
+								: "bg-brand-forest-foreground/10 hover:bg-brand-forest-foreground/18 border-brand-forest-foreground/25 text-brand-forest-foreground hover:text-brand-forest-foreground",
 						)}
 					>
 						{isManuallyPaused ? (
