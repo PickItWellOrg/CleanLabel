@@ -5,17 +5,16 @@ import {
 	OctagonXIcon,
 	TriangleAlertIcon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { useIsMobile } from "#/hooks/use-mobile";
 
 const Toaster = ({ position, mobileOffset, ...props }: ToasterProps) => {
-	const { theme = "system" } = useTheme();
+	// Dark mode is not yet wired to a theme provider; keep locked to light (see ADR 0006).
 	const isMobile = useIsMobile();
 
 	return (
 		<Sonner
-			theme={theme as ToasterProps["theme"]}
+			theme="light"
 			position={position ?? (isMobile ? "top-center" : "bottom-right")}
 			mobileOffset={
 				mobileOffset ?? {

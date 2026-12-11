@@ -391,11 +391,11 @@ function ProfilePage() {
 	};
 
 	return (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612] pb-8">
+		<div className="bg-background pb-8">
 			{/* Deep Botanical Forest Hero Header */}
-			<section className="relative overflow-hidden bg-[#1B4332] text-[#FBF4E6] rounded-b-[1.75rem] md:rounded-b-[2.25rem] shadow-[0_12px_32px_rgba(27,67,50,0.16)]">
+			<section className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground rounded-b-[1.75rem] md:rounded-b-[2.25rem] shadow-hero">
 				<div
-					className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.12),transparent_58%)]"
+					className="pointer-events-none absolute inset-0 bg-hero-glow"
 					aria-hidden="true"
 				/>
 
@@ -403,7 +403,7 @@ function ProfilePage() {
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 						{/* Avatar + Name + Email */}
 						<div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-							<Avatar className="size-15 sm:size-17 border-2 border-[#FCE8C6]/35 shadow-md shrink-0">
+							<Avatar className="size-15 sm:size-17 border-2 border-brand-forest-foreground/35 shadow-md shrink-0">
 								{user.image && (
 									<AvatarImage
 										src={user.image}
@@ -413,7 +413,7 @@ function ProfilePage() {
 								)}
 								<AvatarFallback
 									aria-hidden="true"
-									className="bg-[#FCE8C6] text-[#1B4332] font-extrabold text-xl sm:text-2xl tracking-tight"
+									className="bg-brand-forest-foreground text-brand-forest font-extrabold text-xl sm:text-2xl tracking-tight"
 								>
 									{initials}
 								</AvatarFallback>
@@ -423,7 +423,7 @@ function ProfilePage() {
 								<div className="flex items-center gap-2 flex-wrap">
 									<h1
 										className={cn(
-											"font-extrabold tracking-tight leading-tight text-[#FCE8C6] truncate",
+											"font-extrabold tracking-tight leading-tight text-brand-forest-foreground truncate",
 											hasDisplayName
 												? "text-2xl sm:text-3xl"
 												: "text-xl sm:text-2xl",
@@ -442,7 +442,7 @@ function ProfilePage() {
 												? m.profile_edit_name_aria()
 												: m.profile_add_name_aria()
 										}
-										className="h-auto rounded-full bg-[#FBF4E6]/12 hover:bg-[#FBF4E6]/22 border border-[#FBF4E6]/20 px-2.5 py-1 text-[11px] font-semibold text-[#FCE8C6] hover:text-[#FCE8C6] shrink-0 focus-visible:ring-2 focus-visible:ring-[#FCE8C6]"
+										className="h-auto rounded-full bg-brand-forest-foreground/12 hover:bg-brand-forest-foreground/22 border border-brand-forest-foreground/20 px-2.5 py-1 text-[11px] font-semibold text-brand-forest-foreground hover:text-brand-forest-foreground shrink-0 focus-visible:ring-2 focus-visible:ring-brand-forest-foreground"
 									>
 										<Pencil className="size-3" aria-hidden="true" />
 										<span>
@@ -454,7 +454,7 @@ function ProfilePage() {
 								</div>
 
 								{hasDisplayName && (
-									<p className="mt-1 text-xs sm:text-sm text-[#FCE8C6]/80 font-medium truncate">
+									<p className="mt-1 text-xs sm:text-sm text-brand-forest-foreground/80 font-medium truncate">
 										{email}
 									</p>
 								)}
@@ -466,7 +466,7 @@ function ProfilePage() {
 							{isAdmin && (
 								<Button
 									asChild
-									className="h-auto min-h-9 gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FCE8C6] text-[#1B4332] text-xs font-bold shadow-xs hover:bg-[#F7DDA9] hover:text-[#1B4332] focus-visible:ring-[#FCE8C6]"
+									className="h-auto min-h-9 gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-forest-foreground text-brand-forest text-xs font-bold shadow-xs hover:bg-brand-forest-foreground/90 hover:text-brand-forest focus-visible:ring-brand-forest-foreground"
 								>
 									<Link to="/admin/all-products">
 										<span>{m.profile_admin_panel()}</span>
@@ -482,7 +482,7 @@ function ProfilePage() {
 						<Button
 							asChild
 							variant="ghost"
-							className="h-auto gap-2 rounded-full bg-[#FBF4E6]/12 hover:bg-[#FBF4E6]/20 border border-[#FBF4E6]/20 px-3.5 py-1.5 text-xs font-semibold text-[#FCE8C6] hover:text-[#FCE8C6]"
+							className="h-auto gap-2 rounded-full bg-brand-forest-foreground/12 hover:bg-brand-forest-foreground/20 border border-brand-forest-foreground/20 px-3.5 py-1.5 text-xs font-semibold text-brand-forest-foreground hover:text-brand-forest-foreground"
 						>
 							<Link to="/app/favorites">
 								<Heart
@@ -498,11 +498,11 @@ function ProfilePage() {
 						<Button
 							asChild
 							variant="ghost"
-							className="h-auto gap-2 rounded-full bg-[#FBF4E6]/12 hover:bg-[#FBF4E6]/20 border border-[#FBF4E6]/20 px-3.5 py-1.5 text-xs font-semibold text-[#FCE8C6] hover:text-[#FCE8C6]"
+							className="h-auto gap-2 rounded-full bg-brand-forest-foreground/12 hover:bg-brand-forest-foreground/20 border border-brand-forest-foreground/20 px-3.5 py-1.5 text-xs font-semibold text-brand-forest-foreground hover:text-brand-forest-foreground"
 						>
 							<a href="#excluded-ingredients">
 								<ShieldAlert
-									className="size-3.5 text-[#FCE8C6]"
+									className="size-3.5 text-brand-forest-foreground"
 									aria-hidden="true"
 								/>
 								<span className="tabular-nums">
@@ -522,14 +522,14 @@ function ProfilePage() {
 						<div className="flex items-center gap-2.5 min-w-0">
 							<h2
 								id="profile-favorites-heading"
-								className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+								className="text-xl md:text-2xl font-bold tracking-tight text-foreground"
 							>
 								{m.profile_my_favorites()}
 							</h2>
 							{favoritesCount > 0 && (
 								<Badge
 									variant="secondary"
-									className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+									className="rounded-full bg-accent text-accent-foreground px-2.5 py-0.5 text-xs font-semibold tabular-nums"
 								>
 									{favoritesCount}
 								</Badge>
@@ -545,7 +545,7 @@ function ProfilePage() {
 										size="icon-sm"
 										onClick={() => scrollFavoritesBy("prev")}
 										aria-label={m.profile_scroll_left()}
-										className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
+										className="rounded-full bg-card border-border text-muted-foreground hover:text-primary hover:border-brand-ochre/50 hover:bg-card shadow-none touch-manipulation focus-visible:ring-ring"
 									>
 										<ChevronLeft className="w-4 h-4" aria-hidden="true" />
 									</Button>
@@ -555,7 +555,7 @@ function ProfilePage() {
 										size="icon-sm"
 										onClick={() => scrollFavoritesBy("next")}
 										aria-label={m.profile_scroll_right()}
-										className="rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B4332] dark:hover:text-[#FCE8C6] hover:border-[#C9B382] hover:bg-white dark:hover:bg-[#16221C] shadow-none touch-manipulation focus-visible:ring-[#1B4332]"
+										className="rounded-full bg-card border-border text-muted-foreground hover:text-primary hover:border-brand-ochre/50 hover:bg-card shadow-none touch-manipulation focus-visible:ring-ring"
 									>
 										<ChevronRight className="w-4 h-4" aria-hidden="true" />
 									</Button>
@@ -564,7 +564,7 @@ function ProfilePage() {
 
 							<Link
 								to="/app/favorites"
-								className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors shrink-0"
+								className="text-sm font-semibold text-brand-link hover:text-primary transition-colors shrink-0"
 							>
 								{m.common_see_all()}
 							</Link>
@@ -598,13 +598,13 @@ function ProfilePage() {
 							<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />
 						</div>
 					) : (
-						<Card className="py-3 px-4 gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-[#F3EFE6]/70 dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-none">
-							<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E]">
+						<Card className="py-3 px-4 gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-secondary/70 border-border shadow-none">
+							<p className="text-xs sm:text-sm text-muted-foreground">
 								{m.profile_no_real_favorites()}
 							</p>
 							<Button
 								asChild
-								className="h-auto gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540] shrink-0"
+								className="h-auto gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 shrink-0"
 							>
 								<Link to="/app/search">
 									<span>{m.profile_browse_products()}</span>
@@ -620,34 +620,34 @@ function ProfilePage() {
 					{/* 2. Excluded Ingredients Section */}
 					<Card
 						asChild
-						className="lg:col-span-7 py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+						className="lg:col-span-7 py-0 gap-0 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 					>
 						<section
 							id="excluded-ingredients"
 							aria-labelledby="excluded-ingredients-heading"
 						>
-							<div className="p-4 sm:p-5 border-b border-[#F0EAE0] dark:border-[#22332A]">
+							<div className="p-4 sm:p-5 border-b border-border/70">
 								<div className="flex items-start justify-between gap-3">
 									<div className="flex items-start gap-3 min-w-0">
-										<div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
+										<div className="w-10 h-10 rounded-full bg-danger border border-danger-border text-danger-foreground flex items-center justify-center shrink-0">
 											<ShieldAlert className="w-5 h-5" aria-hidden="true" />
 										</div>
 										<div className="min-w-0">
 											<div className="flex items-center gap-2 flex-wrap">
 												<h2
 													id="excluded-ingredients-heading"
-													className="text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+													className="text-lg font-bold tracking-tight text-foreground"
 												>
 													{m.profile_excluded_title()}
 												</h2>
 												<Badge
 													variant="secondary"
-													className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2 py-0.5 text-[11px] font-semibold tabular-nums"
+													className="rounded-full bg-accent text-accent-foreground px-2 py-0.5 text-[11px] font-semibold tabular-nums"
 												>
 													{m.profile_excluded_active({ count: excludedCount })}
 												</Badge>
 											</div>
-											<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+											<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 												{m.profile_excluded_subtitle()}
 											</p>
 										</div>
@@ -664,17 +664,17 @@ function ProfilePage() {
 											<Button
 												type="button"
 												variant="outline"
-												className="w-full h-auto min-h-11 px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] hover:bg-[#FAF8F5] dark:hover:bg-[#121D17] justify-between gap-2 text-sm text-left font-normal whitespace-normal shadow-none focus-visible:ring-[#1B4332]"
+												className="w-full h-auto min-h-11 px-3.5 py-2.5 rounded-xl bg-background border-border hover:border-ring hover:bg-background justify-between gap-2 text-sm text-left font-normal whitespace-normal shadow-none focus-visible:ring-ring"
 											>
-												<span className="flex items-center gap-2 text-[#5C665E] dark:text-[#9AA89E] font-medium truncate">
+												<span className="flex items-center gap-2 text-muted-foreground font-medium truncate">
 													<Plus
-														className="size-4 text-[#1B4332] dark:text-[#CBE3D4] shrink-0"
+														className="size-4 text-primary shrink-0"
 														aria-hidden="true"
 													/>
 													<span>{m.profile_excluded_picker_btn()}</span>
 												</span>
 												<ChevronDown
-													className="size-4 text-[#7D857E] shrink-0"
+													className="size-4 text-muted-foreground shrink-0"
 													aria-hidden="true"
 												/>
 											</Button>
@@ -682,7 +682,7 @@ function ProfilePage() {
 										<PopoverContent
 											align="start"
 											sideOffset={6}
-											className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] shadow-xl overflow-hidden"
+											className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border border-border bg-popover shadow-xl overflow-hidden"
 										>
 											<Command className="bg-transparent">
 												<CommandInput
@@ -700,10 +700,10 @@ function ProfilePage() {
 																onSelect={() =>
 																	handleSelectIngredient(ingredient.id)
 																}
-																className="min-h-10 px-3 py-2 text-sm capitalize text-[#1B3328] dark:text-[#EDF2EE] cursor-pointer"
+																className="min-h-10 px-3 py-2 text-sm capitalize text-foreground cursor-pointer"
 															>
 																<Plus
-																	className="w-3.5 h-3.5 text-[#2D5A44] dark:text-emerald-400"
+																	className="w-3.5 h-3.5 text-brand-link"
 																	aria-hidden="true"
 																/>
 																<span>{ingredient.name}</span>
@@ -718,14 +718,14 @@ function ProfilePage() {
 							</div>
 
 							{/* Active Exclusions Chips */}
-							<div className="p-4 sm:p-5 bg-[#FAF8F5]/65 dark:bg-[#121D17]/60">
+							<div className="p-4 sm:p-5 bg-background/65">
 								{excludedIngredients && excludedIngredients.length > 0 ? (
 									<ul className="flex flex-wrap gap-2">
 										{excludedIngredients.map((ingredient) => (
 											<li key={ingredient.id}>
 												<Badge
 													variant="outline"
-													className="gap-1.5 min-h-9 rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#2A3D33] pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] shadow-[0_1px_2px_rgba(27,67,50,0.03)]"
+													className="gap-1.5 min-h-9 rounded-full bg-card border-border pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-foreground shadow-2xs"
 												>
 													<span className="capitalize">{ingredient.name}</span>
 													<Button
@@ -738,7 +738,7 @@ function ProfilePage() {
 														aria-label={m.profile_excluded_remove_aria({
 															name: ingredient.name,
 														})}
-														className="rounded-full text-[#7D857E] hover:text-rose-700 hover:bg-rose-50 dark:hover:text-rose-300 dark:hover:bg-rose-950/50"
+														className="rounded-full text-muted-foreground hover:text-danger-foreground hover:bg-danger"
 													>
 														<X className="size-3.5" aria-hidden="true" />
 													</Button>
@@ -747,12 +747,12 @@ function ProfilePage() {
 										))}
 									</ul>
 								) : (
-									<Empty className="py-6 px-3 md:py-6 gap-0 rounded-xl border border-dashed border-[#DCD4C3] dark:border-[#2A3D33] bg-white/60 dark:bg-[#16221C]/40">
+									<Empty className="py-6 px-3 md:py-6 gap-0 rounded-xl border border-dashed border-border bg-card/60">
 										<EmptyHeader className="gap-1">
-											<EmptyTitle className="text-sm font-semibold text-[#1B3328] dark:text-[#EDF2EE] tracking-normal">
+											<EmptyTitle className="text-sm font-semibold text-foreground tracking-normal">
 												{m.profile_excluded_empty_title()}
 											</EmptyTitle>
-											<EmptyDescription className="text-xs text-[#5C665E] dark:text-[#9AA89E]">
+											<EmptyDescription className="text-xs text-muted-foreground">
 												{m.profile_excluded_empty_desc()}
 											</EmptyDescription>
 										</EmptyHeader>
@@ -768,23 +768,23 @@ function ProfilePage() {
 							{/* Language Preference Card (accessible on mobile & desktop) */}
 							<Card
 								asChild
-								className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+								className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 							>
 								<section aria-labelledby="language-preference-heading">
-									<div className="px-4 py-3.5 sm:px-5 border-b border-[#F0EAE0] dark:border-[#22332A] bg-[#FAF8F5]/70 dark:bg-[#121D17]/70">
+									<div className="px-4 py-3.5 sm:px-5 border-b border-border/70 bg-background/70">
 										<h2
 											id="language-preference-heading"
-											className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+											className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 										>
 											{m.profile_language_heading()}
 										</h2>
 									</div>
 									<div className="px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
 										<div className="min-w-0">
-											<p className="text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+											<p className="text-sm font-bold text-foreground">
 												{m.profile_language_label()}
 											</p>
-											<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+											<p className="text-xs text-muted-foreground mt-0.5">
 												{m.profile_language_desc()}
 											</p>
 										</div>
@@ -807,30 +807,30 @@ function ProfilePage() {
 									<div className="pt-6 px-1">
 										<Card
 											asChild
-											className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+											className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 										>
 											<section aria-labelledby="install-app-heading">
-												<div className="px-4 py-3.5 sm:px-5 border-b border-[#F0EAE0] dark:border-[#22332A] bg-[#FAF8F5]/70 dark:bg-[#121D17]/70">
+												<div className="px-4 py-3.5 sm:px-5 border-b border-border/70 bg-background/70">
 													<h2
 														id="install-app-heading"
-														className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+														className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 													>
 														{m.profile_install_heading()}
 													</h2>
 												</div>
 												<div className="px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
 													<div className="flex items-center gap-3 min-w-0">
-														<span className="w-9 h-9 rounded-xl bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+														<span className="w-9 h-9 rounded-xl bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 															<Smartphone
 																className="w-4.5 h-4.5"
 																aria-hidden="true"
 															/>
 														</span>
 														<div className="min-w-0">
-															<p className="text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+															<p className="text-sm font-bold text-foreground">
 																{m.profile_install_title()}
 															</p>
-															<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-0.5 text-pretty">
+															<p className="text-xs text-muted-foreground mt-0.5 text-pretty">
 																{m.profile_install_desc()}
 															</p>
 														</div>
@@ -840,7 +840,7 @@ function ProfilePage() {
 														tabIndex={canInstall ? undefined : -1}
 														aria-disabled={isInstalling || undefined}
 														onClick={triggerInstall}
-														className="h-auto min-h-10 px-4 py-2 rounded-full bg-[#1B4332] hover:bg-[#245540] dark:bg-[#D8AB54] dark:hover:bg-[#E2BA68] text-[#FCE8C6] dark:text-[#112A1F] text-xs font-bold shrink-0"
+														className="h-auto min-h-10 px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shrink-0"
 													>
 														<Download
 															className="size-3.5 shrink-0"
@@ -863,40 +863,40 @@ function ProfilePage() {
 						{/* 3. Methodology & Disclaimer grouped in the same zone */}
 						<Card
 							asChild
-							className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+							className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 						>
 							<section aria-labelledby="transparency-heading">
-								<div className="px-4 py-3.5 sm:px-5 border-b border-[#F0EAE0] dark:border-[#22332A] bg-[#FAF8F5]/70 dark:bg-[#121D17]/70">
+								<div className="px-4 py-3.5 sm:px-5 border-b border-border/70 bg-background/70">
 									<h2
 										id="transparency-heading"
-										className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+										className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 									>
 										{m.profile_transparency_heading()}
 									</h2>
 								</div>
 
-								<div className="divide-y divide-[#F0EAE0] dark:divide-[#22332A]">
+								<div className="divide-y divide-border/70">
 									{/* Methodology */}
 									<Link
 										to="/metodologie"
 										search={{ from: "profile" }}
-										className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-[#FAF8F5] dark:hover:bg-[#1A2821] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1B4332]"
+										className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-background transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 									>
 										<div className="flex items-center gap-3 min-w-0">
-											<span className="w-9 h-9 rounded-xl bg-[#FEF3C7] dark:bg-amber-950/60 border border-[#F59E0B]/30 text-[#92400E] dark:text-amber-300 flex items-center justify-center shrink-0">
+											<span className="w-9 h-9 rounded-xl bg-warning border border-warning-border/40 text-warning-foreground flex items-center justify-center shrink-0">
 												<Award className="w-4.5 h-4.5" aria-hidden="true" />
 											</span>
 											<div className="min-w-0">
-												<span className="block text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+												<span className="block text-sm font-bold text-foreground">
 													{m.profile_methodology_title()}
 												</span>
-												<span className="block text-xs text-[#5C665E] dark:text-[#9AA89E] truncate">
+												<span className="block text-xs text-muted-foreground truncate">
 													{m.profile_methodology_subtitle()}
 												</span>
 											</div>
 										</div>
 										<ChevronRight
-											className="w-4 h-4 text-[#7D857E] shrink-0"
+											className="w-4 h-4 text-muted-foreground shrink-0"
 											aria-hidden="true"
 										/>
 									</Link>
@@ -905,23 +905,23 @@ function ProfilePage() {
 									<Link
 										to="/disclaimer"
 										search={{ from: "profile" }}
-										className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-[#FAF8F5] dark:hover:bg-[#1A2821] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1B4332]"
+										className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-background transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 									>
 										<div className="flex items-center gap-3 min-w-0">
-											<span className="w-9 h-9 rounded-xl bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+											<span className="w-9 h-9 rounded-xl bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 												<Info className="w-4.5 h-4.5" aria-hidden="true" />
 											</span>
 											<div className="min-w-0">
-												<span className="block text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+												<span className="block text-sm font-bold text-foreground">
 													{m.profile_disclaimer_title()}
 												</span>
-												<span className="block text-xs text-[#5C665E] dark:text-[#9AA89E] truncate">
+												<span className="block text-xs text-muted-foreground truncate">
 													{m.profile_disclaimer_subtitle()}
 												</span>
 											</div>
 										</div>
 										<ChevronRight
-											className="w-4 h-4 text-[#7D857E] shrink-0"
+											className="w-4 h-4 text-muted-foreground shrink-0"
 											aria-hidden="true"
 										/>
 									</Link>
@@ -932,19 +932,19 @@ function ProfilePage() {
 						{/* 4. Community Links Section */}
 						<Card
 							asChild
-							className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+							className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 						>
 							<section aria-labelledby="community-links-heading">
-								<div className="px-4 py-3.5 sm:px-5 border-b border-[#F0EAE0] dark:border-[#22332A] bg-[#FAF8F5]/70 dark:bg-[#121D17]/70 flex items-center justify-between">
+								<div className="px-4 py-3.5 sm:px-5 border-b border-border/70 bg-background/70 flex items-center justify-between">
 									<h2
 										id="community-links-heading"
-										className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+										className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
 									>
 										{m.profile_community_heading()}
 									</h2>
 								</div>
 
-								<ul className="divide-y divide-[#F0EAE0] dark:divide-[#22332A]">
+								<ul className="divide-y divide-border/70">
 									{communityLinks.map((item) => {
 										const { Icon } = item;
 										return (
@@ -953,7 +953,7 @@ function ProfilePage() {
 													href={item.href}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-[#FAF8F5] dark:hover:bg-[#1A2821] transition-colors group focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1B4332]"
+													className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 min-h-14 hover:bg-background transition-colors group focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 												>
 													<div className="flex items-center gap-3 min-w-0">
 														<span
@@ -968,16 +968,16 @@ function ProfilePage() {
 															/>
 														</span>
 														<div className="min-w-0">
-															<span className="block text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE] group-hover:text-[#1B4332] dark:group-hover:text-[#FCE8C6] transition-colors">
+															<span className="block text-sm font-bold text-foreground group-hover:text-primary transition-colors">
 																{item.label}
 															</span>
-															<span className="block text-xs text-[#5C665E] dark:text-[#9AA89E] truncate">
+															<span className="block text-xs text-muted-foreground truncate">
 																{item.description}
 															</span>
 														</div>
 													</div>
 													<ArrowUpRight
-														className="w-4 h-4 text-[#7D857E] group-hover:text-[#1B4332] dark:group-hover:text-[#FCE8C6] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+														className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
 														aria-hidden="true"
 													/>
 												</a>
@@ -993,7 +993,7 @@ function ProfilePage() {
 											onClick={() =>
 												toast.info(m.profile_community_whatsapp_toast())
 											}
-											className="w-full h-auto min-h-14 px-4 py-3.5 sm:px-5 rounded-none justify-between gap-3 text-left font-normal whitespace-normal hover:bg-[#FAF8F5] dark:hover:bg-[#1A2821] group focus-visible:ring-inset focus-visible:ring-[#1B4332]"
+											className="w-full h-auto min-h-14 px-4 py-3.5 sm:px-5 rounded-none justify-between gap-3 text-left font-normal whitespace-normal hover:bg-background group focus-visible:ring-inset focus-visible:ring-ring"
 										>
 											<div className="flex items-center gap-3 min-w-0">
 												<span className="w-9 h-9 rounded-xl border bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50 flex items-center justify-center shrink-0">
@@ -1003,17 +1003,17 @@ function ProfilePage() {
 													/>
 												</span>
 												<div className="min-w-0">
-													<span className="block text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+													<span className="block text-sm font-bold text-foreground">
 														{m.profile_community_whatsapp_title()}
 													</span>
-													<span className="block text-xs text-[#5C665E] dark:text-[#9AA89E] truncate">
+													<span className="block text-xs text-muted-foreground truncate">
 														{m.profile_community_whatsapp_desc()}
 													</span>
 												</div>
 											</div>
 											<Badge
 												variant="outline"
-												className="rounded-full bg-[#F3EFE6] dark:bg-[#1E2E26] border-[#EAE4D7] dark:border-[#2B3D33] px-2.5 py-0.5 text-[11px] font-semibold text-[#5C665E] dark:text-[#9AA89E] shrink-0"
+												className="rounded-full bg-secondary border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground shrink-0"
 											>
 												{m.profile_community_soon()}
 											</Badge>
@@ -1037,19 +1037,19 @@ function ProfilePage() {
 								variant="outline"
 								disabled={isLoggingOut}
 								onClick={handleLogout}
-								className="w-full h-auto min-h-12 px-4 py-3 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] hover:border-[#C9B382] dark:hover:border-[#365043] hover:bg-[#FAF8F5] dark:hover:bg-[#1A2821] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] shadow-[0_2px_10px_rgba(27,67,50,0.03)] gap-2.5 text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE] focus-visible:ring-[#1B4332]"
+								className="w-full h-auto min-h-12 px-4 py-3 rounded-2xl bg-card border-border hover:border-brand-ochre/50 hover:bg-background hover:text-foreground shadow-card gap-2.5 text-sm font-bold text-foreground focus-visible:ring-ring"
 							>
 								<LogOut className="size-4 shrink-0" aria-hidden="true" />
 								<span>{m.profile_logout()}</span>
 							</Button>
 
 							{!isAdmin && (
-								<Card className="flex-row items-center justify-between gap-3 rounded-2xl border-rose-200/70 dark:border-rose-900/40 bg-rose-50/40 dark:bg-rose-950/15 px-4 py-3.5 shadow-none">
+								<Card className="flex-row items-center justify-between gap-3 rounded-2xl border-danger-border/70 bg-danger/50 px-4 py-3.5 shadow-none">
 									<div className="min-w-0">
-										<p className="text-xs font-bold text-rose-800 dark:text-rose-300">
+										<p className="text-xs font-bold text-danger-foreground">
 											{m.profile_delete_account_title()}
 										</p>
-										<p className="text-[11px] text-rose-700/80 dark:text-rose-300/75 mt-0.5">
+										<p className="text-[11px] text-danger-foreground/80 mt-0.5">
 											{m.profile_delete_account_desc()}
 										</p>
 									</div>
@@ -1058,7 +1058,7 @@ function ProfilePage() {
 										variant="outline"
 										size="sm"
 										onClick={() => handleDeleteDialogOpenChange(true)}
-										className="h-auto min-h-9 px-3 py-1.5 rounded-xl bg-white dark:bg-[#16221C] border-rose-200 dark:border-rose-800/60 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-700 shadow-none shrink-0 focus-visible:ring-rose-600"
+										className="h-auto min-h-9 px-3 py-1.5 rounded-xl bg-card border-danger-border text-xs font-bold text-danger-foreground hover:bg-destructive hover:text-destructive-foreground hover:border-destructive shadow-none shrink-0 focus-visible:ring-destructive"
 									>
 										<Trash2 className="size-3.5" aria-hidden="true" />
 										<span>{m.profile_delete_btn()}</span>
@@ -1072,12 +1072,12 @@ function ProfilePage() {
 
 			{/* Edit Name Dialog */}
 			<Dialog open={isEditNameOpen} onOpenChange={setIsEditNameOpen}>
-				<DialogContent className="sm:max-w-md rounded-2xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] p-5 sm:p-6 text-[#1B3328] dark:text-[#EDF2EE] gap-0">
+				<DialogContent className="sm:max-w-md rounded-2xl border-border bg-popover p-5 sm:p-6 text-popover-foreground gap-0">
 					<DialogHeader className="text-left">
-						<DialogTitle className="text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]">
+						<DialogTitle className="text-lg font-bold tracking-tight text-foreground">
 							{m.profile_edit_dialog_title()}
 						</DialogTitle>
-						<DialogDescription className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E]">
+						<DialogDescription className="text-xs sm:text-sm text-muted-foreground">
 							{m.profile_edit_dialog_desc()}
 						</DialogDescription>
 					</DialogHeader>
@@ -1086,7 +1086,7 @@ function ProfilePage() {
 						<div className="space-y-1.5">
 							<Label
 								htmlFor={firstNameInputId}
-								className="block text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+								className="block text-xs font-bold uppercase tracking-wider text-muted-foreground"
 							>
 								{m.profile_edit_first_name()}
 							</Label>
@@ -1098,14 +1098,14 @@ function ProfilePage() {
 								value={draftFirstName}
 								onChange={(e) => setDraftFirstName(e.target.value)}
 								placeholder={m.onboarding_first_name_placeholder()}
-								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] text-base pointer-fine:md:text-sm text-[#1B3328] dark:text-[#EDF2EE] shadow-none focus-visible:border-[#2D5A44] focus-visible:ring-2 focus-visible:ring-[#2D5A44]/25"
+								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-background border-border text-base pointer-fine:md:text-sm text-foreground shadow-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
 							/>
 						</div>
 
 						<div className="space-y-1.5">
 							<Label
 								htmlFor={lastNameInputId}
-								className="block text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+								className="block text-xs font-bold uppercase tracking-wider text-muted-foreground"
 							>
 								{m.profile_edit_last_name()}
 							</Label>
@@ -1116,7 +1116,7 @@ function ProfilePage() {
 								value={draftLastName}
 								onChange={(e) => setDraftLastName(e.target.value)}
 								placeholder={m.onboarding_last_name_placeholder()}
-								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] text-base pointer-fine:md:text-sm text-[#1B3328] dark:text-[#EDF2EE] shadow-none focus-visible:border-[#2D5A44] focus-visible:ring-2 focus-visible:ring-[#2D5A44]/25"
+								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-background border-border text-base pointer-fine:md:text-sm text-foreground shadow-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
 							/>
 						</div>
 
@@ -1126,14 +1126,14 @@ function ProfilePage() {
 								variant="outline"
 								disabled={isSavingName}
 								onClick={() => setIsEditNameOpen(false)}
-								className="h-auto min-h-10 px-4 py-2 rounded-xl border-[#EAE4D7] dark:border-[#2B3D33] text-xs font-bold text-[#5C665E] dark:text-[#9AA89E] hover:bg-[#FAF8F5] dark:hover:bg-[#1E2E26] shadow-none"
+								className="h-auto min-h-10 px-4 py-2 rounded-xl border-border text-xs font-bold text-muted-foreground hover:bg-background shadow-none"
 							>
 								{m.common_cancel()}
 							</Button>
 							<Button
 								type="submit"
 								disabled={isSavingName}
-								className="h-auto min-h-10 px-5 py-2 rounded-xl bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540] shadow-none"
+								className="h-auto min-h-10 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 shadow-none"
 							>
 								{isSavingName ? m.profile_edit_saving() : m.profile_edit_save()}
 							</Button>
@@ -1147,17 +1147,17 @@ function ProfilePage() {
 				open={isDeleteDialogOpen}
 				onOpenChange={handleDeleteDialogOpenChange}
 			>
-				<AlertDialogContent className="sm:max-w-md rounded-2xl border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] p-5 sm:p-6 text-[#1B3328] dark:text-[#EDF2EE]">
+				<AlertDialogContent className="sm:max-w-md rounded-2xl border-border bg-popover p-5 sm:p-6 text-popover-foreground">
 					<AlertDialogHeader className="text-left sm:place-items-start">
 						<div className="flex items-start gap-3">
-							<span className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
+							<span className="w-10 h-10 rounded-full bg-danger border border-danger-border text-danger-foreground flex items-center justify-center shrink-0">
 								<AlertTriangle className="w-5 h-5" aria-hidden="true" />
 							</span>
 							<div>
-								<AlertDialogTitle className="text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]">
+								<AlertDialogTitle className="text-lg font-bold tracking-tight text-foreground">
 									{m.profile_delete_dialog_title()}
 								</AlertDialogTitle>
-								<AlertDialogDescription className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-1 leading-relaxed">
+								<AlertDialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
 									{m.profile_delete_dialog_desc()}
 								</AlertDialogDescription>
 							</div>
@@ -1165,11 +1165,11 @@ function ProfilePage() {
 					</AlertDialogHeader>
 
 					{requiresFreshSession ? (
-						<div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 space-y-2">
-							<p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+						<div className="mt-2 rounded-xl border border-warning-border/50 bg-warning/70 p-3.5 space-y-2">
+							<p className="text-xs font-bold text-warning-foreground">
 								{m.profile_delete_fresh_session_title()}
 							</p>
-							<p className="text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">
+							<p className="text-xs text-warning-foreground/90 leading-relaxed">
 								{m.profile_delete_fresh_session_desc()}
 							</p>
 						</div>
@@ -1177,7 +1177,7 @@ function ProfilePage() {
 						<div className="mt-2 space-y-1.5">
 							<Label
 								htmlFor={deletePasswordInputId}
-								className="block text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]"
+								className="block text-xs font-bold uppercase tracking-wider text-muted-foreground"
 							>
 								{m.profile_delete_password_label()}
 							</Label>
@@ -1192,21 +1192,21 @@ function ProfilePage() {
 									if (deleteError) setDeleteError(null);
 								}}
 								placeholder={m.profile_delete_password_placeholder()}
-								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] text-base pointer-fine:md:text-sm text-[#1B3328] dark:text-[#EDF2EE] shadow-none focus-visible:border-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500/25"
+								className="h-auto min-h-11 px-3.5 py-2 rounded-xl bg-background border-border text-base pointer-fine:md:text-sm text-foreground shadow-none focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/25"
 							/>
 							{deleteError && (
-								<p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+								<p className="text-xs font-medium text-danger-foreground">
 									{deleteError}
 								</p>
 							)}
 						</div>
 					) : (
 						<div className="mt-2 space-y-1.5">
-							<p className="text-xs text-[#5C665E] dark:text-[#9AA89E]">
+							<p className="text-xs text-muted-foreground">
 								{m.profile_delete_google_note()}
 							</p>
 							{deleteError && (
-								<p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+								<p className="text-xs font-medium text-danger-foreground">
 									{deleteError}
 								</p>
 							)}
@@ -1216,7 +1216,7 @@ function ProfilePage() {
 					<AlertDialogFooter className="mt-2">
 						<AlertDialogCancel
 							disabled={isDeletingAccount}
-							className="h-auto min-h-10 px-4 py-2 rounded-xl border-[#EAE4D7] dark:border-[#2B3D33] bg-[#FAF8F5] dark:bg-[#1E2C25] text-xs font-bold text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#25362D] shadow-none"
+							className="h-auto min-h-10 px-4 py-2 rounded-xl border-border bg-background text-xs font-bold text-foreground hover:bg-secondary shadow-none"
 						>
 							{m.profile_delete_keep()}
 						</AlertDialogCancel>
@@ -1226,7 +1226,7 @@ function ProfilePage() {
 								variant="destructive"
 								disabled={isDeletingAccount}
 								onClick={handleReauthenticateForDelete}
-								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-none"
+								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-destructive text-destructive-foreground text-xs font-bold hover:bg-destructive/90 shadow-none"
 							>
 								{m.profile_delete_reauth_btn()}
 							</Button>
@@ -1236,7 +1236,7 @@ function ProfilePage() {
 								variant="destructive"
 								disabled={isDeletingAccount}
 								onClick={handleConfirmDeleteAccount}
-								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-none"
+								className="h-auto min-h-10 px-4 py-2 rounded-xl bg-destructive text-destructive-foreground text-xs font-bold hover:bg-destructive/90 shadow-none"
 							>
 								{isDeletingAccount
 									? m.profile_delete_deleting()

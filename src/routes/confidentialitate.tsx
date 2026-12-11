@@ -78,7 +78,7 @@ function BulletList({ items }: { items: readonly string[] }) {
 				>
 					<span
 						aria-hidden="true"
-						className="mt-2 w-1.5 h-1.5 rounded-full bg-[#A67C37] dark:bg-[#D4AF6A] shrink-0"
+						className="mt-2 w-1.5 h-1.5 rounded-full bg-brand-ochre shrink-0"
 					/>
 					<span>{item}</span>
 				</li>
@@ -130,7 +130,7 @@ function ConfidentialitatePage() {
 					{m.privacy_s1_body()}{" "}
 					<a
 						href={`mailto:${SUPPORT_EMAIL}`}
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link rounded-sm"
 					>
 						{SUPPORT_EMAIL}
 					</a>

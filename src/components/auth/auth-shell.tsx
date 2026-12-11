@@ -86,11 +86,11 @@ export function AuthShell({
 	};
 
 	return (
-		<div className="min-h-screen flex flex-col bg-[#FAF8F5] dark:bg-[#0E1612] text-[#1B3328] dark:text-[#EDF2EE]">
+		<div className="min-h-screen flex flex-col bg-background text-foreground">
 			{/* Deep Botanical Forest Hero */}
-			<header className="relative overflow-hidden bg-[#1B4332] text-[#FBF4E6] rounded-b-[1.75rem] md:rounded-b-[2.5rem] shadow-[0_12px_32px_rgba(27,67,50,0.16)] pt-7 pb-14 sm:pt-10 sm:pb-16 px-4">
+			<header className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground rounded-b-[1.75rem] md:rounded-b-[2.5rem] shadow-hero pt-7 pb-14 sm:pt-10 sm:pb-16 px-4">
 				<div
-					className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.12),transparent_58%)]"
+					className="pointer-events-none absolute inset-0 bg-hero-glow"
 					aria-hidden="true"
 				/>
 
@@ -106,16 +106,16 @@ export function AuthShell({
 					) : (
 						<Link
 							to="/"
-							className="inline-flex items-center justify-center rounded-2xl px-2 py-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+							className="inline-flex items-center justify-center rounded-2xl px-2 py-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 						>
 							<BrandLogo surface="dark" size="lg" />
 						</Link>
 					)}
 
-					<h1 className="mt-3.5 text-[2rem] sm:text-4xl font-extrabold tracking-tight leading-[1.06] text-[#FCE8C6]">
+					<h1 className="mt-3.5 text-[2rem] sm:text-4xl font-extrabold tracking-tight leading-[1.06] text-brand-forest-foreground">
 						{title}
 					</h1>
-					<p className="mt-1.5 text-xs sm:text-sm text-[#FCE8C6]/80 font-medium max-w-sm mx-auto">
+					<p className="mt-1.5 text-xs sm:text-sm text-brand-forest-foreground/80 font-medium max-w-sm mx-auto">
 						{subtitle}
 					</p>
 				</div>
@@ -123,17 +123,17 @@ export function AuthShell({
 
 			{/* Centered Auth Card */}
 			<main className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 -mt-8 sm:-mt-9 pb-10 flex flex-col items-center">
-				<Card className="w-full gap-0 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_12px_32px_rgba(27,67,50,0.08)] p-5 sm:p-7">
+				<Card className="w-full gap-0 rounded-2xl sm:rounded-3xl bg-card border-border shadow-card-hover p-5 sm:p-7">
 					{children}
 
 					{showSocialAuth && (
 						<>
 							<div className="my-6 flex items-center gap-3">
-								<Separator className="flex-1 shrink min-w-0 data-[orientation=horizontal]:w-auto bg-[#EAE4D7] dark:bg-[#24362D]" />
-								<span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+								<Separator className="flex-1 shrink min-w-0 data-[orientation=horizontal]:w-auto bg-border" />
+								<span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
 									{m.auth_or_continue_with()}
 								</span>
-								<Separator className="flex-1 shrink min-w-0 data-[orientation=horizontal]:w-auto bg-[#EAE4D7] dark:bg-[#24362D]" />
+								<Separator className="flex-1 shrink min-w-0 data-[orientation=horizontal]:w-auto bg-border" />
 							</div>
 
 							<Button
@@ -141,7 +141,7 @@ export function AuthShell({
 								variant="outline"
 								disabled={isGooglePending}
 								onClick={handleGoogleSignIn}
-								className="w-full h-auto min-h-12 px-4 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#2B3D33] text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2E26] hover:border-[#C9B382] dark:hover:border-[#365043] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] font-semibold text-sm shadow-none gap-2.5 focus-visible:ring-2 focus-visible:ring-[#2D5A44] dark:focus-visible:ring-[#6EC89A]"
+								className="w-full h-auto min-h-12 px-4 py-2.5 rounded-xl bg-background border-border text-foreground hover:bg-secondary hover:border-ring/50 hover:text-foreground font-semibold text-sm shadow-none gap-2.5 focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								<GoogleMark />
 								<span>
@@ -153,15 +153,15 @@ export function AuthShell({
 						</>
 					)}
 
-					<div className="mt-6 pt-5 border-t border-[#F0EAE0] dark:border-[#22332A] text-center text-sm text-[#5C665E] dark:text-[#9AA89E]">
+					<div className="mt-6 pt-5 border-t border-border/70 text-center text-sm text-muted-foreground">
 						{footer}
 					</div>
 				</Card>
 
 				{/* Secondary scoring cue placed below the form so mobile keyboards never cover submit */}
-				<div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5C665E] dark:text-[#9AA89E]">
+				<div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
 					<span className="font-medium">{m.auth_scoring_cue()}</span>
-					<span aria-hidden="true" className="text-[#C9B382]">
+					<span aria-hidden="true" className="text-brand-ochre/60">
 						&bull;
 					</span>
 					<div className="inline-flex items-center gap-1.5">
@@ -175,7 +175,7 @@ export function AuthShell({
 					<div className="mt-3 text-center">
 						<Link
 							to="/"
-							className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D5A44] dark:text-emerald-400 hover:text-[#1B4332] dark:hover:text-emerald-300 hover:underline underline-offset-4 transition-colors"
+							className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-link hover:text-primary hover:underline underline-offset-4 transition-colors"
 						>
 							<span>{m.auth_view_landing()}</span>
 							<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

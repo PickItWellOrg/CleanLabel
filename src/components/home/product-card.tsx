@@ -57,7 +57,7 @@ function StoreChip({
 		<Badge
 			variant="outline"
 			className={cn(
-				"gap-1.5 bg-[#F6F3EB] dark:bg-[#1E2C25] text-[#243B30] dark:text-[#CBE3D4] px-2 py-0.5 text-[11px] font-semibold border-[#EAE4D7] dark:border-[#2B3D33] max-w-[116px]",
+				"gap-1.5 bg-secondary text-foreground/85 px-2 py-0.5 text-[11px] font-semibold border-border max-w-[116px]",
 				className,
 			)}
 		>
@@ -153,15 +153,15 @@ export function ProductCard({ product }: ProductCardProps) {
 		<Link
 			to="/app/products/$productId"
 			params={{ productId: product.id }}
-			className="block h-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332] rounded-2xl"
+			className="block h-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
 		>
 			<Card
 				asChild
-				className="h-full py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_8px_rgba(27,67,50,0.03)] hover:shadow-[0_10px_24px_rgba(27,67,50,0.08)] hover:border-[#D4CCB8] dark:hover:border-[#365043] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
+				className="h-full py-0 gap-0 rounded-2xl bg-card border-border shadow-card hover:shadow-card-hover hover:border-ring/40 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
 			>
 				<article>
 					{/* Product Photo Frame */}
-					<div className="relative aspect-square w-full bg-[#F5F1E8] dark:bg-[#1A2821] flex items-center justify-center overflow-hidden border-b border-[#F5F1E8] dark:border-[#24362D]/80">
+					<div className="relative aspect-square w-full bg-secondary flex items-center justify-center overflow-hidden border-b border-border/70">
 						{/* Top-Left Semantic Tier Badge */}
 						<div className="absolute top-2.5 left-2.5 z-10">
 							<ScoreBadge
@@ -183,14 +183,14 @@ export function ProductCard({ product }: ProductCardProps) {
 										? m.product_card_remove_fav()
 										: m.product_card_add_fav()
 								}
-								className="absolute top-2.5 right-2.5 z-10 rounded-full bg-white/90 dark:bg-[#16221C]/90 backdrop-blur-xs border-[#EAE4D7]/80 dark:border-[#2C4035] shadow-sm hover:bg-white dark:hover:bg-[#16221C] hover:scale-105 transition-transform"
+								className="absolute top-2.5 right-2.5 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border/80 shadow-sm hover:bg-card hover:scale-105 transition-transform"
 							>
 								<Heart
 									className={cn(
 										"size-4 transition-colors",
 										isFavorited
 											? "fill-rose-500 text-rose-500"
-											: "text-[#9AA09A] hover:text-[#1B4332] dark:text-slate-400",
+											: "text-muted-foreground hover:text-primary",
 									)}
 									aria-hidden="true"
 								/>
@@ -205,7 +205,7 @@ export function ProductCard({ product }: ProductCardProps) {
 								loading="lazy"
 							/>
 						) : (
-							<div className="text-[#9AA09A] dark:text-slate-500 flex flex-col items-center gap-1.5">
+							<div className="text-muted-foreground flex flex-col items-center gap-1.5">
 								<Package className="w-8 h-8 opacity-60" strokeWidth={1.5} />
 								<span className="text-xs font-medium">
 									{m.common_no_image()}
@@ -216,7 +216,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
 					{/* Card Body */}
 					<div className="p-3.5 pt-3 flex-1 flex flex-col gap-2">
-						<h3 className="text-[15px] font-bold text-[#1B3328] dark:text-[#EDF2EE] line-clamp-2 leading-snug group-hover:text-[#1B4332] dark:group-hover:text-emerald-300 transition-colors">
+						<h3 className="text-[15px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
 							{product.name}
 						</h3>
 
@@ -226,7 +226,7 @@ export function ProductCard({ product }: ProductCardProps) {
 								<div className="flex items-center">
 									<Badge
 										variant="outline"
-										className="bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 rounded-md text-[11px] font-semibold border-rose-200/80 dark:border-rose-800/50 max-w-full"
+										className="bg-danger text-danger-foreground rounded-md text-[11px] font-semibold border-danger-border max-w-full"
 									>
 										<AlertTriangle
 											className="size-3 shrink-0"
@@ -266,8 +266,8 @@ export function ProductCard({ product }: ProductCardProps) {
 														className={cn(
 															"gap-0.5 text-[11px] font-semibold transition-all duration-200 select-none",
 															isPopoverOpen
-																? "bg-[#1B4332] text-[#FBF4E6] border-[#1B4332] shadow-xs"
-																: "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] border-[#C8DBD0] dark:border-[#2F5442] hover:bg-[#D5E5DC]",
+																? "bg-primary text-primary-foreground border-primary shadow-xs"
+																: "bg-accent text-accent-foreground border-primary/20 hover:bg-accent/80",
 														)}
 													>
 														<span>+{storesList.length - 1}</span>
@@ -294,20 +294,20 @@ export function ProductCard({ product }: ProductCardProps) {
 											onClick={(e) => {
 												e.stopPropagation();
 											}}
-											className="w-60 p-0 rounded-2xl shadow-xl border border-[#EAE4D7] dark:border-[#24362D] bg-white/95 dark:bg-[#16221C]/95 backdrop-blur-md overflow-hidden z-50"
+											className="w-60 p-0 rounded-2xl shadow-xl border border-border bg-popover/95 backdrop-blur-md overflow-hidden z-50"
 										>
-											<div className="px-3.5 py-2.5 bg-[#FAF8F5] dark:bg-[#1B2A22] border-b border-[#EAE4D7] dark:border-[#24362D] flex items-center justify-between">
+											<div className="px-3.5 py-2.5 bg-background border-b border-border flex items-center justify-between">
 												<div className="flex items-center gap-2">
-													<div className="w-5 h-5 rounded-full bg-[#E3EDE7] dark:bg-[#234332] flex items-center justify-center text-[#1B4332] dark:text-[#CBE3D4]">
+													<div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-accent-foreground">
 														<Store className="w-3 h-3" />
 													</div>
-													<span className="text-xs font-semibold text-[#1B3328] dark:text-[#EDF2EE]">
+													<span className="text-xs font-semibold text-foreground">
 														{m.product_card_available_stores()}
 													</span>
 												</div>
 												<Badge
 													variant="secondary"
-													className="text-[10px] font-bold px-1.5 py-0.5 bg-[#E3EDE7] dark:bg-[#234332] text-[#1B4332] dark:text-[#CBE3D4] tabular-nums"
+													className="text-[10px] font-bold px-1.5 py-0.5 bg-accent text-accent-foreground tabular-nums"
 												>
 													{storesList.length}
 												</Badge>
@@ -317,7 +317,7 @@ export function ProductCard({ product }: ProductCardProps) {
 												{storesList.map((s, idx) => {
 													const storeKey = s.id || `${s.name}-${idx}`;
 													const storeRow = (
-														<div className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#FAF8F5] dark:hover:bg-[#1E2E26] transition-colors group/store">
+														<div className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-background transition-colors group/store">
 															<div className="flex items-center gap-2.5 min-w-0">
 																<StoreAvatar
 																	name={s.name}
@@ -327,7 +327,7 @@ export function ProductCard({ product }: ProductCardProps) {
 																<span className="truncate">{s.name}</span>
 															</div>
 															{s.id && (
-																<ChevronRight className="w-3.5 h-3.5 text-[#9AA09A] opacity-0 -translate-x-1 group-hover/store:opacity-100 group-hover/store:translate-x-0 transition-all shrink-0" />
+																<ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover/store:opacity-100 group-hover/store:translate-x-0 transition-all shrink-0" />
 															)}
 														</div>
 													);
@@ -353,7 +353,7 @@ export function ProductCard({ product }: ProductCardProps) {
 												})}
 											</div>
 
-											<div className="px-3 py-1.5 bg-[#FAF8F5] dark:bg-[#131F19] border-t border-[#EAE4D7] dark:border-[#24362D] text-[10px] text-[#687069] dark:text-[#9AA89E] flex items-center justify-between">
+											<div className="px-3 py-1.5 bg-background border-t border-border text-[10px] text-muted-foreground flex items-center justify-between">
 												<span>{m.product_card_tap_store()}</span>
 												<span className="hidden sm:inline">
 													{m.product_card_esc_close()}

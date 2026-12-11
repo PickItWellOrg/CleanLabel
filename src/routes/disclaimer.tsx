@@ -148,7 +148,7 @@ function DisclaimerPage() {
 					<Link
 						to="/metodologie"
 						search={from ? { from } : undefined}
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 					>
 						{m.disclaimer_s6_methodology_link()}
 					</Link>
@@ -156,7 +156,7 @@ function DisclaimerPage() {
 					<button
 						type="button"
 						onClick={() => setModalTopic("contact")}
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 					>
 						{m.disclaimer_s6_contact_btn()}
 					</button>

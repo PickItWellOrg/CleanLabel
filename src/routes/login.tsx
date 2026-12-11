@@ -85,7 +85,7 @@ function Login() {
 					<Link
 						to="/signup"
 						search={search.redirect ? { redirect: search.redirect } : undefined}
-						className="font-bold text-[#1B4332] dark:text-emerald-300 hover:underline underline-offset-4"
+						className="font-bold text-brand-link hover:underline underline-offset-4"
 					>
 						{m.auth_login_signup_link()}
 					</Link>
@@ -142,7 +142,7 @@ function Login() {
 							labelRight={
 								<Link
 									to="/forgot-password"
-									className="text-xs font-semibold text-[#2D5A44] dark:text-emerald-400 hover:text-[#1B4332] dark:hover:text-emerald-300 hover:underline underline-offset-4 transition-colors"
+									className="text-xs font-semibold text-brand-link hover:text-primary hover:underline underline-offset-4 transition-colors"
 								>
 									{m.auth_forgot_password_link()}
 								</Link>

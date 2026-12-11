@@ -94,27 +94,27 @@ export const Route = createFileRoute("/_protected/app/products/$productId")({
 			noindex: true,
 		}),
 	notFoundComponent: () => (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612] min-h-[65vh] flex items-center justify-center px-4 py-12">
-			<Card className="max-w-md w-full py-0 gap-0 bg-white dark:bg-[#16221C] rounded-2xl border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+		<div className="bg-background min-h-[65vh] flex items-center justify-center px-4 py-12">
+			<Card className="max-w-md w-full py-0 gap-0 bg-card rounded-2xl border-border shadow-card">
 				<Empty className="py-12 px-6 md:py-12 md:px-6 gap-5">
 					<EmptyHeader className="gap-1">
 						<EmptyMedia
 							variant="icon"
-							className="size-12 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-2"
+							className="size-12 rounded-full bg-muted text-muted-foreground mb-2"
 						>
 							<Package className="size-6" aria-hidden="true" />
 						</EmptyMedia>
-						<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+						<EmptyTitle className="text-lg font-bold text-foreground">
 							<h1>{m.product_not_found_title()}</h1>
 						</EmptyTitle>
-						<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
+						<EmptyDescription className="text-sm text-muted-foreground">
 							{m.product_not_found_desc()}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
 						<Button
 							asChild
-							className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+							className="h-auto px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 						>
 							<Link to="/app">{m.product_return_home()}</Link>
 						</Button>
@@ -135,10 +135,10 @@ function getScoreSpotlightConfig(score: string | null | undefined) {
 				title: m.product_tier_gold_title(),
 				description: m.product_tier_gold_desc(),
 				cardClass:
-					"bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/70 to-[#FBF4E6] dark:from-amber-950/50 dark:via-amber-950/30 dark:to-[#16221C] border-[#F59E0B]/40 dark:border-amber-700/50",
+					"bg-gradient-to-br from-amber-50 via-amber-100/70 to-brand-cream dark:from-amber-950/50 dark:via-amber-950/30 dark:to-card border-amber-500/40 dark:border-amber-700/50",
 				emblemClass:
-					"bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700/50",
-				titleClass: "text-[#78350F] dark:text-amber-200",
+					"bg-amber-100 text-amber-800 border-amber-500/40 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700/50",
+				titleClass: "text-amber-900 dark:text-amber-200",
 				Icon: Sparkles,
 			};
 		case "silver":
@@ -146,10 +146,10 @@ function getScoreSpotlightConfig(score: string | null | undefined) {
 				title: m.product_tier_silver_title(),
 				description: m.product_tier_silver_desc(),
 				cardClass:
-					"bg-gradient-to-br from-[#F8FAFC] via-[#F1F5F9]/80 to-white dark:from-slate-900/80 dark:via-slate-800/40 dark:to-[#16221C] border-[#CBD5E1] dark:border-slate-700",
+					"bg-gradient-to-br from-slate-50 via-slate-100/80 to-card dark:from-slate-900/80 dark:via-slate-800/40 dark:to-card border-slate-300 dark:border-slate-700",
 				emblemClass:
-					"bg-[#F1F5F9] text-[#334155] border-[#CBD5E1] dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600",
-				titleClass: "text-[#1E293B] dark:text-slate-100",
+					"bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600",
+				titleClass: "text-slate-800 dark:text-slate-100",
 				Icon: Award,
 			};
 		case "bronze":
@@ -157,21 +157,19 @@ function getScoreSpotlightConfig(score: string | null | undefined) {
 				title: m.product_tier_bronze_title(),
 				description: m.product_tier_bronze_desc(),
 				cardClass:
-					"bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5]/70 to-[#FAF8F5] dark:from-orange-950/50 dark:via-orange-950/30 dark:to-[#16221C] border-[#FDBA74]/60 dark:border-orange-800/50",
+					"bg-gradient-to-br from-orange-50 via-orange-100/70 to-background dark:from-orange-950/50 dark:via-orange-950/30 dark:to-card border-orange-300/60 dark:border-orange-800/50",
 				emblemClass:
-					"bg-[#FFEDD5] text-[#9A3412] border-[#FDBA74]/60 dark:bg-orange-900/60 dark:text-orange-200 dark:border-orange-800/60",
-				titleClass: "text-[#7C2D12] dark:text-orange-200",
+					"bg-orange-100 text-orange-800 border-orange-300/60 dark:bg-orange-900/60 dark:text-orange-200 dark:border-orange-800/60",
+				titleClass: "text-orange-900 dark:text-orange-200",
 				Icon: Award,
 			};
 		default:
 			return {
 				title: m.product_tier_pending_title(),
 				description: m.product_tier_pending_desc(),
-				cardClass:
-					"bg-[#FAF8F5] dark:bg-[#121D17] border-[#EAE4D7] dark:border-[#24362D]",
-				emblemClass:
-					"bg-[#E3EDE7] text-[#1B4332] border-[#C8DBD0] dark:bg-[#1E3A2C] dark:text-[#CBE3D4] dark:border-[#2E5440]",
-				titleClass: "text-[#1B3328] dark:text-[#EDF2EE]",
+				cardClass: "bg-background border-border",
+				emblemClass: "bg-accent text-accent-foreground border-primary/20",
+				titleClass: "text-foreground",
 				Icon: Info,
 			};
 	}
@@ -232,14 +230,14 @@ function ProductImageLightbox({
 		>
 			<DialogContent
 				showCloseButton={false}
-				className="flex flex-col gap-0 p-0 w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90dvh] rounded-3xl border border-[#EAE4D7] dark:border-[#24362D] bg-[#FAF8F5] dark:bg-[#131F19] text-[#1B3328] dark:text-[#EDF2EE] shadow-2xl overflow-hidden"
+				className="flex flex-col gap-0 p-0 w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90dvh] rounded-3xl border border-border bg-background text-foreground shadow-2xl overflow-hidden"
 			>
-				<div className="px-4 py-3 sm:px-5 border-b border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] flex items-center justify-between gap-3 shrink-0">
+				<div className="px-4 py-3 sm:px-5 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
 					<div className="min-w-0">
-						<DialogTitle className="text-sm sm:text-base font-bold text-[#1B3328] dark:text-[#FBF4E6] truncate leading-snug">
+						<DialogTitle className="text-sm sm:text-base font-bold text-foreground truncate leading-snug">
 							{productName}
 						</DialogTitle>
-						<DialogDescription className="text-[11px] font-medium text-[#5C665E] dark:text-[#9AA89E]">
+						<DialogDescription className="text-[11px] font-medium text-muted-foreground">
 							{resolvedSide === "front"
 								? m.product_lightbox_front_subtitle()
 								: m.product_lightbox_back_subtitle()}
@@ -253,16 +251,16 @@ function ProductImageLightbox({
 								onValueChange={(value) => onSelectSide(value as ImageSide)}
 								className="gap-0"
 							>
-								<TabsList className="bg-[#F3EFE6] dark:bg-[#1E2C25] p-1 rounded-full h-auto gap-0.5 border border-[#EAE4D7] dark:border-[#2B3D33]">
+								<TabsList className="bg-secondary p-1 rounded-full h-auto gap-0.5 border border-border">
 									<TabsTrigger
 										value="front"
-										className="px-3 py-1 rounded-full text-xs font-semibold text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] data-[state=active]:bg-[#1B4332] data-[state=active]:text-[#FCE8C6] data-[state=active]:shadow-2xs dark:data-[state=active]:bg-[#1B4332] dark:data-[state=active]:text-[#FCE8C6]"
+										className="px-3 py-1 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-2xs"
 									>
 										{m.product_lightbox_front_tab()}
 									</TabsTrigger>
 									<TabsTrigger
 										value="back"
-										className="px-3 py-1 rounded-full text-xs font-semibold text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] data-[state=active]:bg-[#1B4332] data-[state=active]:text-[#FCE8C6] data-[state=active]:shadow-2xs dark:data-[state=active]:bg-[#1B4332] dark:data-[state=active]:text-[#FCE8C6]"
+										className="px-3 py-1 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-2xs"
 									>
 										{m.product_lightbox_back_tab()}
 									</TabsTrigger>
@@ -276,7 +274,7 @@ function ProductImageLightbox({
 								variant="outline"
 								size="icon"
 								aria-label={m.product_lightbox_close()}
-								className="size-9 rounded-full bg-[#FAF8F5] dark:bg-[#1E2C25] border-[#EAE4D7] dark:border-[#2B3D33] text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B3328] dark:hover:text-[#EDF2EE] hover:border-[#2D5A44] hover:bg-[#FAF8F5] dark:hover:bg-[#1E2C25] shrink-0"
+								className="size-9 rounded-full bg-background border-border text-muted-foreground hover:text-foreground hover:border-ring hover:bg-background shrink-0"
 							>
 								<X className="size-4" aria-hidden="true" />
 							</Button>
@@ -284,7 +282,7 @@ function ProductImageLightbox({
 					</div>
 				</div>
 
-				<div className="relative flex-1 min-h-[55dvh] sm:min-h-[65dvh] bg-[#F5F1E8] dark:bg-[#0E1612] flex items-center justify-center overflow-hidden">
+				<div className="relative flex-1 min-h-[55dvh] sm:min-h-[65dvh] bg-secondary flex items-center justify-center overflow-hidden">
 					{open && activeUrl && (
 						<TransformWrapper
 							key={resolvedSide}
@@ -317,14 +315,14 @@ function ProductImageLightbox({
 										/>
 									</TransformComponent>
 
-									<div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 rounded-full bg-white/95 dark:bg-[#16221C]/95 backdrop-blur-md border border-[#EAE4D7] dark:border-[#24362D] px-2 py-1.5 shadow-lg">
+									<div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 rounded-full bg-card/95 backdrop-blur-md border border-border px-2 py-1.5 shadow-lg">
 										<Button
 											type="button"
 											variant="ghost"
 											size="icon-sm"
 											onClick={() => zoomOut()}
 											aria-label={m.product_lightbox_zoom_out()}
-											className="size-8 rounded-full text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2E26]"
+											className="size-8 rounded-full text-foreground hover:bg-secondary"
 										>
 											<ZoomOut className="size-4" aria-hidden="true" />
 										</Button>
@@ -334,7 +332,7 @@ function ProductImageLightbox({
 											size="sm"
 											onClick={() => resetTransform()}
 											aria-label={m.product_lightbox_zoom_reset()}
-											className="h-8 gap-1 px-2.5 rounded-full text-xs font-semibold text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2E26]"
+											className="h-8 gap-1 px-2.5 rounded-full text-xs font-semibold text-foreground hover:bg-secondary"
 										>
 											<RotateCcw className="size-3.5" aria-hidden="true" />
 											<span>{m.product_lightbox_zoom_reset()}</span>
@@ -345,7 +343,7 @@ function ProductImageLightbox({
 											size="icon-sm"
 											onClick={() => zoomIn()}
 											aria-label={m.product_lightbox_zoom_in()}
-											className="size-8 rounded-full text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2E26]"
+											className="size-8 rounded-full text-foreground hover:bg-secondary"
 										>
 											<ZoomIn className="size-4" aria-hidden="true" />
 										</Button>
@@ -356,7 +354,7 @@ function ProductImageLightbox({
 					)}
 				</div>
 
-				<div className="px-4 py-2.5 border-t border-[#EAE4D7] dark:border-[#24362D] bg-white dark:bg-[#16221C] text-[11px] font-medium text-[#5C665E] dark:text-[#9AA89E] text-center shrink-0">
+				<div className="px-4 py-2.5 border-t border-border bg-card text-[11px] font-medium text-muted-foreground text-center shrink-0">
 					{m.product_lightbox_help()}
 				</div>
 			</DialogContent>
@@ -488,9 +486,9 @@ function ProductDetails() {
 	})();
 
 	return (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612]">
+		<div className="bg-background">
 			{/* Sticky Botanical Sub-Header */}
-			<div className="sticky top-0 md:top-16 z-30 bg-[#FDFBF7]/95 dark:bg-[#131F19]/95 backdrop-blur-md border-b border-[#EAE4D7] dark:border-[#24362D]">
+			<div className="sticky top-0 md:top-16 z-30 bg-sidebar/95 backdrop-blur-md border-b border-border">
 				<div className="max-w-5xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
 					<div className="flex items-center gap-2.5 min-w-0">
 						<Button
@@ -498,12 +496,12 @@ function ProductDetails() {
 							variant="outline"
 							size="sm"
 							onClick={() => router.history.back()}
-							className="h-auto min-h-9 gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-xs font-semibold text-[#1B3328] dark:text-[#EDF2EE] hover:border-[#2D5A44] hover:bg-[#E3EDE7]/50 dark:hover:bg-[#1E3A2C] shrink-0"
+							className="h-auto min-h-9 gap-1.5 px-3 py-1.5 rounded-full bg-card border-border text-xs font-semibold text-foreground hover:border-ring hover:bg-accent/50 shrink-0"
 						>
 							<ArrowLeft className="size-3.5" aria-hidden="true" />
 							<span>{m.common_back()}</span>
 						</Button>
-						<span className="text-sm font-semibold text-[#5C665E] dark:text-[#9AA89E] truncate">
+						<span className="text-sm font-semibold text-muted-foreground truncate">
 							{product.name}
 						</span>
 					</div>
@@ -526,8 +524,8 @@ function ProductDetails() {
 								className={cn(
 									"h-auto min-h-9 gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold",
 									isFavorited
-										? "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 dark:hover:bg-rose-950/70 hover:text-rose-700 dark:hover:text-rose-300"
-										: "bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] text-[#1B3328] dark:text-[#EDF2EE] hover:border-[#2D5A44] hover:bg-white dark:hover:bg-[#16221C]",
+										? "bg-danger border-danger-border text-danger-foreground hover:bg-danger/80 hover:text-danger-foreground"
+										: "bg-card border-border text-foreground hover:border-ring hover:bg-card",
 								)}
 							>
 								<Heart
@@ -535,7 +533,7 @@ function ProductDetails() {
 										"size-3.5 shrink-0 transition-colors",
 										isFavorited
 											? "fill-rose-500 text-rose-500"
-											: "text-[#687069] dark:text-[#9AA89E]",
+											: "text-muted-foreground",
 									)}
 									aria-hidden="true"
 								/>
@@ -552,7 +550,7 @@ function ProductDetails() {
 				{/* Hero Card: Photos + Score Spotlight + Identity + Metadata */}
 				<Card
 					asChild
-					className="py-0 gap-0 rounded-3xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_4px_20px_rgba(27,67,50,0.04)] p-4 sm:p-6 md:p-7"
+					className="py-0 gap-0 rounded-3xl bg-card border-border shadow-card p-4 sm:p-6 md:p-7"
 				>
 					<section aria-label={m.product_overview_aria()}>
 						<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
@@ -566,11 +564,11 @@ function ProductDetails() {
 											aria-label={m.product_inspect_front_aria({
 												name: product.name,
 											})}
-											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-[#EAE4D7] dark:border-[#24362D] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
+											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 										>
 											<Badge
 												variant="outline"
-												className="absolute top-2 left-2 z-10 rounded-full bg-white/90 dark:bg-[#16221C]/90 backdrop-blur-xs border-[#EAE4D7] dark:border-[#2C4035] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1B3328] dark:text-[#EDF2EE] shadow-2xs"
+												className="absolute top-2 left-2 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-2xs"
 											>
 												{m.product_photo_front_badge()}
 											</Badge>
@@ -582,7 +580,7 @@ function ProductDetails() {
 											/>
 											<span
 												aria-hidden="true"
-												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] text-[#1B3328] dark:text-[#CBE3D4] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 											>
 												<ZoomIn className="w-3.5 h-3.5" />
 											</span>
@@ -594,11 +592,11 @@ function ProductDetails() {
 											aria-label={m.product_inspect_back_aria({
 												name: product.name,
 											})}
-											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-[#EAE4D7] dark:border-[#24362D] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
+											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 										>
 											<Badge
 												variant="outline"
-												className="absolute top-2 left-2 z-10 rounded-full bg-white/90 dark:bg-[#16221C]/90 backdrop-blur-xs border-[#EAE4D7] dark:border-[#2C4035] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1B3328] dark:text-[#EDF2EE] shadow-2xs"
+												className="absolute top-2 left-2 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-2xs"
 											>
 												{m.product_photo_back_badge()}
 											</Badge>
@@ -610,7 +608,7 @@ function ProductDetails() {
 											/>
 											<span
 												aria-hidden="true"
-												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] text-[#1B3328] dark:text-[#CBE3D4] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 											>
 												<ZoomIn className="w-3.5 h-3.5" />
 											</span>
@@ -623,11 +621,11 @@ function ProductDetails() {
 										aria-label={m.product_inspect_photo_aria({
 											name: product.name,
 										})}
-										className="aspect-square max-h-56 sm:max-h-64 max-w-[260px] sm:max-w-[300px] mx-auto w-full rounded-2xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-[#EAE4D7] dark:border-[#24362D] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] p-3 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
+										className="aspect-square max-h-56 sm:max-h-64 max-w-[260px] sm:max-w-[300px] mx-auto w-full rounded-2xl bg-secondary border border-border hover:border-ring p-3 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 									>
 										<Badge
 											variant="outline"
-											className="absolute top-2.5 left-2.5 z-10 rounded-full bg-white/90 dark:bg-[#16221C]/90 backdrop-blur-xs border-[#EAE4D7] dark:border-[#2C4035] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1B3328] dark:text-[#EDF2EE] shadow-2xs"
+											className="absolute top-2.5 left-2.5 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-2xs"
 										>
 											{hasFront
 												? m.product_photo_front_badge()
@@ -649,13 +647,13 @@ function ProductDetails() {
 										/>
 										<span
 											aria-hidden="true"
-											className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-[#16221C]/90 border border-[#EAE4D7] dark:border-[#2C4035] text-[#1B3328] dark:text-[#CBE3D4] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+											className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 										>
 											<ZoomIn className="w-4 h-4" />
 										</span>
 									</button>
 								) : (
-									<div className="aspect-4/3 max-h-48 w-full rounded-2xl bg-[#F5F1E8] dark:bg-[#1A2821] border border-dashed border-[#DCD4C3] dark:border-[#2A3D33] flex flex-col items-center justify-center gap-2 text-[#7D857E] dark:text-[#8E9B92]">
+									<div className="aspect-4/3 max-h-48 w-full rounded-2xl bg-secondary border border-dashed border-border flex flex-col items-center justify-center gap-2 text-muted-foreground">
 										<Package
 											className="w-10 h-10 opacity-50"
 											strokeWidth={1.5}
@@ -668,9 +666,9 @@ function ProductDetails() {
 								)}
 
 								{hasAnyImage && (
-									<p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[#5C665E] dark:text-[#9AA89E]">
+									<p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
 										<ZoomIn
-											className="w-3.5 h-3.5 text-[#2D5A44] dark:text-emerald-400"
+											className="w-3.5 h-3.5 text-brand-link"
 											aria-hidden="true"
 										/>
 										<span>{m.product_tap_to_zoom()}</span>
@@ -695,7 +693,7 @@ function ProductDetails() {
 												) : (
 													<Badge
 														variant="outline"
-														className="rounded-full border-[#EAE4D7] dark:border-[#2B3D33] bg-white dark:bg-[#16221C] px-2.5 py-1 text-xs font-bold text-[#5C665E] dark:text-[#9AA89E] leading-none"
+														className="rounded-full border-border bg-card px-2.5 py-1 text-xs font-bold text-muted-foreground leading-none"
 													>
 														{m.common_unrated()}
 													</Badge>
@@ -709,7 +707,7 @@ function ProductDetails() {
 													{spotlight.title}
 												</p>
 											</div>
-											<p className="mt-1 text-xs sm:text-[13px] text-[#4A554E] dark:text-[#B8C4BC] leading-snug">
+											<p className="mt-1 text-xs sm:text-[13px] text-foreground/80 leading-snug">
 												{spotlight.description}
 											</p>
 										</div>
@@ -730,10 +728,10 @@ function ProductDetails() {
 													block: "start",
 												});
 										}}
-										className="h-auto self-start sm:self-center gap-1.5 rounded-full bg-white/90 dark:bg-[#16221C]/90 border-[#EAE4D7] dark:border-[#2C4035] hover:border-[#2D5A44] hover:bg-white dark:hover:bg-[#16221C] px-3 py-1.5 text-xs font-bold text-[#1B3328] dark:text-[#EDF2EE] shadow-2xs shrink-0 tabular-nums"
+										className="h-auto self-start sm:self-center gap-1.5 rounded-full bg-card/90 border-border hover:border-ring hover:bg-card px-3 py-1.5 text-xs font-bold text-foreground shadow-2xs shrink-0 tabular-nums"
 									>
 										<ShieldAlert
-											className="size-3.5 text-[#2D5A44] dark:text-emerald-400 shrink-0"
+											className="size-3.5 text-brand-link shrink-0"
 											aria-hidden="true"
 										/>
 										<span>
@@ -749,12 +747,12 @@ function ProductDetails() {
 								{/* Brand, Title, and Category Links */}
 								<div>
 									{product.brand && (
-										<p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#2D5A44] dark:text-emerald-400">
+										<p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-link">
 											{product.brand}
 										</p>
 									)}
 
-									<h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight text-[#1B3328] dark:text-[#FBF4E6] mt-1">
+									<h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight text-foreground mt-1">
 										{product.name}
 									</h1>
 
@@ -772,7 +770,7 @@ function ProductDetails() {
 																? [pc.category.id]
 																: undefined,
 														}}
-														className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] hover:bg-[#E3EDE7] dark:hover:bg-[#1E3A2C] border border-[#EAE4D7] dark:border-[#2B3D33] pl-1.5 pr-3 py-1 text-xs font-semibold text-[#1B3328] dark:text-[#CBE3D4] transition-colors"
+														className="inline-flex items-center gap-1.5 rounded-full bg-secondary hover:bg-accent border border-border pl-1.5 pr-3 py-1 text-xs font-semibold text-foreground hover:text-accent-foreground transition-colors"
 													>
 														<CategoryIcon
 															name={pc.category.name}
@@ -795,12 +793,12 @@ function ProductDetails() {
 									excludedIngredients &&
 									excludedIngredients.length > 0 &&
 									(matchedExcludedIngredients.length > 0 ? (
-										<Alert className="rounded-2xl border-rose-300/80 dark:border-rose-800/60 bg-rose-50/75 dark:bg-rose-950/30 p-3.5 sm:p-4 gap-y-0 has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-5">
+										<Alert className="rounded-2xl border-danger-border bg-danger/85 p-3.5 sm:p-4 gap-y-0 has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-5">
 											<AlertTriangle
-												className="text-rose-600 dark:text-rose-400"
+												className="text-danger-foreground"
 												aria-hidden="true"
 											/>
-											<AlertTitle className="line-clamp-none text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-200 leading-normal">
+											<AlertTitle className="line-clamp-none text-xs sm:text-sm font-bold text-danger-foreground leading-normal">
 												{m.product_excluded_contains({
 													count: matchedExcludedIngredients.length,
 												})}
@@ -810,7 +808,7 @@ function ProductDetails() {
 													<Badge
 														key={ing.id}
 														variant="outline"
-														className="rounded-full bg-white dark:bg-rose-950/70 border-rose-200 dark:border-rose-800/60 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-rose-700 dark:text-rose-200"
+														className="rounded-full bg-card border-danger-border px-2.5 py-0.5 text-[11px] font-semibold capitalize text-danger-foreground"
 													>
 														{ing.name}
 													</Badge>
@@ -818,9 +816,9 @@ function ProductDetails() {
 											</AlertDescription>
 										</Alert>
 									) : sortedIngredients.length > 0 ? (
-										<div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/50 bg-[#E3EDE7]/55 dark:bg-[#1E3A2C]/45 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#1B4332] dark:text-[#CBE3D4]">
+										<div className="rounded-xl border border-primary/20 bg-accent/55 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-accent-foreground">
 											<CheckCircle2
-												className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+												className="w-4 h-4 text-brand-link shrink-0"
 												aria-hidden="true"
 											/>
 											<span>
@@ -830,9 +828,9 @@ function ProductDetails() {
 											</span>
 										</div>
 									) : (
-										<div className="rounded-xl border border-[#EAE4D7] dark:border-[#24362D] bg-[#FAF8F5] dark:bg-[#121D17] px-3.5 py-2.5 flex items-start gap-2.5 text-xs font-medium text-[#4A554E] dark:text-[#B8C4BC]">
+										<div className="rounded-xl border border-border bg-background px-3.5 py-2.5 flex items-start gap-2.5 text-xs font-medium text-foreground/80">
 											<Info
-												className="w-4 h-4 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5"
+												className="w-4 h-4 text-brand-link shrink-0 mt-0.5"
 												aria-hidden="true"
 											/>
 											<span>
@@ -845,25 +843,25 @@ function ProductDetails() {
 
 								{/* Metadata Bar: Date Added / Updated, Barcode, Submitted By */}
 								{(primaryDate || product.barcode || product.submittedBy) && (
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-4 border-t border-[#F0EAE0] dark:border-[#22332A]">
+									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-4 border-t border-border/70">
 										{primaryDate && (
-											<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] px-3 py-2.5 flex items-start gap-2.5">
+											<div className="rounded-xl bg-background border border-border px-3 py-2.5 flex items-start gap-2.5">
 												<Calendar
-													className="w-4 h-4 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5"
+													className="w-4 h-4 text-brand-link shrink-0 mt-0.5"
 													aria-hidden="true"
 												/>
 												<div className="min-w-0">
-													<p className="text-[10px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+													<p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
 														{primaryDateLabel}
 													</p>
 													<time
 														dateTime={primaryDate.iso}
-														className="block text-xs sm:text-[13px] font-semibold text-[#1B3328] dark:text-[#EDF2EE]"
+														className="block text-xs sm:text-[13px] font-semibold text-foreground"
 													>
 														{primaryDate.formatted}
 													</time>
 													{showAddedSubnote && createdInfo && (
-														<p className="text-[11px] text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+														<p className="text-[11px] text-muted-foreground mt-0.5">
 															{m.product_added_subnote({
 																date: createdInfo.formatted,
 															})}
@@ -874,16 +872,16 @@ function ProductDetails() {
 										)}
 
 										{product.barcode && (
-											<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] px-3 py-2.5 flex items-start gap-2.5">
+											<div className="rounded-xl bg-background border border-border px-3 py-2.5 flex items-start gap-2.5">
 												<Barcode
-													className="w-4 h-4 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5"
+													className="w-4 h-4 text-brand-link shrink-0 mt-0.5"
 													aria-hidden="true"
 												/>
 												<div className="min-w-0">
-													<p className="text-[10px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+													<p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
 														{m.product_barcode_label()}
 													</p>
-													<p className="font-mono text-xs sm:text-[13px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] truncate">
+													<p className="font-mono text-xs sm:text-[13px] font-semibold text-foreground truncate">
 														{product.barcode}
 													</p>
 												</div>
@@ -891,16 +889,16 @@ function ProductDetails() {
 										)}
 
 										{product.submittedBy && (
-											<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] px-3 py-2.5 flex items-start gap-2.5">
+											<div className="rounded-xl bg-background border border-border px-3 py-2.5 flex items-start gap-2.5">
 												<User
-													className="w-4 h-4 text-[#2D5A44] dark:text-emerald-400 shrink-0 mt-0.5"
+													className="w-4 h-4 text-brand-link shrink-0 mt-0.5"
 													aria-hidden="true"
 												/>
 												<div className="min-w-0">
-													<p className="text-[10px] font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+													<p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
 														{m.product_added_by()}
 													</p>
-													<p className="text-xs sm:text-[13px] font-semibold text-[#1B3328] dark:text-[#EDF2EE] truncate">
+													<p className="text-xs sm:text-[13px] font-semibold text-foreground truncate">
 														{product.submittedBy.name ||
 															m.product_community_member()}
 													</p>
@@ -919,25 +917,25 @@ function ProductDetails() {
 					{/* Ingredients Card */}
 					<Card
 						asChild
-						className="py-0 gap-0 lg:col-span-7 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden scroll-mt-20 md:scroll-mt-36"
+						className="py-0 gap-0 lg:col-span-7 rounded-2xl bg-card border-border shadow-card overflow-hidden scroll-mt-20 md:scroll-mt-36"
 					>
 						<section
 							id="ingredients-section"
 							aria-labelledby="ingredients-heading"
 						>
-							<div className="p-4 sm:p-5 border-b border-[#F0EAE0] dark:border-[#22332A] flex items-center justify-between gap-3">
+							<div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3">
 								<div className="flex items-start gap-3 min-w-0">
-									<span className="w-10 h-10 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+									<span className="w-10 h-10 rounded-full bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 										<ShieldAlert className="w-5 h-5" aria-hidden="true" />
 									</span>
 									<div className="min-w-0">
 										<h2
 											id="ingredients-heading"
-											className="text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+											className="text-lg font-bold tracking-tight text-foreground"
 										>
 											{m.product_declared_ingredients_title()}
 										</h2>
-										<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+										<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 											{m.product_declared_ingredients_subtitle()}
 										</p>
 									</div>
@@ -949,8 +947,8 @@ function ProductDetails() {
 										className={cn(
 											"rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0",
 											additiveCountToDisplay > 0
-												? "bg-amber-100/90 dark:bg-amber-950/60 border-amber-300/80 dark:border-amber-700/60 text-[#78350F] dark:text-amber-200"
-												: "bg-[#E3EDE7] dark:bg-[#1E3A2C] border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4]",
+												? "bg-warning/90 border-warning-border/80 text-warning-foreground"
+												: "bg-accent border-primary/20 text-accent-foreground",
 										)}
 									>
 										{m.common_additives_marked_count({
@@ -963,10 +961,10 @@ function ProductDetails() {
 							<div className="p-4 sm:p-5 space-y-5">
 								{product.rawIngredientsText ? (
 									<div className="space-y-2.5">
-										<h3 className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E]">
+										<h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
 											{m.product_label_ingredients()}
 										</h3>
-										<div className="rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed text-[#1B3328] dark:text-[#EDF2EE]">
+										<div className="rounded-xl bg-background border border-border p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed text-foreground">
 											<HighlightedIngredientsText
 												text={product.rawIngredientsText}
 												highlightedAdditives={product.highlightedAdditives}
@@ -974,8 +972,8 @@ function ProductDetails() {
 										</div>
 
 										{activeMarkedAdditives.length > 0 ? (
-											<p className="flex flex-wrap items-center gap-1.5 text-xs text-[#5C665E] dark:text-[#9AA89E]">
-												<mark className="inline rounded-md bg-amber-100/95 dark:bg-amber-950/75 border border-amber-400/75 dark:border-amber-600/70 text-[#78350F] dark:text-amber-200 px-1.5 py-0.5 text-[11px] font-semibold">
+											<p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+												<mark className="inline rounded-md bg-warning/95 border border-warning-border/75 text-warning-foreground px-1.5 py-0.5 text-[11px] font-semibold">
 													{m.product_additive_pill()}
 												</mark>
 												<span>{m.product_additive_legend()}</span>
@@ -983,18 +981,18 @@ function ProductDetails() {
 										) : (
 											hasReviewedAdditives &&
 											markedAdditives.length === 0 && (
-												<p className="text-xs text-[#5C665E] dark:text-[#9AA89E]">
+												<p className="text-xs text-muted-foreground">
 													{m.product_no_additives_marked()}
 												</p>
 											)
 										)}
 									</div>
 								) : (
-									<div className="rounded-xl border border-dashed border-[#DCD4C3] dark:border-[#2A3D33] bg-[#FAF8F5]/65 dark:bg-[#121D17]/50 p-6 text-center">
-										<p className="text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+									<div className="rounded-xl border border-dashed border-border bg-background/65 p-6 text-center">
+										<p className="text-sm font-bold text-foreground">
 											{m.product_label_not_added_title()}
 										</p>
-										<p className="text-xs text-[#5C665E] dark:text-[#9AA89E] mt-1">
+										<p className="text-xs text-muted-foreground mt-1">
 											{product.score === "gold"
 												? m.product_label_not_added_gold()
 												: m.product_label_not_added_default()}
@@ -1003,8 +1001,8 @@ function ProductDetails() {
 								)}
 
 								{sortedIngredients.length > 0 && (
-									<div className="space-y-2.5 pt-1 border-t border-[#F0EAE0] dark:border-[#22332A]">
-										<h3 className="text-xs font-bold uppercase tracking-wider text-[#5C665E] dark:text-[#9AA89E] pt-2">
+									<div className="space-y-2.5 pt-1 border-t border-border/70">
+										<h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground pt-2">
 											{m.product_tagged_ingredients()}
 										</h3>
 										<ul className="space-y-2.5">
@@ -1016,15 +1014,15 @@ function ProductDetails() {
 														className={cn(
 															"rounded-xl border p-3.5 sm:p-4 transition-colors",
 															isExcluded
-																? "border-rose-300 dark:border-rose-800/70 bg-rose-50/60 dark:bg-rose-950/25"
-																: "border-[#EAE4D7] dark:border-[#24362D] bg-[#FAF8F5]/70 dark:bg-[#121D17]/70",
+																? "border-danger-border bg-danger/70"
+																: "border-border bg-background/70",
 														)}
 													>
 														<div className="flex items-center justify-between gap-2">
 															<div className="flex items-center gap-2 min-w-0">
 																{isExcluded && (
 																	<AlertTriangle
-																		className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"
+																		className="w-4 h-4 text-danger-foreground shrink-0"
 																		aria-hidden="true"
 																	/>
 																)}
@@ -1032,8 +1030,8 @@ function ProductDetails() {
 																	className={cn(
 																		"font-bold text-sm sm:text-[15px] capitalize",
 																		isExcluded
-																			? "text-rose-800 dark:text-rose-200"
-																			: "text-[#1B3328] dark:text-[#EDF2EE]",
+																			? "text-danger-foreground"
+																			: "text-foreground",
 																	)}
 																>
 																	{ingredient.name}
@@ -1042,7 +1040,7 @@ function ProductDetails() {
 															{isExcluded && (
 																<Badge
 																	variant="outline"
-																	className="rounded-full bg-rose-100 dark:bg-rose-900/60 border-rose-200 dark:border-rose-700/60 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:text-rose-200 shrink-0"
+																	className="rounded-full bg-danger border-danger-border px-2.5 py-0.5 text-[11px] font-bold text-danger-foreground shrink-0"
 																>
 																	{m.product_excluded_badge()}
 																</Badge>
@@ -1050,7 +1048,7 @@ function ProductDetails() {
 														</div>
 
 														{ingredient.description && (
-															<p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#5C665E] dark:text-[#9AA89E]">
+															<p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-muted-foreground">
 																{ingredient.description}
 															</p>
 														)}
@@ -1061,9 +1059,9 @@ function ProductDetails() {
 									</div>
 								)}
 
-								<div className="pt-3 border-t border-[#F0EAE0] dark:border-[#22332A] flex flex-wrap items-center justify-between gap-2 text-xs">
+								<div className="pt-3 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-xs">
 									{checkedDateInfo ? (
-										<span className="inline-flex items-center gap-1.5 text-[#5C665E] dark:text-[#9AA89E] font-medium">
+										<span className="inline-flex items-center gap-1.5 text-muted-foreground font-medium">
 											<Calendar
 												className="w-3.5 h-3.5 shrink-0"
 												aria-hidden="true"
@@ -1084,7 +1082,7 @@ function ProductDetails() {
 										variant="link"
 										size="sm"
 										onClick={() => setIsReportDialogOpen(true)}
-										className="h-auto p-0 gap-1.5 font-bold text-xs text-[#A67C37] dark:text-[#D4AF6A] hover:underline underline-offset-4"
+										className="h-auto p-0 gap-1.5 font-bold text-xs text-brand-ochre hover:underline underline-offset-4"
 									>
 										<Flag className="size-3.5 shrink-0" aria-hidden="true" />
 										<span>{m.product_report_error()}</span>
@@ -1097,22 +1095,22 @@ function ProductDetails() {
 					{/* Available Stores Card */}
 					<Card
 						asChild
-						className="py-0 gap-0 lg:col-span-5 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)] overflow-hidden"
+						className="py-0 gap-0 lg:col-span-5 rounded-2xl bg-card border-border shadow-card overflow-hidden"
 					>
 						<section aria-labelledby="stores-heading">
-							<div className="p-4 sm:p-5 border-b border-[#F0EAE0] dark:border-[#22332A] flex items-center justify-between gap-3">
+							<div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3">
 								<div className="flex items-start gap-3 min-w-0">
-									<span className="w-10 h-10 rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] border border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4] flex items-center justify-center shrink-0">
+									<span className="w-10 h-10 rounded-full bg-accent border border-primary/20 text-accent-foreground flex items-center justify-center shrink-0">
 										<Store className="w-5 h-5" aria-hidden="true" />
 									</span>
 									<div className="min-w-0">
 										<h2
 											id="stores-heading"
-											className="text-lg font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+											className="text-lg font-bold tracking-tight text-foreground"
 										>
 											{m.product_available_at()}
 										</h2>
-										<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+										<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 											{m.product_stores_spotted_subtitle()}
 										</p>
 									</div>
@@ -1120,7 +1118,7 @@ function ProductDetails() {
 
 								<Badge
 									variant="secondary"
-									className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0 border-transparent"
+									className="rounded-full bg-accent text-accent-foreground px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0 border-transparent"
 								>
 									{m.common_stores_count({ count: storeCount })}
 								</Badge>
@@ -1135,7 +1133,7 @@ function ProductDetails() {
 													<Link
 														to="/app/stores"
 														search={{ storeId: store.id }}
-														className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#121D17] border border-[#EAE4D7] dark:border-[#24362D] hover:border-[#2D5A44] dark:hover:border-[#3D6E54] hover:bg-[#E3EDE7]/45 dark:hover:bg-[#1E3A2C]/55 transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
+														className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-background border border-border hover:border-ring hover:bg-accent/45 transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 													>
 														<div className="flex items-center gap-3 min-w-0">
 															<StoreAvatar
@@ -1143,12 +1141,12 @@ function ProductDetails() {
 																logoUrl={store.logoUrl}
 																size="sm"
 															/>
-															<span className="text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE] group-hover:text-[#1B4332] dark:group-hover:text-[#FCE8C6] truncate">
+															<span className="text-sm font-bold text-foreground group-hover:text-primary truncate">
 																{store.name}
 															</span>
 														</div>
 														<ChevronRight
-															className="w-4 h-4 text-[#7D857E] group-hover:text-[#1B4332] dark:group-hover:text-[#FCE8C6] group-hover:translate-x-0.5 transition-all shrink-0"
+															className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0"
 															aria-hidden="true"
 														/>
 													</Link>
@@ -1159,7 +1157,7 @@ function ProductDetails() {
 										<Button
 											asChild
 											variant="outline"
-											className="w-full h-auto min-h-10 px-4 py-2 rounded-xl border-dashed border-[#2D5A44]/45 dark:border-[#3D6E54] bg-[#E3EDE7]/35 dark:bg-[#1E3A2C]/35 hover:bg-[#E3EDE7]/70 dark:hover:bg-[#1E3A2C]/65 text-xs font-bold text-[#1B4332] dark:text-[#CBE3D4] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] gap-1.5 shadow-none"
+											className="w-full h-auto min-h-10 px-4 py-2 rounded-xl border-dashed border-ring/45 bg-accent/35 hover:bg-accent/70 text-xs font-bold text-accent-foreground hover:text-accent-foreground gap-1.5 shadow-none"
 										>
 											<Link
 												to="/app/products/$productId/add-store"
@@ -1171,25 +1169,25 @@ function ProductDetails() {
 										</Button>
 									</>
 								) : (
-									<Empty className="rounded-xl border border-dashed border-[#DCD4C3] dark:border-[#2A3D33] bg-[#FAF8F5]/65 dark:bg-[#121D17]/50 p-5 md:p-5 gap-3">
+									<Empty className="rounded-xl border border-dashed border-border bg-background/65 p-5 md:p-5 gap-3">
 										<EmptyHeader className="gap-1">
 											<EmptyMedia
 												variant="icon"
-												className="size-10 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-2"
+												className="size-10 rounded-full bg-muted text-muted-foreground mb-2"
 											>
 												<Store className="size-5" aria-hidden="true" />
 											</EmptyMedia>
-											<EmptyTitle className="text-sm font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+											<EmptyTitle className="text-sm font-bold text-foreground">
 												{m.product_no_stores_title()}
 											</EmptyTitle>
-											<EmptyDescription className="text-xs text-[#5C665E] dark:text-[#9AA89E]">
+											<EmptyDescription className="text-xs text-muted-foreground">
 												{m.product_no_stores_desc()}
 											</EmptyDescription>
 										</EmptyHeader>
 										<EmptyContent>
 											<Button
 												asChild
-												className="h-auto min-h-9 gap-1.5 px-4 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+												className="h-auto min-h-9 gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 											>
 												<Link
 													to="/app/products/$productId/add-store"
@@ -1214,11 +1212,11 @@ function ProductDetails() {
 							<div>
 								<h2
 									id="alternatives-heading"
-									className="text-xl md:text-2xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+									className="text-xl md:text-2xl font-bold tracking-tight text-foreground"
 								>
 									{m.product_alternatives_title()}
 								</h2>
-								<p className="text-xs sm:text-sm text-[#5C665E] dark:text-[#9AA89E] mt-0.5">
+								<p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
 									{m.product_alternatives_subtitle()}
 								</p>
 							</div>
@@ -1226,7 +1224,7 @@ function ProductDetails() {
 								<Link
 									to="/app/search"
 									search={alternativesSearchLink}
-									className="text-sm font-semibold text-[#2D5A44] hover:text-[#1B4332] dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors shrink-0"
+									className="text-sm font-semibold text-brand-link hover:text-primary transition-colors shrink-0"
 								>
 									{m.common_see_all()}
 								</Link>

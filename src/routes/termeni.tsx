@@ -153,7 +153,7 @@ function TermeniPage() {
 					{m.terms_s8_body()}{" "}
 					<a
 						href={`mailto:${SUPPORT_EMAIL}`}
-						className="font-semibold text-[#1B4332] dark:text-[#FCE8C6] underline underline-offset-4 hover:text-[#2D5A44] rounded-sm"
+						className="font-semibold text-primary underline underline-offset-4 hover:text-brand-link rounded-sm"
 					>
 						{SUPPORT_EMAIL}
 					</a>

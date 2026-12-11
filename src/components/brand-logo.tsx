@@ -64,7 +64,7 @@ export function BrandLogo({
 	return (
 		<span
 			className={cn(
-				"inline-flex items-center justify-center shrink-0 rounded-xl bg-[#1B4332] ring-1 ring-[#1B4332]/12 shadow-[0_2px_8px_rgba(27,67,50,0.16)] dark:bg-transparent dark:ring-0 dark:shadow-none dark:p-0",
+				"inline-flex items-center justify-center shrink-0 rounded-xl bg-brand-forest ring-1 ring-brand-forest/15 shadow-xs dark:bg-transparent dark:ring-0 dark:shadow-none dark:p-0",
 				PILL_PADDING[size],
 				className,
 			)}

@@ -72,8 +72,8 @@ export function CategoryNavList({
 				className={cn(
 					"h-auto w-full justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm transition-colors",
 					isAllSelected
-						? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] hover:bg-[#E3EDE7] dark:hover:bg-[#1E3A2C] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] font-bold"
-						: "text-[#1B3328] dark:text-[#EDF2EE] font-semibold hover:bg-[#F3EFE6]/80 dark:hover:bg-[#1E2C25] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]",
+						? "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground font-bold"
+						: "text-foreground font-semibold hover:bg-secondary/80 hover:text-foreground",
 				)}
 			>
 				<span className="flex items-center gap-2.5 min-w-0">
@@ -81,8 +81,8 @@ export function CategoryNavList({
 						className={cn(
 							"w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border",
 							isAllSelected
-								? "bg-white/80 dark:bg-[#16221C] border-[#C8DBD0] dark:border-[#2E5440] text-[#1B4332] dark:text-[#CBE3D4]"
-								: "bg-[#FAF8F5] dark:bg-[#1A2821] border-[#EAE4D7] dark:border-[#24362D] text-[#5C665E] dark:text-[#9AA89E]",
+								? "bg-card/80 border-primary/20 text-accent-foreground"
+								: "bg-background border-border text-muted-foreground",
 						)}
 					>
 						<LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -95,8 +95,8 @@ export function CategoryNavList({
 						className={cn(
 							"min-w-6 px-1.5 py-0.5 text-[11px] font-bold rounded-full tabular-nums shrink-0",
 							isAllSelected
-								? "bg-white/90 dark:bg-[#16221C] text-[#1B4332] dark:text-[#CBE3D4]"
-								: "bg-[#F3EFE6] dark:bg-[#1E2E26] text-[#5C665E] dark:text-[#9AA89E]",
+								? "bg-card/90 text-accent-foreground"
+								: "bg-secondary text-muted-foreground",
 						)}
 					>
 						{totalProductsCount}
@@ -104,10 +104,10 @@ export function CategoryNavList({
 				)}
 			</Button>
 
-			<Separator className="my-1.5 bg-[#EAE4D7]/80 dark:bg-[#24362D]" />
+			<Separator className="my-1.5 bg-border/80" />
 
 			{topLevelCategories.length === 0 ? (
-				<p className="px-3 py-4 text-xs text-[#5C665E] dark:text-[#9AA89E]">
+				<p className="px-3 py-4 text-xs text-muted-foreground">
 					{m.search_no_categories_match()}
 				</p>
 			) : (
@@ -142,8 +142,8 @@ export function CategoryNavList({
 									className={cn(
 										"min-w-5.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full tabular-nums shrink-0",
 										isParentDirectlySelected
-											? "bg-white/90 dark:bg-[#16221C] text-[#1B4332] dark:text-[#CBE3D4]"
-											: "bg-[#F3EFE6] dark:bg-[#1E2E26] text-[#5C665E] dark:text-[#9AA89E]",
+											? "bg-card/90 text-accent-foreground"
+											: "bg-secondary text-muted-foreground",
 									)}
 								>
 									{count}
@@ -154,10 +154,10 @@ export function CategoryNavList({
 						const rowContainerClass = cn(
 							"flex items-center rounded-xl transition-colors",
 							isParentDirectlySelected
-								? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4]"
+								? "bg-accent text-accent-foreground"
 								: isParentActive
-									? "bg-[#F3EFE6]/70 dark:bg-[#1A2922] text-[#1B3328] dark:text-[#EDF2EE]"
-									: "text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6]/70 dark:hover:bg-[#1E2C25]",
+									? "bg-secondary/70 text-foreground"
+									: "text-foreground hover:bg-secondary/70",
 						);
 
 						const rowFontWeightClass = isParentDirectlySelected
@@ -202,8 +202,8 @@ export function CategoryNavList({
 													className={cn(
 														"h-auto min-w-7 min-h-7 pointer-coarse:min-w-10 pointer-coarse:min-h-10 p-1 mr-1 rounded-lg shrink-0 hover:bg-black/5 dark:hover:bg-white/10",
 														isParentDirectlySelected
-															? "text-[#1B4332] dark:text-[#CBE3D4] hover:text-[#1B4332] dark:hover:text-[#CBE3D4]"
-															: "text-[#5C665E] dark:text-[#9AA89E] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]",
+															? "text-accent-foreground hover:text-accent-foreground"
+															: "text-muted-foreground hover:text-foreground",
 													)}
 												>
 													{isExpanded ? (
@@ -221,7 +221,7 @@ export function CategoryNavList({
 											</CollapsibleTrigger>
 										</div>
 										<CollapsibleContent>
-											<ul className="mt-1 ml-4 pl-3 border-l border-[#EAE4D7] dark:border-[#24362D] flex flex-col gap-0.5">
+											<ul className="mt-1 ml-4 pl-3 border-l border-border flex flex-col gap-0.5">
 												{subcats.map((subcat) => {
 													const isSubSelected =
 														selectedSubCategoryId === subcat.id;
@@ -240,8 +240,8 @@ export function CategoryNavList({
 																className={cn(
 																	"h-auto w-full justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-[13px] transition-colors",
 																	isSubSelected
-																		? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] hover:bg-[#E3EDE7] dark:hover:bg-[#1E3A2C] hover:text-[#1B4332] dark:hover:text-[#CBE3D4] font-bold"
-																		: "text-[#5C665E] dark:text-[#9AA89E] font-medium hover:text-[#1B3328] dark:hover:text-[#EDF2EE] hover:bg-[#F3EFE6]/60 dark:hover:bg-[#1E2C25]",
+																		? "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground font-bold"
+																		: "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/60",
 																)}
 															>
 																<span className="truncate leading-snug">
@@ -251,8 +251,8 @@ export function CategoryNavList({
 																	className={cn(
 																		"text-[11px] font-semibold tabular-nums shrink-0",
 																		isSubSelected
-																			? "text-[#1B4332] dark:text-[#CBE3D4]"
-																			: "text-[#7D857E] dark:text-[#8E9B92]",
+																			? "text-accent-foreground"
+																			: "text-muted-foreground",
 																	)}
 																>
 																	{subCount}
@@ -274,10 +274,10 @@ export function CategoryNavList({
 											"h-auto w-full justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-[13.5px] transition-colors",
 											rowFontWeightClass,
 											isParentDirectlySelected
-												? "bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] hover:bg-[#E3EDE7] dark:hover:bg-[#1E3A2C] hover:text-[#1B4332] dark:hover:text-[#CBE3D4]"
+												? "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground"
 												: isParentActive
-													? "bg-[#F3EFE6]/70 dark:bg-[#1A2922] text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6] dark:hover:bg-[#1E2C25] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]"
-													: "text-[#1B3328] dark:text-[#EDF2EE] hover:bg-[#F3EFE6]/70 dark:hover:bg-[#1E2C25] hover:text-[#1B3328] dark:hover:text-[#EDF2EE]",
+													? "bg-secondary/70 text-foreground hover:bg-secondary hover:text-foreground"
+													: "text-foreground hover:bg-secondary/70 hover:text-foreground",
 										)}
 									>
 										{rowContent}
@@ -339,13 +339,13 @@ export function MobileCategoryDrawer({
 			<SheetContent
 				id={id}
 				side="left"
-				className="w-[min(21rem,84dvw)] sm:max-w-84 p-0 gap-0 bg-[#FDFBF7] dark:bg-[#131F19] text-[#1B3328] dark:text-[#EDF2EE] border-r border-[#EAE4D7] dark:border-[#24362D]"
+				className="w-[min(21rem,84dvw)] sm:max-w-84 p-0 gap-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
 			>
-				<SheetHeader className="px-4 py-3.5 pr-12 border-b border-[#EAE4D7] dark:border-[#24362D] text-left gap-0.5 shrink-0">
-					<SheetTitle className="text-base font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]">
+				<SheetHeader className="px-4 py-3.5 pr-12 border-b border-sidebar-border text-left gap-0.5 shrink-0">
+					<SheetTitle className="text-base font-bold tracking-tight text-sidebar-foreground">
 						{m.search_categories_label()}
 					</SheetTitle>
-					<SheetDescription className="text-[11px] text-[#5C665E] dark:text-[#9AA89E]">
+					<SheetDescription className="text-[11px] text-muted-foreground">
 						{m.search_drawer_subtitle()}
 					</SheetDescription>
 				</SheetHeader>
@@ -384,11 +384,11 @@ export function MobileCategoryDrawer({
 				</div>
 
 				{activeParent && (
-					<SheetFooter className="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#EAE4D7] dark:border-[#24362D] bg-[#FAF8F5] dark:bg-[#0E1612] shrink-0">
+					<SheetFooter className="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-sidebar-border bg-background shrink-0">
 						<Button
 							type="button"
 							onClick={() => onOpenChange(false)}
-							className="w-full h-10 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+							className="w-full h-10 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 						>
 							{m.search_drawer_show_category({ category: activeParent.name })}
 						</Button>

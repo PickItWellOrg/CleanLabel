@@ -21,8 +21,8 @@ function LandingProductCard({
 	const storeSummary = formatStoreSummary(product.storeNames);
 
 	const cardContent = (
-		<Card className="h-full rounded-2xl bg-card border-border p-3.5 gap-2.5 shadow-[0_2px_8px_rgba(27,67,50,0.03)] group-hover:shadow-[0_10px_24px_rgba(27,67,50,0.08)] group-hover:border-[#D4CCB8] dark:group-hover:border-[#365043] group-hover:-translate-y-0.5 group-active:scale-[0.99] transition-all duration-200">
-			<div className="h-40 w-full rounded-xl bg-[#F5F1E8] dark:bg-[#1A2821] overflow-hidden flex items-center justify-center border border-[#F5F1E8] dark:border-[#24362D]/80">
+		<Card className="h-full rounded-2xl bg-card border-border p-3.5 gap-2.5 shadow-card group-hover:shadow-card-hover group-hover:border-ring/40 group-hover:-translate-y-0.5 group-active:scale-[0.99] transition-all duration-200">
+			<div className="h-40 w-full rounded-xl bg-secondary overflow-hidden flex items-center justify-center border border-border/70">
 				{product.imageFrontUrl ? (
 					<img
 						src={product.imageFrontUrl}
@@ -34,7 +34,7 @@ function LandingProductCard({
 						className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
 					/>
 				) : (
-					<div className="flex flex-col items-center gap-1.5 text-[#9AA09A] dark:text-slate-500">
+					<div className="flex flex-col items-center gap-1.5 text-muted-foreground">
 						<Package
 							className="w-7 h-7 opacity-60"
 							strokeWidth={1.5}
@@ -50,7 +50,7 @@ function LandingProductCard({
 					<ScoreBadge score={product.score} size="sm" />
 				</div>
 
-				<h3 className="text-[15px] font-bold text-[#1B3328] dark:text-[#EDF2EE] line-clamp-2 leading-snug group-hover:text-[#1B4332] dark:group-hover:text-emerald-300 transition-colors">
+				<h3 className="text-[15px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
 					{product.name}
 				</h3>
 
@@ -64,7 +64,7 @@ function LandingProductCard({
 	);
 
 	const linkClassName =
-		"group shrink-0 snap-start w-[250px] lg:w-auto lg:min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] dark:focus-visible:outline-[#FCE8C6]";
+		"group shrink-0 snap-start w-[250px] lg:w-auto lg:min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 	if (isSignedIn) {
 		return (
@@ -105,14 +105,14 @@ export function RecentProductsSection({
 			<div className="flex flex-wrap items-baseline justify-between gap-3">
 				<h2
 					id="recent-products-heading"
-					className="display-title text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1B4332] dark:text-[#FCE8C6] text-balance"
+					className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground text-balance"
 				>
 					{m.landing_recent_title()}
 				</h2>
 
 				<Link
 					to={isSignedIn ? "/app/search" : "/signup"}
-					className="text-sm sm:text-base font-semibold text-[#1B4332] dark:text-[#D8AB54] underline underline-offset-4 hover:text-[#112A1F] dark:hover:text-[#FCE8C6] hover:decoration-2 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] dark:focus-visible:outline-[#FCE8C6]"
+					className="text-sm sm:text-base font-semibold text-primary underline underline-offset-4 hover:text-brand-link hover:decoration-2 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 				>
 					{m.landing_recent_see_all()}
 				</Link>

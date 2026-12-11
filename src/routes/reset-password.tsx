@@ -90,7 +90,7 @@ function ResetPassword() {
 					{m.auth_forgot_remember()}{" "}
 					<Link
 						to="/login"
-						className="font-bold text-[#1B4332] dark:text-emerald-300 hover:underline underline-offset-4"
+						className="font-bold text-brand-link hover:underline underline-offset-4"
 					>
 						{m.auth_forgot_back_to_login()}
 					</Link>
@@ -99,20 +99,20 @@ function ResetPassword() {
 		>
 			{hasInvalidToken ? (
 				<output aria-live="polite" className="block space-y-4 text-center">
-					<div className="mx-auto w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+					<div className="mx-auto w-12 h-12 rounded-2xl bg-danger text-danger-foreground flex items-center justify-center">
 						<AlertTriangle className="w-6 h-6" aria-hidden="true" />
 					</div>
 					<div className="space-y-1.5">
-						<h2 className="text-lg font-extrabold text-[#1B3328] dark:text-[#EDF2EE]">
+						<h2 className="text-lg font-extrabold text-foreground">
 							{m.auth_reset_invalid_title()}
 						</h2>
-						<p className="text-sm text-[#5C665E] dark:text-[#9AA89E] leading-relaxed">
+						<p className="text-sm text-muted-foreground leading-relaxed">
 							{m.auth_reset_invalid_body()}
 						</p>
 					</div>
 					<Button
 						asChild
-						className="w-full h-auto min-h-12 px-5 py-3 rounded-xl bg-[#1B4332] text-[#FCE8C6] hover:bg-[#245540] dark:bg-[#CBE3D4] dark:text-[#12241B] dark:hover:bg-[#DCECE2] font-bold text-sm"
+						className="w-full h-auto min-h-12 px-5 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-sm"
 					>
 						<Link to="/forgot-password">{m.auth_reset_request_new()}</Link>
 					</Button>

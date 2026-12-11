@@ -23,7 +23,7 @@ export function HeroSection({
 	return (
 		<section
 			aria-labelledby={heroHeadingId}
-			className="bg-[#1B4332] dark:bg-[#112A1F] text-[#FBF4E6]"
+			className="bg-brand-forest text-brand-forest-foreground"
 		>
 			<div className="max-w-6xl mx-auto px-4 md:px-6 pt-10 pb-14 sm:pt-14 sm:pb-18 lg:py-20">
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12">
@@ -31,7 +31,7 @@ export function HeroSection({
 					<div className="lg:mt-20 lg:col-span-6 space-y-5">
 						<p
 							lang="en"
-							className="display-title text-[2.5rem] sm:text-5xl lg:text-[3.65rem] font-bold tracking-tight leading-[1.04] text-[#FCE8C6] text-balance"
+							className="font-display text-[2.5rem] sm:text-5xl lg:text-[3.65rem] font-bold tracking-tight leading-[1.04] text-brand-forest-foreground text-balance"
 						>
 							{m.landing_hero_slogan_line1()}
 							<br />
@@ -46,7 +46,7 @@ export function HeroSection({
 							{m.landing_hero_subtitle()}
 						</h1>
 
-						<p className="text-base sm:text-[17px] text-[#FBF4E6]/82 leading-relaxed max-w-lg text-pretty">
+						<p className="text-base sm:text-[17px] text-brand-forest-foreground/82 leading-relaxed max-w-lg text-pretty">
 							{m.landing_hero_body()}
 						</p>
 
@@ -54,7 +54,7 @@ export function HeroSection({
 							<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
 								<Button
 									asChild
-									className="h-auto min-h-12 px-7 py-3.5 rounded-full bg-[#D8AB54] hover:bg-[#E2BA68] text-[#112A1F] text-sm sm:text-base font-extrabold shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+									className="h-auto min-h-12 px-7 py-3.5 rounded-full bg-brand-gold hover:bg-brand-gold/90 text-brand-gold-foreground text-sm sm:text-base font-extrabold shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 								>
 									<Link to={primaryCtaTarget}>{primaryCtaLabel}</Link>
 								</Button>
@@ -71,7 +71,7 @@ export function HeroSection({
 										tabIndex={canInstall ? undefined : -1}
 										aria-disabled={isInstalling || undefined}
 										onClick={triggerInstall}
-										className="w-full sm:w-auto h-auto min-h-12 px-6 py-3.5 rounded-full border-2 border-[#D8AB54] dark:border-[#D8AB54] bg-transparent dark:bg-transparent hover:bg-[#D8AB54]/14 dark:hover:bg-[#D8AB54]/14 hover:text-[#FCE8C6] text-[#FCE8C6] text-sm sm:text-base font-bold shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE8C6]"
+										className="w-full sm:w-auto h-auto min-h-12 px-6 py-3.5 rounded-full border-2 border-brand-gold bg-transparent hover:bg-brand-gold/14 hover:text-brand-forest-foreground text-brand-forest-foreground text-sm sm:text-base font-bold shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
 									>
 										<Download className="w-4 h-4 shrink-0" aria-hidden="true" />
 										<span>

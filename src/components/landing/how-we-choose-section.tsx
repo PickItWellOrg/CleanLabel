@@ -23,23 +23,23 @@ export function HowWeChooseSection() {
 		<section
 			id="cum-alegem"
 			aria-labelledby="how-we-choose-heading"
-			className="scroll-mt-20 bg-[#EFE7D6] dark:bg-[#121D17] border-y border-border py-16 md:py-22"
+			className="scroll-mt-20 bg-brand-cream border-y border-border py-16 md:py-22"
 		>
 			<div className="max-w-6xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 				<div className="lg:col-span-6 space-y-4">
 					<h2
 						id="how-we-choose-heading"
-						className="display-title text-3xl sm:text-4xl md:text-[2.65rem] font-bold tracking-tight leading-[1.1] text-[#1B4332] dark:text-[#FCE8C6] text-balance"
+						className="font-display text-3xl sm:text-4xl md:text-[2.65rem] font-bold tracking-tight leading-[1.1] text-foreground text-balance"
 					>
 						{m.landing_choose_title()}
 					</h2>
-					<p className="text-base sm:text-lg text-[#34413A] dark:text-[#B8C4BC] leading-relaxed text-pretty">
+					<p className="text-base sm:text-lg text-foreground/80 leading-relaxed text-pretty">
 						{m.landing_choose_description()}
 					</p>
 					<div className="pt-1">
 						<Link
 							to="/metodologie"
-							className="inline-flex items-center text-base font-semibold text-[#1B4332] dark:text-[#D8AB54] underline underline-offset-4 hover:text-[#112A1F] dark:hover:text-[#FCE8C6] hover:decoration-2 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] dark:focus-visible:outline-[#FCE8C6]"
+							className="inline-flex items-center text-base font-semibold text-primary underline underline-offset-4 hover:text-brand-link hover:decoration-2 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 						>
 							{m.landing_choose_methodology_link()}
 						</Link>
@@ -53,7 +53,7 @@ export function HowWeChooseSection() {
 							className="rounded-2xl bg-card border-border/70 px-6 py-5 shadow-none flex-row items-center gap-5"
 						>
 							<ScoreBadge score={tier.score} size="md" />
-							<span className="text-base sm:text-[17px] font-medium text-foreground dark:text-[#FBF4E6]">
+							<span className="text-base sm:text-[17px] font-medium text-foreground">
 								{tier.description}
 							</span>
 						</Card>

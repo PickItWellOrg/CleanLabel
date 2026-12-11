@@ -97,30 +97,30 @@ function FavoritesPage() {
 	};
 
 	return (
-		<div className="bg-[#FAF8F5] dark:bg-[#0E1612]">
+		<div className="bg-background">
 			{/* Deep Botanical Forest Header */}
-			<section className="relative overflow-hidden bg-[#1B4332] text-[#FBF4E6] rounded-b-[1.75rem] md:rounded-b-[2.25rem] shadow-[0_12px_32px_rgba(27,67,50,0.16)]">
+			<section className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground rounded-b-[1.75rem] md:rounded-b-[2.25rem] shadow-hero">
 				<div
-					className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,244,230,0.1),transparent_58%)]"
+					className="pointer-events-none absolute inset-0 bg-hero-glow"
 					aria-hidden="true"
 				/>
 
 				<div className="relative z-10 max-w-5xl mx-auto px-4 md:px-6 pt-8 pb-6 md:pt-10 md:pb-8">
 					<div className="max-w-2xl">
-						<h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#FCE8C6] text-balance">
+						<h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-brand-forest-foreground text-balance">
 							{m.favorites_title()}
 						</h1>
-						<p className="mt-1.5 text-sm md:text-base text-[#FCE8C6]/80 font-medium">
+						<p className="mt-1.5 text-sm md:text-base text-brand-forest-foreground/80 font-medium">
 							{m.favorites_subtitle()}
 						</p>
 					</div>
 
 					{/* Pill Search Input */}
 					<form onSubmit={(e) => e.preventDefault()} className="mt-5 max-w-xl">
-						<InputGroup className="h-11 md:h-12 rounded-full bg-white dark:bg-[#16221C] border-[#EAE4D7]/80 dark:border-[#2C4035] shadow-[0_8px_24px_rgba(11,31,22,0.2)] overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-[#FCE8C6]/70 has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#FCE8C6]/70">
+						<InputGroup className="h-11 md:h-12 rounded-full bg-card border-border/80 shadow-hero overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-brand-forest-foreground/70 has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-brand-forest-foreground/70">
 							<InputGroupAddon
 								align="inline-start"
-								className="pl-4 pr-0.5 text-[#687069] dark:text-[#9AA89E]"
+								className="pl-4 pr-0.5 text-muted-foreground"
 							>
 								<Search
 									className="size-4.5"
@@ -136,7 +136,7 @@ function FavoritesPage() {
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								aria-label={m.favorites_search_aria()}
-								className="h-full text-base pointer-fine:md:text-[15px] text-[#1B3328] dark:text-[#EDF2EE] placeholder:text-[#7D857E] dark:placeholder:text-[#8E9B92] [&::-webkit-search-cancel-button]:hidden"
+								className="h-full text-base pointer-fine:md:text-[15px] text-foreground placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
 							/>
 							{searchQuery.length > 0 && (
 								<InputGroupAddon align="inline-end" className="pr-3">
@@ -145,7 +145,7 @@ function FavoritesPage() {
 										size="icon-sm"
 										onClick={() => setSearchQuery("")}
 										aria-label={m.favorites_clear_search()}
-										className="rounded-full text-[#7D857E] hover:text-[#1B3328] hover:bg-[#FAF8F5] dark:hover:bg-[#1E2E26]"
+										className="rounded-full text-muted-foreground hover:text-foreground hover:bg-background"
 									>
 										<X className="size-4" aria-hidden="true" />
 									</InputGroupButton>
@@ -170,7 +170,7 @@ function FavoritesPage() {
 								<ToggleGroupItem
 									key={option.value}
 									value={option.value}
-									className="h-auto min-h-8 px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer bg-[#FBF4E6]/12 text-[#FCE8C6] border-[#FBF4E6]/20 hover:bg-[#FBF4E6]/20 hover:text-[#FCE8C6] data-[state=on]:bg-[#FCE8C6] data-[state=on]:text-[#1B4332] data-[state=on]:border-[#FCE8C6] data-[state=on]:font-bold data-[state=on]:shadow-xs data-[state=on]:hover:bg-[#FCE8C6] data-[state=on]:hover:text-[#1B4332]"
+									className="h-auto min-h-8 px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer bg-brand-forest-foreground/12 text-brand-forest-foreground border-brand-forest-foreground/20 hover:bg-brand-forest-foreground/20 hover:text-brand-forest-foreground data-[state=on]:bg-brand-forest-foreground data-[state=on]:text-brand-forest data-[state=on]:border-brand-forest-foreground data-[state=on]:font-bold data-[state=on]:shadow-xs data-[state=on]:hover:bg-brand-forest-foreground data-[state=on]:hover:text-brand-forest"
 								>
 									{option.label}
 								</ToggleGroupItem>
@@ -186,7 +186,7 @@ function FavoritesPage() {
 					<div className="flex items-baseline justify-between gap-3 mb-4 md:mb-5">
 						<h2
 							id="favorites-list-heading"
-							className="text-lg md:text-xl font-bold tracking-tight text-[#1B3328] dark:text-[#FBF4E6]"
+							className="text-lg md:text-xl font-bold tracking-tight text-foreground"
 						>
 							{hasActiveFilters
 								? m.favorites_matching_heading()
@@ -195,7 +195,7 @@ function FavoritesPage() {
 						{!isPending && (
 							<Badge
 								variant="secondary"
-								className="rounded-full bg-[#E3EDE7] dark:bg-[#1E3A2C] text-[#1B4332] dark:text-[#CBE3D4] px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
+								className="rounded-full bg-accent text-accent-foreground px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0"
 							>
 								{m.common_products_count({
 									count: filteredFavorites.length,
@@ -217,19 +217,19 @@ function FavoritesPage() {
 							))}
 						</div>
 					) : favorites && favorites.length > 0 ? (
-						<Card className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+						<Card className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card">
 							<Empty className="py-16 px-4 md:py-16 gap-5">
 								<EmptyHeader>
 									<EmptyMedia
 										variant="icon"
-										className="size-12 rounded-full bg-[#F3EFE6] dark:bg-[#1E2C25] text-[#5C665E] dark:text-[#9AA89E] mb-1 [&_svg:not([class*='size-'])]:size-5"
+										className="size-12 rounded-full bg-muted text-muted-foreground mb-1 [&_svg:not([class*='size-'])]:size-5"
 									>
 										<SearchX className="size-5" aria-hidden="true" />
 									</EmptyMedia>
-									<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+									<EmptyTitle className="text-lg font-bold text-foreground">
 										{m.favorites_no_match_title()}
 									</EmptyTitle>
-									<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
+									<EmptyDescription className="text-sm text-muted-foreground">
 										{m.favorites_no_match_desc()}
 									</EmptyDescription>
 								</EmptyHeader>
@@ -237,7 +237,7 @@ function FavoritesPage() {
 									<Button
 										type="button"
 										onClick={clearFilters}
-										className="h-auto px-4 py-2 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+										className="h-auto px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 									>
 										{m.favorites_clear_filters()}
 									</Button>
@@ -245,26 +245,26 @@ function FavoritesPage() {
 							</Empty>
 						</Card>
 					) : (
-						<Card className="py-0 gap-0 rounded-2xl bg-white dark:bg-[#16221C] border-[#EAE4D7] dark:border-[#24362D] shadow-[0_2px_10px_rgba(27,67,50,0.03)]">
+						<Card className="py-0 gap-0 rounded-2xl bg-card border-border shadow-card">
 							<Empty className="py-16 px-4 md:py-16 gap-5">
 								<EmptyHeader className="max-w-md">
 									<EmptyMedia
 										variant="icon"
-										className="size-12 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 mb-1 [&_svg:not([class*='size-'])]:size-5"
+										className="size-12 rounded-full bg-danger border border-danger-border text-danger-foreground mb-1 [&_svg:not([class*='size-'])]:size-5"
 									>
 										<Heart className="size-5" aria-hidden="true" />
 									</EmptyMedia>
-									<EmptyTitle className="text-lg font-bold text-[#1B3328] dark:text-[#EDF2EE]">
+									<EmptyTitle className="text-lg font-bold text-foreground">
 										{m.favorites_empty_title()}
 									</EmptyTitle>
-									<EmptyDescription className="text-sm text-[#5C665E] dark:text-[#9AA89E]">
+									<EmptyDescription className="text-sm text-muted-foreground">
 										{m.favorites_empty_desc()}
 									</EmptyDescription>
 								</EmptyHeader>
 								<EmptyContent>
 									<Button
 										asChild
-										className="h-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-[#FCE8C6] text-xs font-bold hover:bg-[#245540]"
+										className="h-auto px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
 									>
 										<Link to="/app/search">{m.favorites_browse_cta()}</Link>
 									</Button>

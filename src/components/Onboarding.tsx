@@ -75,7 +75,7 @@ export function Onboarding({ user }: { user: any }) {
 		<>
 			{/* Non-intrusive warning banner */}
 
-			<div className="bg-emerald-500 text-white px-4 py-2 flex items-center justify-between text-sm shadow-sm z-40 relative">
+			<div className="bg-brand-forest text-brand-forest-foreground px-4 py-2 flex items-center justify-between text-sm shadow-sm z-40 relative">
 				<div className="flex items-center gap-2">
 					<AlertCircle className="w-4 h-4" />
 					<span>{m.onboarding_banner_text()}</span>
@@ -84,19 +84,19 @@ export function Onboarding({ user }: { user: any }) {
 					variant="secondary"
 					size="sm"
 					onClick={() => setIsOpen(true)}
-					className="h-7 text-xs bg-white text-emerald-700 hover:bg-white/90"
+					className="h-7 text-xs bg-brand-gold text-brand-gold-foreground hover:bg-brand-gold/90"
 				>
 					{m.onboarding_banner_cta()}
 				</Button>
 			</div>
 
 			<Dialog open={isOpen} onOpenChange={handleDismiss}>
-				<DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+				<DialogContent className="sm:max-w-md bg-card border border-border">
 					<DialogHeader>
 						<DialogTitle className="text-xl">
 							{m.onboarding_dialog_title()}
 						</DialogTitle>
-						<DialogDescription className="text-slate-500 dark:text-slate-400">
+						<DialogDescription className="text-muted-foreground">
 							{m.onboarding_dialog_desc()}
 						</DialogDescription>
 					</DialogHeader>
@@ -127,7 +127,7 @@ export function Onboarding({ user }: { user: any }) {
 							type="button"
 							variant="ghost"
 							onClick={handleDismiss}
-							className="text-slate-500"
+							className="text-muted-foreground"
 						>
 							{m.onboarding_later()}
 						</Button>
@@ -135,7 +135,7 @@ export function Onboarding({ user }: { user: any }) {
 							type="button"
 							onClick={handleSave}
 							disabled={isSubmitting}
-							className="bg-emerald-600 hover:bg-emerald-700 text-white"
+							className="bg-primary hover:bg-primary/90 text-primary-foreground"
 						>
 							{isSubmitting ? m.onboarding_saving() : m.onboarding_save()}
 						</Button>
