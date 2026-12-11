@@ -702,8 +702,8 @@ function StoresPage() {
 						className={cn(
 							"hidden lg:block w-64 shrink-0 lg:sticky lg:overflow-y-auto rounded-2xl bg-card border border-border p-3 shadow-card",
 							selectedStore
-								? "lg:top-44 lg:max-h-[calc(100dvh-12rem)]"
-								: "lg:top-36 lg:max-h-[calc(100dvh-10rem)]",
+								? "lg:top-54 lg:max-h-[calc(100dvh-14.5rem)]"
+								: "lg:top-41 lg:max-h-[calc(100dvh-11.25rem)]",
 						)}
 					>
 						<div className="px-2.5 pt-1 pb-2">

@@ -467,7 +467,7 @@ function SearchPage() {
 				<div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-7">
 					<aside
 						aria-label={m.search_browse_by_category_aria()}
-						className="hidden lg:block w-64 shrink-0 lg:sticky lg:top-44 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto rounded-2xl bg-card border border-border p-3 shadow-card"
+						className="hidden lg:block w-64 shrink-0 lg:sticky lg:top-54 lg:max-h-[calc(100dvh-14.5rem)] lg:overflow-y-auto rounded-2xl bg-card border border-border p-3 shadow-card"
 					>
 						<div className="px-2.5 pt-1 pb-2">
 							<h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
