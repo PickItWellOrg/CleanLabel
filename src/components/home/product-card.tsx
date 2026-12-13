@@ -19,6 +19,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "#/components/ui/popover";
+import { ProductImage } from "#/components/ui/product-image";
 import { ScoreBadge } from "#/components/ui/score-badge";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -40,10 +41,12 @@ type ProductCardProps = {
 		name: string;
 		score?: string | null;
 		imageFrontUrl: string | null;
+		imageFrontThumbhash?: string | null;
 		storeName?: string | null;
 		stores?: StoreInfo[] | null;
 		ingredientIds?: string[];
 	};
+	imagePriority?: "high" | "eager" | "lazy";
 };
 
 function StoreChip({
@@ -72,7 +75,10 @@ function StoreChip({
 	);
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+	product,
+	imagePriority = "lazy",
+}: ProductCardProps) {
 	const { session } = useRouteContext({ from: "/_protected" });
 
 	const { data: excludedIngredients } = useQuery({
@@ -198,11 +204,27 @@ export function ProductCard({ product }: ProductCardProps) {
 						)}
 
 						{product.imageFrontUrl ? (
-							<img
+							<ProductImage
 								src={product.imageFrontUrl}
+								thumbhash={product.imageFrontThumbhash}
 								alt={product.name}
-								className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-								loading="lazy"
+								variant="thumb"
+								responsive
+								sizes="(max-width: 640px) 46vw, (max-width: 1280px) 30vw, 240px"
+								width={480}
+								height={480}
+								fit="cover"
+								priority={imagePriority === "high" ? "high" : "normal"}
+								loading={imagePriority === "lazy" ? "lazy" : "eager"}
+								className="w-full h-full group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none"
+								fallback={
+									<div className="text-muted-foreground flex flex-col items-center gap-1.5">
+										<Package className="w-8 h-8 opacity-60" strokeWidth={1.5} />
+										<span className="text-xs font-medium">
+											{m.common_no_image()}
+										</span>
+									</div>
+								}
 							/>
 						) : (
 							<div className="text-muted-foreground flex flex-col items-center gap-1.5">

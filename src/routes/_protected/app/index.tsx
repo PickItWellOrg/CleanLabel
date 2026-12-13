@@ -341,7 +341,10 @@ function Home() {
 										index >= 5 && "md:hidden",
 									)}
 								>
-									<ProductCard product={product} />
+									<ProductCard
+										product={product}
+										imagePriority={index < 2 ? "eager" : "lazy"}
+									/>
 								</div>
 							))}
 							<div className="w-0.5 shrink-0 md:hidden" aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { Card } from "#/components/ui/card";
+import { ProductImage } from "#/components/ui/product-image";
 import { ScoreBadge } from "#/components/ui/score-badge";
 import { m } from "#/paraglide/messages.js";
 import type { LandingRecentProduct } from "#/server/landing-functions";
@@ -24,14 +25,30 @@ function LandingProductCard({
 		<Card className="h-full rounded-2xl bg-card border-border p-3.5 gap-2.5 shadow-card group-hover:shadow-card-hover group-hover:border-ring/40 group-hover:-translate-y-0.5 group-active:scale-[0.99] transition-all duration-200">
 			<div className="h-40 w-full rounded-xl bg-secondary overflow-hidden flex items-center justify-center border border-border/70">
 				{product.imageFrontUrl ? (
-					<img
+					<ProductImage
 						src={product.imageFrontUrl}
+						thumbhash={product.imageFrontThumbhash}
 						alt={product.name}
-						width={320}
-						height={160}
+						variant="thumb"
+						responsive
+						sizes="(max-width: 1024px) 250px, 260px"
+						width={480}
+						height={480}
+						fit="cover"
 						loading="lazy"
-						decoding="async"
-						className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+						className="w-full h-full group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none"
+						fallback={
+							<div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+								<Package
+									className="w-7 h-7 opacity-60"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>
+								<span className="text-xs font-medium">
+									{m.common_no_image()}
+								</span>
+							</div>
+						}
 					/>
 				) : (
 					<div className="flex flex-col items-center gap-1.5 text-muted-foreground">

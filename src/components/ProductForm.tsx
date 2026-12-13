@@ -62,7 +62,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
-import { useImageUploadMutation } from "#/hooks/use-image-upload-mutation";
+import { useProductImageUploadMutation } from "#/hooks/use-image-upload-mutation";
 import {
 	detectAdditiveCandidates,
 	isPhraseFoundInText,
@@ -70,6 +70,7 @@ import {
 	normalizeAdditivePhrase,
 	suggestScoreFromAdditivesCount,
 } from "#/lib/additive-highlighting";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import { cn } from "#/lib/utils";
 
 export type ProductFormValues = {
@@ -83,7 +84,9 @@ export type ProductFormValues = {
 	rawIngredientsText: string;
 	highlightedAdditives: string[] | null;
 	imageFront: string | File | null | undefined;
+	imageFrontThumbhash?: string | null;
 	imageBack: string | File | null | undefined;
+	imageBackThumbhash?: string | null;
 	storeIds: string[];
 };
 
@@ -159,6 +162,10 @@ function PhotoUploadCard({
 	const dragDepthRef = useRef(0);
 	const [isDragging, setIsDragging] = useState(false);
 	const previewUrl = usePhotoPreviewUrl(value);
+	const cardPreviewSrc =
+		previewUrl && typeof value === "string"
+			? getProductImageVariantUrl(previewUrl, "display")
+			: previewUrl;
 
 	const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
@@ -242,7 +249,7 @@ function PhotoUploadCard({
 					className="sr-only"
 					onChange={handleFileInputChange}
 				/>
-				{previewUrl ? (
+				{cardPreviewSrc ? (
 					<div
 						className={cn(
 							"relative rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs transition-colors",
@@ -262,7 +269,7 @@ function PhotoUploadCard({
 							className="relative flex h-56 sm:h-64 w-full items-center justify-center bg-secondary p-3 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 						>
 							<img
-								src={previewUrl}
+								src={cardPreviewSrc}
 								alt={`${label} preview`}
 								className="max-h-full max-w-full w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
 							/>
@@ -538,7 +545,7 @@ export function ProductForm({
 		}
 	};
 
-	const imageUploadMutation = useImageUploadMutation();
+	const imageUploadMutation = useProductImageUploadMutation();
 	const form = useForm({
 		defaultValues: {
 			barcode: defaultValues?.barcode || "",
@@ -601,25 +608,45 @@ export function ProductForm({
 					: typeof value.imageFront === "string"
 						? value.imageFront
 						: undefined;
+			let imageFrontThumbhash: string | null | undefined =
+				value.imageFront === null
+					? null
+					: typeof value.imageFront === "string"
+						? value.imageFront === defaultValues?.imageFront
+							? (defaultValues?.imageFrontThumbhash ?? null)
+							: null
+						: undefined;
 			let imageBackUrl: string | null | undefined =
 				value.imageBack === null
 					? null
 					: typeof value.imageBack === "string"
 						? value.imageBack
 						: undefined;
+			let imageBackThumbhash: string | null | undefined =
+				value.imageBack === null
+					? null
+					: typeof value.imageBack === "string"
+						? value.imageBack === defaultValues?.imageBack
+							? (defaultValues?.imageBackThumbhash ?? null)
+							: null
+						: undefined;
 
 			try {
 				if (value.imageFront instanceof File) {
-					imageFrontUrl = await imageUploadMutation.mutateAsync({
+					const uploadedFront = await imageUploadMutation.mutateAsync({
 						file: value.imageFront,
-						type: "front",
+						side: "front",
 					});
+					imageFrontUrl = uploadedFront.url;
+					imageFrontThumbhash = uploadedFront.thumbhash;
 				}
 				if (value.imageBack instanceof File) {
-					imageBackUrl = await imageUploadMutation.mutateAsync({
+					const uploadedBack = await imageUploadMutation.mutateAsync({
 						file: value.imageBack,
-						type: "back",
+						side: "back",
 					});
+					imageBackUrl = uploadedBack.url;
+					imageBackThumbhash = uploadedBack.thumbhash;
 				}
 			} catch (error) {
 				console.error(error);
@@ -630,7 +657,9 @@ export function ProductForm({
 			await onSubmit({
 				...value,
 				imageFront: imageFrontUrl,
+				imageFrontThumbhash,
 				imageBack: imageBackUrl,
+				imageBackThumbhash,
 			});
 		},
 	});

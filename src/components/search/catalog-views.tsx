@@ -39,6 +39,7 @@ export type CatalogProductResult = {
 		brand?: string;
 		score?: string | null;
 		imageFrontUrl: string | null;
+		imageFrontThumbhash?: string | null;
 		ingredientIds?: string[];
 		stores?: StoreInfo[] | null;
 	};
@@ -106,7 +107,7 @@ export function CategorySectionsView({
 }: CategorySectionsViewProps) {
 	return (
 		<div className="space-y-9">
-			{sections.map((section) => {
+			{sections.map((section, sectionIndex) => {
 				const hasMoreInCategory = section.totalCount > section.products.length;
 
 				return (
@@ -152,7 +153,7 @@ export function CategorySectionsView({
 						</div>
 
 						<div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5">
-							{section.products.map((result) => (
+							{section.products.map((result, productIndex) => (
 								<ProductCard
 									key={result.product.id}
 									product={{
@@ -160,6 +161,15 @@ export function CategorySectionsView({
 										storeName: result.storeName,
 										stores: result.stores,
 									}}
+									imagePriority={
+										sectionIndex === 0
+											? productIndex === 0
+												? "high"
+												: productIndex < 4
+													? "eager"
+													: "lazy"
+											: "lazy"
+									}
 								/>
 							))}
 						</div>
@@ -188,7 +198,7 @@ export function PaginatedProductsGrid({
 	return (
 		<>
 			<div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5">
-				{products.map((result) => (
+				{products.map((result, index) => (
 					<ProductCard
 						key={result.product.id}
 						product={{
@@ -196,6 +206,7 @@ export function PaginatedProductsGrid({
 							storeName: result.storeName,
 							stores: result.stores,
 						}}
+						imagePriority={index === 0 ? "high" : index < 4 ? "eager" : "lazy"}
 					/>
 				))}
 			</div>

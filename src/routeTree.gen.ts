@@ -41,6 +41,7 @@ import { Route as ProtectedAppProfileRouteImport } from './routes/_protected/app
 import { Route as ProtectedAppSearchRouteImport } from './routes/_protected/app/search'
 import { Route as ProtectedAppStoresRouteImport } from './routes/_protected/app/stores'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiUploadsProductImageRouteImport } from './routes/api/uploads/product-image'
 import { Route as ApiWebhooksResendRouteImport } from './routes/api/webhooks/resend'
 import { Route as ProtectedAppProductsProductIdRouteImport } from './routes/_protected/app/products/$productId'
 import { Route as ProtectedAppProductsProductIdAddStoreRouteImport } from './routes/_protected/app/products/$productId_.add-store'
@@ -212,6 +213,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUploadsProductImageRoute = ApiUploadsProductImageRouteImport.update({
+  id: '/api/uploads/product-image',
+  path: '/api/uploads/product-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWebhooksResendRoute = ApiWebhooksResendRouteImport.update({
   id: '/api/webhooks/resend',
   path: '/api/webhooks/resend',
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/app/search': typeof ProtectedAppSearchRoute
   '/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/product-image': typeof ApiUploadsProductImageRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/admin/': typeof ProtectedAdminIndexRoute
   '/app/': typeof ProtectedAppIndexRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/app/search': typeof ProtectedAppSearchRoute
   '/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/product-image': typeof ApiUploadsProductImageRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/admin': typeof ProtectedAdminIndexRoute
   '/app': typeof ProtectedAppIndexRoute
@@ -332,6 +340,7 @@ export interface FileRoutesById {
   '/_protected/app/search': typeof ProtectedAppSearchRoute
   '/_protected/app/stores': typeof ProtectedAppStoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/product-image': typeof ApiUploadsProductImageRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/_protected/admin/': typeof ProtectedAdminIndexRoute
   '/_protected/app/': typeof ProtectedAppIndexRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/app/search'
     | '/app/stores'
     | '/api/auth/$'
+    | '/api/uploads/product-image'
     | '/api/webhooks/resend'
     | '/admin/'
     | '/app/'
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/app/search'
     | '/app/stores'
     | '/api/auth/$'
+    | '/api/uploads/product-image'
     | '/api/webhooks/resend'
     | '/admin'
     | '/app'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/_protected/app/search'
     | '/_protected/app/stores'
     | '/api/auth/$'
+    | '/api/uploads/product-image'
     | '/api/webhooks/resend'
     | '/_protected/admin/'
     | '/_protected/app/'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermeniRoute: typeof TermeniRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiUploadsProductImageRoute: typeof ApiUploadsProductImageRoute
   ApiWebhooksResendRoute: typeof ApiWebhooksResendRoute
 }
 
@@ -693,6 +706,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/uploads/product-image': {
+      id: '/api/uploads/product-image'
+      path: '/api/uploads/product-image'
+      fullPath: '/api/uploads/product-image'
+      preLoaderRoute: typeof ApiUploadsProductImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/webhooks/resend': {
       id: '/api/webhooks/resend'
       path: '/api/webhooks/resend'
@@ -800,6 +820,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermeniRoute: TermeniRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiUploadsProductImageRoute: ApiUploadsProductImageRoute,
   ApiWebhooksResendRoute: ApiWebhooksResendRoute,
 }
 export const routeTree = rootRouteImport

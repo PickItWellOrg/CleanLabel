@@ -55,6 +55,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import { storesQueryOptions } from "#/queries/store-queries";
 import {
 	pendingStoreSubmissionsCountQueryOptions,
@@ -314,8 +315,13 @@ function StoreSubmissionsAdminPage() {
 													className="group relative w-16 h-20 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 shrink-0 overflow-hidden cursor-zoom-in border border-slate-200 dark:border-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 												>
 													<img
-														src={submission.product.imageFrontUrl}
+														src={getProductImageVariantUrl(
+															submission.product.imageFrontUrl,
+															"thumb",
+														)}
 														alt={submission.product.name}
+														loading="lazy"
+														decoding="async"
 														className="w-full h-full object-contain group-hover:scale-105 transition-transform"
 													/>
 													<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">

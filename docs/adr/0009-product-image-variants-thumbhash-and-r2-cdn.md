@@ -1,0 +1,45 @@
+# 0009. Product Image Variants, ThumbHash Placeholders & R2 CDN Delivery
+
+Status: accepted
+
+## Context
+
+PickItWell's consumer product browsing surfaces (Home, Search, Favorites, Landing, and Product Details) previously served a single ~2048px JPEG (~300–800 KB) per product image directly from an uncached `pub-*.r2.dev` origin without `Cache-Control` headers or placeholders. Inside grocery stores on weak mobile data connections, product cards suffered blank placeholder flashes and slow image loads, while still needing high-resolution photos on the product detail 5× zoom lightbox so shoppers can read tiny ingredient labels.
+
+PickItWell is hosted on a Railway Hobby Node.js service with the root domain `pickitwell.ro` kept DNS-only for Railway, and operates under a zero-cost image transformation budget.
+
+## Decision
+
+1. **Proxied R2 Custom Domain & Immutable Caching**:
+   - Serve product media through a proxied Cloudflare R2 Custom Domain (`media.pickitwell.ro`, configured in Cloudflare R2 settings while keeping `pickitwell.ro` DNS-only).
+   - Emit `<link rel="preconnect">` and `<link rel="dns-prefetch">` hints in the root document `<head>` from `R2_PUBLIC_DOMAIN`.
+   - Upload R2 objects with `Cache-Control: public, max-age=31536000, immutable`.
+
+2. **Server-Side Static 3-Variant WebP Pipeline (`sharp`)**:
+   - Process admin product uploads on the server via `POST /api/uploads/product-image` using `sharp` (auto-applying EXIF orientation, stripping EXIF/GPS metadata, and encoding `libwebp` buffers in parallel):
+     - `thumb`: max edge `480px` (quality 80) for catalog cards and admin thumbnails.
+     - `display`: max edge `960px` (quality 82) for product detail preview tiles and admin reference panes.
+     - `full`: max edge `2048px` (quality 85) for the product detail 5× zoom lightbox.
+   - Store objects under a deterministic key convention (`products/<uuid>/<side>-<variant>.webp`), persist only the canonical `full` URL in Postgres (`image_front_url`, `image_back_url`), and derive `thumb`/`display` URLs and `srcSet` strings purely on the client/SSR without extra DB columns.
+   - Clean up all 3 variant objects best-effort when an admin replaces/clears a product photo or deletes a product.
+
+3. **SSR-Safe ThumbHash Placeholders & `<ProductImage>`**:
+   - Compute a base64 ThumbHash (~35 bytes) during server processing and persist it in nullable `image_front_thumbhash` and `image_back_thumbhash` columns on `products`.
+   - Decode ThumbHashes synchronously via pure-JS `thumbHashToDataURL()` (with an in-memory bounded cache) inside `<ProductImage>` so SSR HTML includes frame-0 blurred previews matching `object-cover` / `object-contain`, fading smoothly into the loaded WebP while skipping transitions for already-cached images and `prefers-reduced-motion: reduce`.
+   - Load `full` WebP in the product detail lightbox only on demand (prefetched on tile hover/focus) with the already-cached `display` variant or ThumbHash acting as an immediate backdrop.
+
+4. **Idempotent Backfill CLI (`scripts/backfill-product-images.ts`)**:
+   - Migrate existing R2 product images to the 3-variant WebP + ThumbHash format while skipping already-migrated canonical URLs and external non-R2 URLs, keeping legacy `.jpg` files untouched unless `--delete-old` is explicitly passed.
+
+## Considered Options
+
+- **Cloudflare Image Transformations (`/cdn-cgi/image`)**: Rejected to avoid usage-based transformation fees and per-zone billing dependencies when static pre-generated variants cost \$0 on R2.
+- **Cloudflare Worker image resizing**: Rejected to avoid duplicating sharp/WebP encoding pipelines in Worker isolates or hitting Worker CPU limits on large phone photos.
+- **Browser-side multi-variant encoding**: Rejected because encoding 3 WebP variants + ThumbHash in-browser slows mobile admin uploads, varies across browser WebP encoders, and risks inconsistent dimensions/metadata stripping.
+- **Inline WebP LQIP / JSONB URL maps**: Rejected because ThumbHash is ~3× smaller (~35 chars), preserves aspect ratio natively in pure JS, and deterministic `-thumb`/`-display`/`-full` suffixes keep existing URL columns simple and backward-compatible with legacy `.jpg` URLs.
+
+## Consequences
+
+- Changing variant widths or formats in the future requires updating `PRODUCT_IMAGE_VARIANTS` and re-running the backfill script.
+- Server-side `sharp` processing is restricted to authenticated admin uploads (`POST /api/uploads/product-image`); user Store Submission proof photos remain on direct presigned R2 uploads (`useImageUploadMutation`) with immutable `Cache-Control`.
+- Legacy `.jpg` and external URLs continue rendering transparently without `srcSet` via `getProductImageVariantUrl` fallback until migrated.

@@ -12,6 +12,7 @@ import { Toaster } from "#/components/ui/sonner";
 import { TooltipProvider } from "#/components/ui/tooltip";
 import { PwaInstallProvider } from "#/lib/pwa-install";
 import { getLocale } from "#/paraglide/runtime.js";
+import { getMediaOriginFn } from "#/server/media-functions";
 // import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanstackQueryProvider from "../integrations/tanstack-query/root-provider";
 import appCss from "../styles.css?url";
@@ -21,53 +22,72 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-	head: () => ({
-		meta: [
-			{
-				charSet: "utf-8",
-			},
-			{
-				name: "viewport",
-				content: "width=device-width, initial-scale=1, viewport-fit=cover",
-			},
-			{
-				name: "theme-color",
-				content: "#1B4332",
-			},
-			{
-				name: "apple-mobile-web-app-title",
-				content: "PickItWell",
-			},
-			{
-				title: "PickItWell",
-			},
-		],
-		links: [
-			{
-				rel: "stylesheet",
-				href: appCss,
-			},
-			{
-				rel: "icon",
-				href: "/favicon.ico",
-			},
-			{
-				rel: "apple-touch-icon",
-				sizes: "180x180",
-				href: "/apple-touch-icon.png",
-			},
-			{
-				rel: "manifest",
-				href: "/manifest.json",
-			},
-		],
-		scripts: [
-			{
-				children:
-					"(function(){if(window.__pwaEarly)return;var s={prompt:null,installed:false};window.__pwaEarly=s;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();s.prompt=e;});window.addEventListener('appinstalled',function(){s.prompt=null;s.installed=true;});})();",
-			},
-		],
+	loader: async () => ({
+		mediaOrigin: await getMediaOriginFn(),
 	}),
+	shouldReload: false,
+	head: ({ loaderData }) => {
+		const mediaOrigin = loaderData?.mediaOrigin;
+		return {
+			meta: [
+				{
+					charSet: "utf-8",
+				},
+				{
+					name: "viewport",
+					content: "width=device-width, initial-scale=1, viewport-fit=cover",
+				},
+				{
+					name: "theme-color",
+					content: "#1B4332",
+				},
+				{
+					name: "apple-mobile-web-app-title",
+					content: "PickItWell",
+				},
+				{
+					title: "PickItWell",
+				},
+			],
+			links: [
+				...(mediaOrigin
+					? [
+							{
+								rel: "preconnect",
+								href: mediaOrigin,
+							},
+							{
+								rel: "dns-prefetch",
+								href: mediaOrigin,
+							},
+						]
+					: []),
+				{
+					rel: "stylesheet",
+					href: appCss,
+				},
+				{
+					rel: "icon",
+					href: "/favicon.ico",
+				},
+				{
+					rel: "apple-touch-icon",
+					sizes: "180x180",
+					href: "/apple-touch-icon.png",
+				},
+				{
+					rel: "manifest",
+					href: "/manifest.json",
+				},
+			],
+			scripts: [
+				{
+					children:
+						"(function(){if(window.__pwaEarly)return;var s={prompt:null,installed:false};window.__pwaEarly=s;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();s.prompt=e;});window.addEventListener('appinstalled',function(){s.prompt=null;s.installed=true;});})();",
+				},
+			],
+		};
+	},
 	shellComponent: RootDocument,
 	errorComponent: ErrorBoundary,
 	notFoundComponent: () => <NotFound />,
