@@ -129,6 +129,7 @@ export const getUserFavoriteProducts = createServerFn({
 			brand: p.brand,
 			score: p.score,
 			imageFrontUrl: p.imageFrontUrl,
+			imageFrontThumbhash: p.imageFrontThumbhash,
 			storeName: p.productStores?.[0]?.store?.name || null,
 			stores: p.productStores?.map((ps) => ps.store).filter(Boolean) || [],
 			ingredientIds: p.productIngredients?.map((pi) => pi.ingredientId) || [],

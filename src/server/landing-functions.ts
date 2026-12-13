@@ -8,6 +8,7 @@ export interface LandingRecentProduct {
 	name: string;
 	score: "gold" | "silver" | "bronze" | "none";
 	imageFrontUrl: string | null;
+	imageFrontThumbhash: string | null;
 	storeNames: string[];
 }
 
@@ -79,6 +80,7 @@ export const getLandingData = createServerFn({
 				name: product.name,
 				score: product.score,
 				imageFrontUrl: product.imageFrontUrl,
+				imageFrontThumbhash: product.imageFrontThumbhash,
 				storeNames,
 			});
 		}

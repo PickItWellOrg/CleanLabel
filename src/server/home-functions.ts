@@ -124,6 +124,7 @@ export const getHomeData = createServerFn({
 						brand: p.brand,
 						score: p.score,
 						imageFrontUrl: p.imageFrontUrl,
+						imageFrontThumbhash: p.imageFrontThumbhash,
 						categoryName:
 							p.productCategories?.[0]?.category?.name || "Uncategorized",
 						storeName: p.productStores?.[0]?.store?.name || null,

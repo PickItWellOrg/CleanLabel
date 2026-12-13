@@ -147,6 +147,7 @@ function toCompactSearchCardItem(
 			brand: p.brand,
 			score: p.score,
 			imageFrontUrl: p.imageFrontUrl,
+			imageFrontThumbhash: p.imageFrontThumbhash,
 			ingredientIds: p.productIngredients?.map((pi) => pi.ingredientId) || [],
 			stores,
 		},

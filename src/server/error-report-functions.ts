@@ -163,6 +163,7 @@ export const getProductErrorReports = createServerFn({
 						name: true,
 						brand: true,
 						imageFrontUrl: true,
+						imageFrontThumbhash: true,
 						status: true,
 					},
 				},

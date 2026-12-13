@@ -29,7 +29,7 @@ import {
 	ZoomIn,
 	ZoomOut,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import { HighlightedIngredientsText } from "#/components/HighlightedIngredientsText";
@@ -55,10 +55,15 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/components/ui/empty";
+import { ProductImage } from "#/components/ui/product-image";
 import { ScoreBadge } from "#/components/ui/score-badge";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { isPhraseFoundInText } from "#/lib/additive-highlighting";
 import { formatLocalizedDate } from "#/lib/i18n";
+import {
+	decodeThumbhashToDataUrl,
+	getProductImageVariantUrl,
+} from "#/lib/product-image";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -203,7 +208,9 @@ function ProductImageLightbox({
 	onClose,
 	productName,
 	imageFrontUrl,
+	imageFrontThumbhash,
 	imageBackUrl,
+	imageBackThumbhash,
 	activeSide,
 	onSelectSide,
 }: {
@@ -211,7 +218,9 @@ function ProductImageLightbox({
 	onClose: () => void;
 	productName: string;
 	imageFrontUrl: string | null | undefined;
+	imageFrontThumbhash?: string | null;
 	imageBackUrl: string | null | undefined;
+	imageBackThumbhash?: string | null;
 	activeSide: ImageSide;
 	onSelectSide: (side: ImageSide) => void;
 }) {
@@ -221,6 +230,39 @@ function ProductImageLightbox({
 	const resolvedSide: ImageSide =
 		activeSide === "back" && hasBack ? "back" : hasFront ? "front" : "back";
 	const activeUrl = resolvedSide === "front" ? imageFrontUrl : imageBackUrl;
+	const activeThumbhash =
+		resolvedSide === "front" ? imageFrontThumbhash : imageBackThumbhash;
+	const fullUrl = activeUrl
+		? getProductImageVariantUrl(activeUrl, "full")
+		: null;
+	const displayUrl = activeUrl
+		? getProductImageVariantUrl(activeUrl, "display")
+		: null;
+	const thumbhashDataUrl = decodeThumbhashToDataUrl(activeThumbhash);
+	const isCanonicalDifferent = Boolean(
+		fullUrl && displayUrl && fullUrl !== displayUrl,
+	);
+	const backdropUrl = isCanonicalDifferent ? displayUrl : thumbhashDataUrl;
+	const isThumbhashBackdrop = Boolean(
+		backdropUrl && backdropUrl === thumbhashDataUrl,
+	);
+
+	const fullImgRef = useRef<HTMLImageElement>(null);
+	const [loadedFullUrl, setLoadedFullUrl] = useState<string | null>(null);
+	const isFullLoaded = Boolean(fullUrl && loadedFullUrl === fullUrl);
+
+	useEffect(() => {
+		if (!open || !fullUrl) return;
+		const img = fullImgRef.current;
+		if (img?.complete && img.naturalWidth > 0) {
+			setLoadedFullUrl(fullUrl);
+		}
+	}, [open, fullUrl]);
+
+	const altText =
+		resolvedSide === "front"
+			? m.product_photo_front_alt({ name: productName })
+			: m.product_photo_back_alt({ name: productName });
 
 	return (
 		<Dialog
@@ -284,7 +326,7 @@ function ProductImageLightbox({
 				</div>
 
 				<div className="relative flex-1 min-h-[55dvh] sm:min-h-[65dvh] bg-secondary flex items-center justify-center overflow-hidden">
-					{open && activeUrl && (
+					{open && fullUrl && (
 						<TransformWrapper
 							key={resolvedSide}
 							initialScale={1}
@@ -305,15 +347,30 @@ function ProductImageLightbox({
 											justifyContent: "center",
 										}}
 									>
-										<img
-											src={activeUrl}
-											alt={
-												resolvedSide === "front"
-													? m.product_photo_front_alt({ name: productName })
-													: m.product_photo_back_alt({ name: productName })
-											}
-											className="max-h-[66dvh] max-w-full w-auto object-contain select-none p-3 sm:p-6"
-										/>
+										<div className="relative flex items-center justify-center">
+											{!isFullLoaded && backdropUrl && (
+												<img
+													src={backdropUrl}
+													alt={altText}
+													className={cn(
+														"max-h-[66dvh] max-w-full object-contain select-none p-3 sm:p-6",
+														isThumbhashBackdrop ? "w-72 sm:w-96" : "w-auto",
+													)}
+												/>
+											)}
+											<img
+												ref={fullImgRef}
+												src={fullUrl}
+												alt={altText}
+												onLoad={() => setLoadedFullUrl(fullUrl)}
+												className={cn(
+													"max-h-[66dvh] max-w-full w-auto object-contain select-none p-3 sm:p-6",
+													!isFullLoaded &&
+														backdropUrl &&
+														"absolute inset-0 m-auto opacity-0 pointer-events-none",
+												)}
+											/>
+										</div>
 									</TransformComponent>
 
 									<div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 rounded-full bg-card/95 backdrop-blur-md border border-border px-2 py-1.5 shadow-lg">
@@ -376,6 +433,16 @@ function ProductDetails() {
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
 	const [activeImageSide, setActiveImageSide] = useState<ImageSide>("front");
+	const prefetchedFullUrlsRef = useRef<Set<string>>(new Set());
+
+	const prefetchFullImage = (url: string | null | undefined) => {
+		if (!url || typeof window === "undefined") return;
+		const fullUrl = getProductImageVariantUrl(url, "full");
+		if (prefetchedFullUrlsRef.current.has(fullUrl)) return;
+		prefetchedFullUrlsRef.current.add(fullUrl);
+		const img = new Image();
+		img.src = fullUrl;
+	};
 
 	const { session } = useRouteContext({ from: "/_protected" });
 	const { data: excludedIngredients } = useQuery({
@@ -567,10 +634,14 @@ function ProductDetails() {
 										<button
 											type="button"
 											onClick={() => openLightbox("front")}
+											onPointerEnter={() =>
+												prefetchFullImage(product.imageFrontUrl)
+											}
+											onFocus={() => prefetchFullImage(product.imageFrontUrl)}
 											aria-label={m.product_inspect_front_aria({
 												name: product.name,
 											})}
-											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 										>
 											<Badge
 												variant="outline"
@@ -578,15 +649,21 @@ function ProductDetails() {
 											>
 												{m.product_photo_front_badge()}
 											</Badge>
-											<img
-												src={product.imageFrontUrl ?? undefined}
+											<ProductImage
+												src={product.imageFrontUrl}
+												thumbhash={product.imageFrontThumbhash}
 												alt={m.product_photo_front_alt({ name: product.name })}
-												fetchPriority="high"
-												className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+												variant="display"
+												responsive
+												sizes="(max-width: 1024px) 45vw, 240px"
+												fit="contain"
+												priority="high"
+												className="w-full h-full group-hover:scale-[1.03] transition-transform duration-300 motion-reduce:transition-none"
+												imgClassName="p-2.5"
 											/>
 											<span
 												aria-hidden="true"
-												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+												className="absolute bottom-2 right-2 z-10 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 											>
 												<ZoomIn className="w-3.5 h-3.5" />
 											</span>
@@ -595,10 +672,14 @@ function ProductDetails() {
 										<button
 											type="button"
 											onClick={() => openLightbox("back")}
+											onPointerEnter={() =>
+												prefetchFullImage(product.imageBackUrl)
+											}
+											onFocus={() => prefetchFullImage(product.imageBackUrl)}
 											aria-label={m.product_inspect_back_aria({
 												name: product.name,
 											})}
-											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring p-2.5 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+											className="aspect-4/5 max-h-52 sm:max-h-60 w-full rounded-2xl bg-secondary border border-border hover:border-ring flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 										>
 											<Badge
 												variant="outline"
@@ -606,15 +687,21 @@ function ProductDetails() {
 											>
 												{m.product_photo_back_badge()}
 											</Badge>
-											<img
-												src={product.imageBackUrl ?? undefined}
+											<ProductImage
+												src={product.imageBackUrl}
+												thumbhash={product.imageBackThumbhash}
 												alt={m.product_photo_back_alt({ name: product.name })}
-												loading="lazy"
-												className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+												variant="display"
+												responsive
+												sizes="(max-width: 1024px) 45vw, 240px"
+												fit="contain"
+												loading="eager"
+												className="w-full h-full group-hover:scale-[1.03] transition-transform duration-300 motion-reduce:transition-none"
+												imgClassName="p-2.5"
 											/>
 											<span
 												aria-hidden="true"
-												className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+												className="absolute bottom-2 right-2 z-10 w-7 h-7 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 											>
 												<ZoomIn className="w-3.5 h-3.5" />
 											</span>
@@ -624,10 +711,20 @@ function ProductDetails() {
 									<button
 										type="button"
 										onClick={() => openLightbox(hasFront ? "front" : "back")}
+										onPointerEnter={() =>
+											prefetchFullImage(
+												hasFront ? product.imageFrontUrl : product.imageBackUrl,
+											)
+										}
+										onFocus={() =>
+											prefetchFullImage(
+												hasFront ? product.imageFrontUrl : product.imageBackUrl,
+											)
+										}
 										aria-label={m.product_inspect_photo_aria({
 											name: product.name,
 										})}
-										className="aspect-square max-h-56 sm:max-h-64 max-w-[260px] sm:max-w-[300px] mx-auto w-full rounded-2xl bg-secondary border border-border hover:border-ring p-3 flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+										className="aspect-square max-h-56 sm:max-h-64 max-w-[260px] sm:max-w-[300px] mx-auto w-full rounded-2xl bg-secondary border border-border hover:border-ring flex items-center justify-center relative overflow-hidden group cursor-pointer touch-manipulation transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 									>
 										<Badge
 											variant="outline"
@@ -637,23 +734,31 @@ function ProductDetails() {
 												? m.product_photo_front_badge()
 												: m.product_photo_back_badge()}
 										</Badge>
-										<img
+										<ProductImage
 											src={
-												(hasFront
-													? product.imageFrontUrl
-													: product.imageBackUrl) ?? undefined
+												hasFront ? product.imageFrontUrl : product.imageBackUrl
+											}
+											thumbhash={
+												hasFront
+													? product.imageFrontThumbhash
+													: product.imageBackThumbhash
 											}
 											alt={
 												hasFront
 													? m.product_photo_front_alt({ name: product.name })
 													: m.product_photo_back_alt({ name: product.name })
 											}
-											fetchPriority="high"
-											className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+											variant="display"
+											responsive
+											sizes="(max-width: 1024px) 45vw, 240px"
+											fit="contain"
+											priority="high"
+											className="w-full h-full group-hover:scale-[1.03] transition-transform duration-300 motion-reduce:transition-none"
+											imgClassName="p-3"
 										/>
 										<span
 											aria-hidden="true"
-											className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
+											className="absolute bottom-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-card/90 border border-border text-accent-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform"
 										>
 											<ZoomIn className="w-4 h-4" />
 										</span>
@@ -1258,7 +1363,9 @@ function ProductDetails() {
 				onClose={() => setIsLightboxOpen(false)}
 				productName={product.name}
 				imageFrontUrl={product.imageFrontUrl}
+				imageFrontThumbhash={product.imageFrontThumbhash}
 				imageBackUrl={product.imageBackUrl}
+				imageBackThumbhash={product.imageBackThumbhash}
 				activeSide={activeImageSide}
 				onSelectSide={setActiveImageSide}
 			/>

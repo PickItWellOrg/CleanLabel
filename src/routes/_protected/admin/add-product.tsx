@@ -27,6 +27,7 @@ import { ProductForm } from "#/components/ProductForm";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import { cn } from "#/lib/utils";
 import { productOpenErrorReportsQueryOptions } from "#/queries/error-report-queries";
 import { ingredientsQueryOptions } from "#/queries/ingredient-queries";
@@ -260,7 +261,10 @@ function RouteComponent() {
 														}}
 													>
 														<img
-															src={activeReferenceUrl}
+															src={getProductImageVariantUrl(
+																activeReferenceUrl,
+																"display",
+															)}
 															alt={
 																resolvedSide === "front"
 																	? "Front reference"
@@ -361,7 +365,10 @@ function RouteComponent() {
 												highlightedAdditives:
 													product.highlightedAdditives ?? null,
 												imageFront: product.imageFrontUrl || undefined,
+												imageFrontThumbhash:
+													product.imageFrontThumbhash ?? null,
 												imageBack: product.imageBackUrl || undefined,
+												imageBackThumbhash: product.imageBackThumbhash ?? null,
 												storeIds:
 													product.productStores?.map((ps: any) => ps.storeId) ||
 													[],
@@ -387,12 +394,14 @@ function RouteComponent() {
 															: typeof values.imageFront === "string"
 																? values.imageFront
 																: undefined,
+													imageFrontThumbhash: values.imageFrontThumbhash,
 													imageBackUrl:
 														values.imageBack === null
 															? null
 															: typeof values.imageBack === "string"
 																? values.imageBack
 																: undefined,
+													imageBackThumbhash: values.imageBackThumbhash,
 													storeIds: values.storeIds,
 													ingredientIds: values.ingredientIds,
 													highlightedAdditives: values.highlightedAdditives,
@@ -414,10 +423,12 @@ function RouteComponent() {
 														typeof values.imageFront === "string"
 															? values.imageFront
 															: undefined,
+													imageFrontThumbhash: values.imageFrontThumbhash,
 													imageBackUrl:
 														typeof values.imageBack === "string"
 															? values.imageBack
 															: undefined,
+													imageBackThumbhash: values.imageBackThumbhash,
 													storeIds: values.storeIds,
 													ingredientIds: values.ingredientIds,
 												},

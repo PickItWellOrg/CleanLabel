@@ -212,8 +212,14 @@ function FavoritesPage() {
 						</div>
 					) : filteredFavorites.length > 0 ? (
 						<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 md:gap-5">
-							{filteredFavorites.map((product) => (
-								<ProductCard key={product.id} product={product} />
+							{filteredFavorites.map((product, index) => (
+								<ProductCard
+									key={product.id}
+									product={product}
+									imagePriority={
+										index === 0 ? "high" : index < 4 ? "eager" : "lazy"
+									}
+								/>
 							))}
 						</div>
 					) : favorites && favorites.length > 0 ? (

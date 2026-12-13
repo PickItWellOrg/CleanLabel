@@ -59,6 +59,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { usePersistedColumnVisibility } from "#/hooks/use-persisted-column-visibility";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import {
 	openErrorReportsCountQueryOptions,
 	productErrorReportsQueryOptions,
@@ -324,8 +325,13 @@ function ErrorReportsAdminPage() {
 						>
 							{product.imageFrontUrl ? (
 								<img
-									src={product.imageFrontUrl}
+									src={getProductImageVariantUrl(
+										product.imageFrontUrl,
+										"thumb",
+									)}
 									alt={product.name}
+									loading="lazy"
+									decoding="async"
 									className="w-10 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 object-contain p-0.5 border border-slate-200 dark:border-slate-700 shrink-0"
 								/>
 							) : (

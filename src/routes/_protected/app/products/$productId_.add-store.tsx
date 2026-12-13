@@ -38,6 +38,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { useImageUploadMutation } from "#/hooks/use-image-upload-mutation";
 import { getLocalizedServerError } from "#/lib/i18n";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -302,8 +303,12 @@ function AddStoreToProductPage() {
 						{product.imageFrontUrl ? (
 							<div className="w-16 h-20 rounded-xl bg-secondary border border-border p-1.5 flex items-center justify-center shrink-0">
 								<img
-									src={product.imageFrontUrl}
+									src={getProductImageVariantUrl(
+										product.imageFrontUrl,
+										"thumb",
+									)}
 									alt={product.name}
+									decoding="async"
 									className="w-full h-full object-contain"
 								/>
 							</div>

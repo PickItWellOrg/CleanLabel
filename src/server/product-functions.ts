@@ -22,6 +22,7 @@ import {
 	products,
 } from "#/db/app-schema";
 import { sanitizeHighlightedAdditives } from "#/lib/additive-highlighting";
+import { cleanupProductImageUrls } from "#/lib/product-image.server";
 import { adminMiddleware } from "./auth-functions";
 
 export const getCategories = createServerFn({
@@ -43,7 +44,9 @@ const addProductSchema = z.object({
 	rawIngredientsText: z.string().optional(),
 	highlightedAdditives: z.array(z.string()).nullable().optional(),
 	imageFrontUrl: z.string().optional(),
+	imageFrontThumbhash: z.string().nullable().optional(),
 	imageBackUrl: z.string().optional(),
+	imageBackThumbhash: z.string().nullable().optional(),
 	storeIds: z.array(z.string()).optional(),
 });
 
@@ -80,7 +83,13 @@ export const addProduct = createServerFn({
 						? { highlightedAdditives }
 						: {}),
 					imageFrontUrl: data.imageFrontUrl || undefined,
+					imageFrontThumbhash: data.imageFrontUrl
+						? (data.imageFrontThumbhash ?? null)
+						: null,
 					imageBackUrl: data.imageBackUrl || undefined,
+					imageBackThumbhash: data.imageBackUrl
+						? (data.imageBackThumbhash ?? null)
+						: null,
 					submittedById: session.user.id,
 				})
 				.returning();
@@ -318,7 +327,9 @@ const updateProductSchema = z.object({
 	rawIngredientsText: z.string().optional(),
 	highlightedAdditives: z.array(z.string()).nullable().optional(),
 	imageFrontUrl: z.string().nullable().optional(),
+	imageFrontThumbhash: z.string().nullable().optional(),
 	imageBackUrl: z.string().nullable().optional(),
+	imageBackThumbhash: z.string().nullable().optional(),
 	storeIds: z.array(z.string()).min(1, "At least one store is required"),
 });
 
@@ -334,13 +345,49 @@ export const updateProduct = createServerFn({
 			throw new Error("At least one store is required.");
 		}
 
+		const existingProduct = await db.query.products.findFirst({
+			where: eq(products.id, data.id),
+			columns: {
+				imageFrontUrl: true,
+				imageBackUrl: true,
+			},
+		});
+
+		const nextFrontUrl =
+			data.imageFrontUrl !== undefined ? data.imageFrontUrl || null : undefined;
+		const nextBackUrl =
+			data.imageBackUrl !== undefined ? data.imageBackUrl || null : undefined;
+		const frontUrlChanged =
+			nextFrontUrl !== undefined &&
+			nextFrontUrl !== (existingProduct?.imageFrontUrl ?? null);
+		const backUrlChanged =
+			nextBackUrl !== undefined &&
+			nextBackUrl !== (existingProduct?.imageBackUrl ?? null);
+
+		const nextFrontThumbhash =
+			nextFrontUrl === null
+				? null
+				: data.imageFrontThumbhash !== undefined
+					? data.imageFrontThumbhash
+					: frontUrlChanged
+						? null
+						: undefined;
+		const nextBackThumbhash =
+			nextBackUrl === null
+				? null
+				: data.imageBackThumbhash !== undefined
+					? data.imageBackThumbhash
+					: backUrlChanged
+						? null
+						: undefined;
+
 		const highlightedAdditives =
 			data.highlightedAdditives !== undefined
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
-		return await db.transaction(async (tx) => {
-			const [updatedProduct] = await tx
+		const updatedProduct = await db.transaction(async (tx) => {
+			const [updated] = await tx
 				.update(products)
 				.set({
 					barcode: data.barcode || undefined,
@@ -352,11 +399,15 @@ export const updateProduct = createServerFn({
 					...(highlightedAdditives !== undefined
 						? { highlightedAdditives }
 						: {}),
-					...(data.imageFrontUrl !== undefined
-						? { imageFrontUrl: data.imageFrontUrl || null }
+					...(nextFrontUrl !== undefined
+						? { imageFrontUrl: nextFrontUrl }
 						: {}),
-					...(data.imageBackUrl !== undefined
-						? { imageBackUrl: data.imageBackUrl || null }
+					...(nextFrontThumbhash !== undefined
+						? { imageFrontThumbhash: nextFrontThumbhash }
+						: {}),
+					...(nextBackUrl !== undefined ? { imageBackUrl: nextBackUrl } : {}),
+					...(nextBackThumbhash !== undefined
+						? { imageBackThumbhash: nextBackThumbhash }
 						: {}),
 				})
 				.where(eq(products.id, data.id))
@@ -421,8 +472,21 @@ export const updateProduct = createServerFn({
 				await Promise.all(junctionInserts);
 			}
 
-			return updatedProduct;
+			return updated;
 		});
+
+		const oldUrlsToClean: string[] = [];
+		if (frontUrlChanged && existingProduct?.imageFrontUrl) {
+			oldUrlsToClean.push(existingProduct.imageFrontUrl);
+		}
+		if (backUrlChanged && existingProduct?.imageBackUrl) {
+			oldUrlsToClean.push(existingProduct.imageBackUrl);
+		}
+		if (oldUrlsToClean.length > 0) {
+			await cleanupProductImageUrls(oldUrlsToClean);
+		}
+
+		return updatedProduct;
 	});
 
 export const getProductDetailsById = createServerFn({
@@ -470,7 +534,20 @@ export const deleteProduct = createServerFn({
 		deleteProductSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		await db.delete(products).where(eq(products.id, data.id));
+		const [deleted] = await db
+			.delete(products)
+			.where(eq(products.id, data.id))
+			.returning({
+				imageFrontUrl: products.imageFrontUrl,
+				imageBackUrl: products.imageBackUrl,
+			});
+
+		if (deleted) {
+			await cleanupProductImageUrls([
+				deleted.imageFrontUrl,
+				deleted.imageBackUrl,
+			]);
+		}
 
 		return { success: true };
 	});
@@ -555,6 +632,7 @@ export const getProductAlternatives = createServerFn({
 			name: alt.name,
 			score: alt.score,
 			imageFrontUrl: alt.imageFrontUrl,
+			imageFrontThumbhash: alt.imageFrontThumbhash,
 			storeName: alt.productStores?.[0]?.store?.name || null,
 			stores: alt.productStores?.map((ps) => ps.store).filter(Boolean) || [],
 			ingredientIds: alt.productIngredients?.map((pi) => pi.ingredientId) || [],
