@@ -46,3 +46,9 @@ export const getGoogleClientId = createServerOnlyFn(
 export const getGoogleClientSecret = createServerOnlyFn(
 	() => getServerEnv().GOOGLE_CLIENT_SECRET,
 );
+export const getResendApiKey = createServerOnlyFn(
+	() => getServerEnv().RESEND_API_KEY,
+);
+export const getResendWebhookSecret = createServerOnlyFn(
+	() => getServerEnv().RESEND_WEBHOOK_SECRET,
+);

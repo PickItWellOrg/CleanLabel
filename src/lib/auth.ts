@@ -2,6 +2,9 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { createElement } from "react";
+import { claimEmailSendCooldown, sendEmail } from "#/lib/email.server";
+import { type AppLocale, isAppLocale, LOCALE_COOKIE_NAME } from "#/lib/i18n";
 import {
 	getBetterAuthSecret,
 	getBetterAuthUrl,
@@ -9,6 +12,10 @@ import {
 	getGoogleClientSecret,
 } from "#/utils/safe-envs";
 import { db } from "@/db/index";
+import {
+	getResetPasswordSubject,
+	ResetPasswordEmail,
+} from "@/emails/reset-password-email";
 
 function getTrustedOrigins(): string[] {
 	const origins = new Set<string>();
@@ -24,6 +31,33 @@ function getTrustedOrigins(): string[] {
 	return Array.from(origins);
 }
 
+function resolveResetPasswordLocale(
+	user: { preferredLocale?: unknown },
+	request?: Request,
+): AppLocale {
+	if (isAppLocale(user.preferredLocale)) {
+		return user.preferredLocale;
+	}
+	const cookieHeader = request?.headers.get("cookie");
+	if (cookieHeader) {
+		const prefix = `${LOCALE_COOKIE_NAME}=`;
+		for (const part of cookieHeader.split(";")) {
+			const trimmed = part.trim();
+			if (trimmed.startsWith(prefix)) {
+				try {
+					const rawLocale = decodeURIComponent(trimmed.slice(prefix.length));
+					if (isAppLocale(rawLocale)) {
+						return rawLocale;
+					}
+				} catch {
+					// Ignore malformed cookie values
+				}
+			}
+		}
+	}
+	return "ro";
+}
+
 export const auth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg" }),
 	baseURL: getBetterAuthUrl(),
@@ -31,6 +65,7 @@ export const auth = betterAuth({
 	trustedOrigins: getTrustedOrigins(),
 	rateLimit: {
 		enabled: process.env.NODE_ENV === "production",
+		storage: "database",
 		window: 60,
 		max: 60,
 		customRules: {
@@ -39,12 +74,12 @@ export const auth = betterAuth({
 				max: 10,
 			},
 			"/sign-up/*": {
-				window: 60,
+				window: 900,
 				max: 5,
 			},
 			"/request-password-reset": {
-				window: 60,
-				max: 5,
+				window: 900,
+				max: 3,
 			},
 		},
 	},
@@ -60,15 +95,42 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 		revokeSessionsOnPasswordReset: true,
-		sendResetPassword: async ({ user, url }) => {
-			// TODO: Wire up transactional email provider (e.g. Resend / Postmark) to send reset password emails
-			if (process.env.NODE_ENV !== "production") {
-				console.info(`[auth] Password reset link for ${user.email}: ${url}`);
+		sendResetPassword: async ({ user, url, token }, request) => {
+			const allowed = await claimEmailSendCooldown(
+				user.email,
+				"password_reset",
+				120,
+			);
+			if (!allowed) {
+				console.info(
+					`[auth] Skipping password reset email for ${user.email}: cooldown active`,
+				);
 				return;
 			}
-			console.warn(
-				`[auth] Password reset requested for ${user.email}, but no transactional email provider is configured yet.`,
-			);
+
+			const typedUser = user as {
+				preferredLocale?: unknown;
+				firstName?: string | null;
+			};
+			const locale = resolveResetPasswordLocale(typedUser, request);
+			const recipientName =
+				typedUser.firstName?.trim() || user.name?.trim() || null;
+
+			void sendEmail({
+				to: user.email,
+				subject: getResetPasswordSubject(locale),
+				react: createElement(ResetPasswordEmail, {
+					locale,
+					resetUrl: url,
+					recipientName,
+				}),
+				idempotencyKey: `password-reset/${user.id}/${token}`,
+			}).catch((error) => {
+				console.error(
+					`[auth] Unexpected error sending password reset email to ${user.email}:`,
+					error,
+				);
+			});
 		},
 	},
 	socialProviders: {
