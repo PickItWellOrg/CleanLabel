@@ -34,6 +34,10 @@ export const productErrorReportStatusEnum = pgEnum(
 	"product_error_report_status",
 	["open", "resolved", "dismissed"],
 );
+export const emailSuppressionReasonEnum = pgEnum("email_suppression_reason", [
+	"bounced",
+	"complained",
+]);
 
 export const categories = pgTable("categories", {
 	id: text("id")
@@ -267,6 +271,38 @@ export const userAppInstalls = pgTable(
 	(t) => [
 		index("user_app_installs_first_installed_at_idx").on(t.firstInstalledAt),
 	],
+);
+
+export const emailSuppressions = pgTable("email_suppressions", {
+	email: text("email").primaryKey(),
+	reason: emailSuppressionReasonEnum("reason").notNull(),
+	resendEmailId: text("resend_email_id"),
+	details: text("details"),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at")
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+});
+
+export const emailDailyUsage = pgTable("email_daily_usage", {
+	usageDate: date("usage_date", { mode: "string" }).primaryKey(),
+	sentCount: integer("sent_count").default(0).notNull(),
+	alertSentAt: timestamp("alert_sent_at"),
+	updatedAt: timestamp("updated_at")
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+});
+
+export const emailSendCooldowns = pgTable(
+	"email_send_cooldowns",
+	{
+		email: text("email").notNull(),
+		kind: text("kind").notNull(),
+		lastSentAt: timestamp("last_sent_at").defaultNow().notNull(),
+	},
+	(t) => [primaryKey({ columns: [t.email, t.kind] })],
 );
 
 // --- Drizzle ORM Relations ---

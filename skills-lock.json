@@ -1,6 +1,12 @@
 {
   "version": 2,
   "skills": {
+    "agent-email-inbox": {
+      "source": "resend/resend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agent-email-inbox/SKILL.md",
+      "computedHash": "fb8e34b01a9011ee96b0678fa229d3c1dcf1a1511158bf2a7f692b659845ad92"
+    },
     "better-auth-best-practices": {
       "source": "better-auth/skills",
       "sourceType": "github",
@@ -31,6 +37,12 @@
       "sourceType": "github",
       "skillPath": "better-auth/emailAndPassword/SKILL.md",
       "computedHash": "15d5adafd47ede09f8c6d50d8e01b0d61ef4d0ff219acd551fbce991fdfcbd82"
+    },
+    "email-best-practices": {
+      "source": "resend/resend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/email-best-practices/SKILL.md",
+      "computedHash": "4c26ca203af6b3df259621544b09a9b28183b9ead10897b7315225e87dd012d5"
     },
     "grill-with-docs": {
       "source": "mattpocock/skills",
@@ -69,6 +81,24 @@
       "sourceType": "github",
       "skillPath": "better-auth/organization/SKILL.md",
       "computedHash": "d5a2beeeeef30a561d9b4c0f2d786a552d40dea176fb78f04d5efbdf7bb9ad59"
+    },
+    "react-email": {
+      "source": "resend/resend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/react-email/SKILL.md",
+      "computedHash": "a4d0a2e222a4897214b47cf3b2eeaa68bde78236b66fe11258d4cb2bdc0cfe42"
+    },
+    "resend": {
+      "source": "resend/resend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/resend/SKILL.md",
+      "computedHash": "e134219b50fa65b73f435a370d67a472d9f6209ac1736958dd8ba764ea3e520c"
+    },
+    "resend-cli": {
+      "source": "resend/resend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/resend-cli/SKILL.md",
+      "computedHash": "d946158ff734a4f46e4955f1d5fe204bf6a5e0c88338b8c98e1e34dd11c99e5c"
     },
     "two-factor-authentication-best-practices": {
       "source": "better-auth/skills",
