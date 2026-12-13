@@ -64,9 +64,9 @@ export function LandingInfoDialog({
 				className="flex flex-col gap-0 p-0 w-[calc(100%-1.5rem)] max-w-2xl sm:max-w-2xl h-[min(85dvh,36rem)] rounded-3xl border-border bg-card text-card-foreground shadow-2xl overflow-clip"
 			>
 				{/* Dialog Header */}
-				<DialogHeader className="px-5 py-4 sm:px-6 min-h-[5.25rem] sm:min-h-0 border-b border-border bg-sidebar flex-row items-center justify-between gap-3 text-left shrink-0">
+				<DialogHeader className="px-5 py-4 sm:px-6 min-h-[5.25rem] sm:min-h-0 border-b-2 border-brand-gold bg-brand-forest flex-row items-center justify-between gap-3 text-left shrink-0">
 					<div className="min-w-0">
-						<DialogTitle className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground leading-snug">
+						<DialogTitle className="text-xl sm:text-2xl font-display font-semibold tracking-tight text-brand-forest-foreground leading-snug">
 							{activeConfig.title}
 						</DialogTitle>
 						<DialogDescription className="sr-only">
@@ -79,7 +79,7 @@ export function LandingInfoDialog({
 							variant="outline"
 							size="icon"
 							aria-label={m.common_close_dialog()}
-							className="w-9 h-9 rounded-full bg-card border-border text-muted-foreground hover:text-foreground shrink-0"
+							className="w-10 h-10 rounded-full bg-brand-forest border-brand-gold/50 text-brand-forest-foreground hover:text-brand-forest shrink-0"
 						>
 							<X className="w-4 h-4" aria-hidden="true" />
 						</Button>
@@ -101,7 +101,7 @@ export function LandingInfoDialog({
 								<TabsTrigger
 									key={item.id}
 									value={item.id}
-									className="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold shadow-none bg-background text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+									className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold shadow-none bg-background text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
 								>
 									{item.shortLabel}
 								</TabsTrigger>
@@ -111,7 +111,7 @@ export function LandingInfoDialog({
 
 					<div
 						ref={scrollContainerRef}
-						className="landing-dialog-scroll flex-1 min-h-0 overflow-y-auto text-sm leading-relaxed text-foreground/80"
+						className="landing-dialog-scroll flex-1 min-h-0 overflow-y-auto text-sm sm:text-base leading-relaxed text-foreground/90"
 					>
 						<div className="p-5 sm:p-6">
 							<TabsContent value="raporteaza" className="space-y-4">
@@ -130,7 +130,7 @@ export function LandingInfoDialog({
 										{m.landing_modal_report_steps_title()}
 									</h3>
 									<ol className="space-y-2.5">
-										<li className="rounded-2xl bg-background border border-border p-3.5 flex items-start gap-3">
+										<li className="border-b border-brand-ochre/30 pb-3.5 flex items-start gap-3">
 											<span
 												aria-hidden="true"
 												className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
@@ -139,7 +139,7 @@ export function LandingInfoDialog({
 											</span>
 											<span>{m.landing_modal_report_step1()}</span>
 										</li>
-										<li className="rounded-2xl bg-background border border-border p-3.5 flex items-start gap-3">
+										<li className="border-b border-brand-ochre/30 pb-3.5 flex items-start gap-3">
 											<span
 												aria-hidden="true"
 												className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
@@ -154,7 +154,7 @@ export function LandingInfoDialog({
 												.
 											</span>
 										</li>
-										<li className="rounded-2xl bg-background border border-border p-3.5 flex items-start gap-3">
+										<li className="border-b border-brand-ochre/30 pb-3.5 flex items-start gap-3">
 											<span
 												aria-hidden="true"
 												className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
@@ -205,7 +205,7 @@ export function LandingInfoDialog({
 													href={item.href}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="flex items-center justify-between gap-3 rounded-2xl bg-background border border-border hover:border-ring px-4 py-3 text-sm font-bold text-foreground transition-colors"
+													className="flex items-center justify-between gap-3 border-b border-brand-ochre/30 hover:bg-brand-cream px-2 py-3.5 text-sm font-bold text-foreground transition-colors"
 												>
 													<span className="flex items-center gap-2.5">
 														<Icon
@@ -242,7 +242,7 @@ export function LandingInfoDialog({
 				</Tabs>
 
 				{/* Dialog Footer */}
-				<DialogFooter className="px-5 py-3.5 sm:px-6 border-t border-border bg-sidebar flex-row items-center justify-between sm:justify-between gap-3 shrink-0">
+				<DialogFooter className="px-5 py-3.5 sm:px-6 border-t border-brand-gold/40 bg-brand-cream flex-row items-center justify-between sm:justify-between gap-3 shrink-0">
 					<span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
 						<AlertTriangle
 							className="w-3.5 h-3.5 shrink-0"

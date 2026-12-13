@@ -1,7 +1,7 @@
-import { Download } from "lucide-react";
+import { Check, Download } from "lucide-react";
+import comparingLabels from "#/assets/comparing-labels.webp";
 import { INSTAGRAM_URL } from "#/components/landing/landing-data";
 import { Button } from "#/components/ui/button";
-import { Card } from "#/components/ui/card";
 import { InstagramIcon } from "#/components/ui/social-icons";
 import { usePwaInstall } from "#/lib/pwa-install";
 import { m } from "#/paraglide/messages.js";
@@ -31,22 +31,39 @@ export function FounderStorySection() {
 		<section
 			id="de-ce"
 			aria-labelledby="founder-story-heading"
-			className="scroll-mt-20 max-w-5xl mx-auto px-4 md:px-6 py-16 md:py-22 space-y-14"
+			className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-8 py-16 md:py-24 space-y-16"
 		>
-			<div className="max-w-3xl mx-auto text-center space-y-5">
-				<h2
-					id="founder-story-heading"
-					className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground text-balance"
-				>
-					{m.landing_story_title()}
-				</h2>
-				<p className="text-base sm:text-lg leading-relaxed text-foreground/80 text-pretty">
-					{m.landing_story_body()}
-				</p>
+			<div className="grid lg:grid-cols-[1.1fr_1fr] items-center gap-8 lg:gap-16">
+				<div className="space-y-5">
+					<h2
+						id="founder-story-heading"
+						className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground text-balance"
+					>
+						{m.landing_story_title()}
+					</h2>
+					<span
+						aria-hidden="true"
+						className="block font-display text-brand-ochre text-8xl h-9"
+					>
+						“
+					</span>
+					<p className="text-base sm:text-lg leading-relaxed text-foreground/80 text-pretty">
+						{m.landing_story_body()}
+					</p>
+				</div>
+				<img
+					src={comparingLabels}
+					width={1000}
+					height={800}
+					alt=""
+					loading="lazy"
+					decoding="async"
+					className="w-full max-w-lg mx-auto rounded-3xl"
+				/>
 			</div>
 
-			<div className="rounded-3xl md:rounded-4xl bg-brand-cream border border-border/60 px-6 py-10 sm:px-10 sm:py-14 flex flex-col items-center text-center gap-8">
-				<div className="max-w-2xl space-y-3.5">
+			<div className="border-t border-brand-gold/60 pt-14 grid lg:grid-cols-2 gap-8 lg:gap-x-16 items-center">
+				<div className="space-y-3.5">
 					<h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground text-balance">
 						{m.landing_organic_title()}
 					</h3>
@@ -58,23 +75,26 @@ export function FounderStorySection() {
 					</p>
 				</div>
 
-				<div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+				<ul className="lg:row-span-2 bg-brand-cream px-6 sm:px-9 py-3 divide-y divide-dashed divide-brand-ochre/50 border-y-2 border-brand-gold shadow-card lg:rotate-1">
 					{actionCards.map((card) => (
-						<Card
-							key={card.id}
-							className="rounded-2xl bg-card border-border p-6 gap-2 shadow-none"
-						>
-							<h4 className="text-lg font-bold text-foreground">
-								{card.title}
-							</h4>
-							<p className="text-sm sm:text-[15px] text-foreground/80 leading-relaxed">
-								{card.description}
-							</p>
-						</Card>
+						<li key={card.id} className="flex gap-4 py-6">
+							<Check
+								aria-hidden="true"
+								className="shrink-0 size-7 border border-brand-ochre rounded-md p-1 text-primary"
+							/>
+							<div>
+								<h4 className="text-lg font-bold text-foreground">
+									{card.title}
+								</h4>
+								<p className="text-sm sm:text-[15px] text-foreground/80 leading-relaxed">
+									{card.description}
+								</p>
+							</div>
+						</li>
 					))}
-				</div>
+				</ul>
 
-				<div className="flex flex-wrap items-center justify-center gap-3.5">
+				<div className="flex flex-wrap items-center gap-3.5">
 					{canInstall && (
 						<Button
 							type="button"

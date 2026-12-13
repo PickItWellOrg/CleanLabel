@@ -116,26 +116,46 @@ function CookiesPage() {
 				title={m.cookies_s2_title()}
 			>
 				<p className="text-pretty">{m.cookies_s2_body()}</p>
-				<div className="overflow-x-auto rounded-2xl border border-border bg-background">
+				<dl className="sm:hidden divide-y divide-brand-gold/40 rounded-xl border border-brand-gold/40">
+					{functionalCookies.map((cookie) => (
+						<div key={cookie.name} className="space-y-1 px-4 py-4 text-sm">
+							<dt className="text-xs font-bold text-brand-link">
+								{m.cookies_table_col_name()}
+							</dt>
+							<dd className="font-mono font-semibold break-all">
+								{cookie.name}
+							</dd>
+							<dt className="text-xs font-bold pt-2 text-brand-link">
+								{m.cookies_table_col_purpose()}
+							</dt>
+							<dd>{cookie.purpose}</dd>
+							<dt className="text-xs font-bold pt-2 text-brand-link">
+								{m.cookies_table_col_duration()}
+							</dt>
+							<dd>{cookie.duration}</dd>
+						</div>
+					))}
+				</dl>
+				<div className="hidden sm:block overflow-x-auto rounded-2xl border border-border bg-background">
 					<table className="w-full border-collapse text-left text-sm">
 						<caption className="sr-only">{m.cookies_table_caption()}</caption>
 						<thead>
-							<tr className="border-b border-border bg-sidebar">
+							<tr className="border-b">
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
+									className="px-4 py-3 font-extrabold tracking-tight text-foreground"
 								>
 									{m.cookies_table_col_name()}
 								</th>
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
+									className="px-4 py-3 font-extrabold tracking-tight text-foreground"
 								>
 									{m.cookies_table_col_purpose()}
 								</th>
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
+									className="px-4 py-3 font-extrabold tracking-tight text-foreground"
 								>
 									{m.cookies_table_col_duration()}
 								</th>
@@ -144,13 +164,13 @@ function CookiesPage() {
 						<tbody className="divide-y divide-border">
 							{functionalCookies.map((cookie) => (
 								<tr key={cookie.name}>
-									<td className="px-4 py-3.5 align-top font-mono text-xs font-semibold text-foreground">
+									<td className="px-4 py-4 align-top font-mono text-xs font-semibold text-foreground">
 										{cookie.name}
 									</td>
-									<td className="px-4 py-3.5 align-top text-pretty">
+									<td className="px-4 py-4 align-top text-pretty">
 										{cookie.purpose}
 									</td>
-									<td className="px-4 py-3.5 align-top whitespace-nowrap text-xs font-medium text-foreground">
+									<td className="px-4 py-4 align-top text-xs font-medium text-foreground">
 										{cookie.duration}
 									</td>
 								</tr>

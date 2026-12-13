@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Calendar, ChevronDown } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+import { DocumentArt } from "#/components/landing/document-art";
 import {
 	getLegalLastUpdatedDate,
 	type InfoModalTopic,
@@ -10,7 +11,6 @@ import {
 import { LandingFooter } from "#/components/landing/landing-footer";
 import { LandingHeader } from "#/components/landing/landing-header";
 import { LandingInfoDialog } from "#/components/landing/landing-info-dialog";
-import { Badge } from "#/components/ui/badge";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -55,7 +55,7 @@ interface LandingLegalLayoutProps {
 }
 
 /**
- * Shared botanical-styled document shell for public legal/methodology pages
+ * Shared document shell for public legal/methodology pages
  * linked from the PickItWell landing page.
  */
 export function LandingLegalLayout({
@@ -74,6 +74,31 @@ export function LandingLegalLayout({
 }: LandingLegalLayoutProps) {
 	const headingId = useId();
 	const lastUpdatedDate = getLegalLastUpdatedDate();
+	const [activeId, setActiveId] = useState(tocItems[0]?.id);
+	useEffect(() => {
+		const sections = tocItems
+			.map(({ id }) => document.getElementById(id))
+			.reverse();
+		function updateActiveSection() {
+			// Match the section's 6rem anchor offset, allowing for scroll rounding.
+			const atBottom =
+				window.innerHeight + window.scrollY >=
+				document.documentElement.scrollHeight - 2;
+			const current = atBottom
+				? sections[0]
+				: sections.find(
+						(section) => section && section.getBoundingClientRect().top <= 100,
+					);
+			setActiveId(current?.id ?? tocItems[0]?.id);
+		}
+		updateActiveSection();
+		window.addEventListener("scroll", updateActiveSection, { passive: true });
+		window.addEventListener("resize", updateActiveSection);
+		return () => {
+			window.removeEventListener("scroll", updateActiveSection);
+			window.removeEventListener("resize", updateActiveSection);
+		};
+	}, [tocItems]);
 	const { isStandalone } = usePwaInstall();
 
 	const fromProfile = from === "profile";
@@ -107,9 +132,9 @@ export function LandingLegalLayout({
 			{/* Forest Green Document Hero */}
 			<section
 				aria-labelledby={headingId}
-				className="bg-brand-forest text-brand-forest-foreground rounded-b-3xl md:rounded-b-[2.5rem] shadow-hero"
+				className="bg-brand-forest text-brand-forest-foreground border-b-2 border-brand-gold"
 			>
-				<div className="max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-9 sm:pt-8 sm:pb-12 space-y-5">
+				<div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-9 sm:pb-10 space-y-5">
 					<Breadcrumb aria-label={m.legal_breadcrumb_aria()}>
 						<BreadcrumbList className="text-xs sm:text-sm text-brand-forest-foreground/80">
 							<BreadcrumbItem>
@@ -137,48 +162,51 @@ export function LandingLegalLayout({
 						</BreadcrumbList>
 					</Breadcrumb>
 
-					<div className="space-y-3 max-w-3xl">
-						<Badge
-							variant="outline"
-							className="max-w-full whitespace-normal rounded-full bg-brand-forest-foreground/12 border-brand-forest-foreground/22 px-3.5 py-1 text-xs font-semibold text-brand-forest-foreground"
-						>
-							{badgeLabel}
-						</Badge>
-						<h1
-							id={headingId}
-							className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight leading-tight text-brand-forest-foreground text-balance"
-						>
-							{title}
-						</h1>
-						<p className="max-w-[65ch] text-sm sm:text-base text-brand-forest-foreground/88 font-medium leading-relaxed text-pretty">
+					<div className="grid grid-cols-[1fr_auto] items-center gap-x-3 sm:gap-x-8 gap-y-3">
+						<div className="min-w-0 space-y-2">
+							<p className="font-bold text-brand-gold text-xs tracking-widest uppercase">
+								{badgeLabel}
+							</p>
+							<h1
+								id={headingId}
+								className="font-display text-[clamp(1.45rem,6.6vw,2.4rem)] md:text-5xl lg:text-[3.5rem] font-semibold tracking-tight leading-[1.08] text-balance [overflow-wrap:anywhere]"
+							>
+								{title}
+							</h1>
+						</div>
+						<div className="sm:row-span-3">
+							<DocumentArt path={currentPath} />
+						</div>
+						<p className="max-sm:col-span-2 max-w-[63ch] text-base sm:text-lg text-brand-forest-foreground/90 leading-relaxed text-pretty">
 							{subtitle}
 						</p>
-					</div>
+						<div className="max-sm:col-span-2 flex flex-wrap items-center gap-4 pt-2">
+							<div className="flex items-center gap-2 text-sm text-brand-forest-foreground">
+								<Calendar
+									className="size-3.5 text-brand-gold shrink-0"
+									aria-hidden="true"
+								/>
+								<span>
+									{m.legal_last_updated()}{" "}
+									<time dateTime={LEGAL_LAST_UPDATED_ISO}>
+										{lastUpdatedDate}
+									</time>
+								</span>
+							</div>
 
-					<div className="flex flex-wrap items-center gap-3 pt-1">
-						<Badge
-							variant="outline"
-							className="max-w-full whitespace-normal gap-2 rounded-full bg-brand-forest-foreground/10 border-brand-forest-foreground/20 px-3.5 py-1.5 text-xs font-semibold text-brand-forest-foreground"
-						>
-							<Calendar
-								className="size-3.5 text-brand-gold shrink-0"
-								aria-hidden="true"
-							/>
-							<span>
-								{m.legal_last_updated()}{" "}
-								<time dateTime={LEGAL_LAST_UPDATED_ISO}>{lastUpdatedDate}</time>
-							</span>
-						</Badge>
-
-						<Button
-							asChild
-							className="h-auto min-h-9 gap-1.5 rounded-full bg-brand-gold hover:bg-brand-gold/90 text-brand-gold-foreground px-4 py-1.5 text-xs font-extrabold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
-						>
-							<Link to={companionLink.to} search={companionSearch}>
-								<span>{companionLink.label}</span>
-								<ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
-							</Link>
-						</Button>
+							<Button
+								asChild
+								className="h-auto min-h-9 gap-1.5 rounded-full bg-brand-gold hover:bg-brand-gold/90 text-brand-gold-foreground px-4 py-1.5 text-xs font-extrabold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
+							>
+								<Link to={companionLink.to} search={companionSearch}>
+									<span>{companionLink.label}</span>
+									<ArrowRight
+										className="size-3.5 shrink-0"
+										aria-hidden="true"
+									/>
+								</Link>
+							</Button>
+						</div>
 					</div>
 				</div>
 			</section>
@@ -186,12 +214,12 @@ export function LandingLegalLayout({
 			{/* Main Content + Table of Contents */}
 			<main
 				id="main-content"
-				className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-8 sm:py-10 md:py-14"
+				className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 md:py-14 scroll-mt-20"
 			>
-				<div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+				<div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-16 items-start">
 					{/* Mobile Collapsible Table of Contents */}
 					<div className="lg:hidden">
-						<Card className="rounded-2xl bg-card border-border py-0 gap-0 overflow-hidden shadow-card">
+						<Card className="rounded-xl bg-brand-cream border-brand-gold/55 py-0 gap-0 overflow-hidden shadow-none">
 							<Collapsible>
 								<CollapsibleTrigger asChild>
 									<Button
@@ -213,7 +241,7 @@ export function LandingLegalLayout({
 										aria-label={m.legal_toc_mobile_aria()}
 										className="px-4 pb-4 pt-2 border-t border-border"
 									>
-										<TocLinksList items={tocItems} />
+										<TocLinksList items={tocItems} activeId={activeId} />
 									</nav>
 								</CollapsibleContent>
 							</Collapsible>
@@ -221,17 +249,17 @@ export function LandingLegalLayout({
 					</div>
 
 					{/* Desktop Sticky Sidebar */}
-					<aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-						<Card className="rounded-3xl bg-card border-border p-5 gap-3 shadow-card">
-							<h2 className="text-sm font-extrabold tracking-tight text-foreground text-balance">
+					<aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto space-y-6 p-1">
+						<Card className="rounded-none bg-transparent border-none p-0 gap-4 shadow-none">
+							<h2 className="text-2xl font-display font-semibold text-foreground text-balance">
 								{m.legal_toc_title()}
 							</h2>
 							<nav aria-label={m.legal_toc_aria()}>
-								<TocLinksList items={tocItems} />
+								<TocLinksList items={tocItems} activeId={activeId} />
 							</nav>
 						</Card>
 
-						<Card className="rounded-3xl bg-brand-cream border-border p-5 gap-3 shadow-card">
+						<Card className="rounded-lg bg-brand-cream border-brand-gold/50 p-5 gap-4 shadow-none">
 							<div className="space-y-1.5">
 								<p className="text-sm font-extrabold text-foreground">
 									{companionLink.label}
@@ -273,35 +301,30 @@ export function LandingLegalLayout({
 					</aside>
 
 					{/* Main Legal Article */}
-					<div className="lg:col-span-8 space-y-6 min-w-0">
-						<Card
-							asChild
-							className="gap-0 rounded-3xl bg-card border-border shadow-card p-5 sm:p-8 md:p-10"
-						>
-							<article>
-								<div className="divide-y divide-border">{children}</div>
+					<div className="lg:col-span-8 space-y-7 min-w-0 w-full max-w-[70ch] mx-auto">
+						<article className="public-document">
+							<div className="divide-y divide-brand-ochre/30">{children}</div>
 
-								<div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
-									<p className="text-pretty">
-										{m.legal_last_updated()}{" "}
-										<time
-											dateTime={LEGAL_LAST_UPDATED_ISO}
-											className="font-semibold text-foreground"
-										>
-											{lastUpdatedDate}
-										</time>
-									</p>
-									<Button
-										type="button"
-										variant="link"
-										onClick={() => onSelectModalTopic("contact")}
-										className="h-auto p-0 justify-start sm:justify-end whitespace-normal text-xs font-bold text-brand-link hover:underline underline-offset-4 text-left sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+							<div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
+								<p className="text-pretty">
+									{m.legal_last_updated()}{" "}
+									<time
+										dateTime={LEGAL_LAST_UPDATED_ISO}
+										className="font-semibold text-foreground"
 									>
-										{m.legal_question_contact()}
-									</Button>
-								</div>
-							</article>
-						</Card>
+										{lastUpdatedDate}
+									</time>
+								</p>
+								<Button
+									type="button"
+									variant="link"
+									onClick={() => onSelectModalTopic("contact")}
+									className="h-auto p-0 justify-start sm:justify-end whitespace-normal text-xs font-bold text-brand-link hover:underline underline-offset-4 text-left sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+								>
+									{m.legal_question_contact()}
+								</Button>
+							</div>
+						</article>
 
 						<div className="flex flex-wrap items-center justify-between gap-3">
 							<Button
@@ -349,16 +372,23 @@ export function LandingLegalLayout({
 	);
 }
 
-function TocLinksList({ items }: { items: readonly LegalSectionTocItem[] }) {
+function TocLinksList({
+	items,
+	activeId,
+}: {
+	items: readonly LegalSectionTocItem[];
+	activeId?: string;
+}) {
 	return (
 		<ol className="space-y-1">
 			{items.map((item) => (
 				<li key={item.id}>
 					<a
 						href={`#${item.id}`}
-						className="flex items-start gap-2.5 min-h-9 rounded-xl px-2.5 py-2 text-xs sm:text-[13px] font-semibold text-foreground/80 hover:bg-secondary/75 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						aria-current={activeId === item.id ? "location" : undefined}
+						className="flex items-start gap-3 min-h-10 border-l-2 border-transparent aria-[current=location]:border-brand-ochre aria-[current=location]:bg-brand-cream aria-[current=location]:text-primary aria-[current=location]:font-extrabold px-3 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-secondary/75 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 					>
-						<span className="tabular-nums font-bold text-brand-ochre shrink-0">
+						<span className="tabular-nums font-bold text-primary shrink-0 min-w-5">
 							{item.number}.
 						</span>
 						<span className="text-pretty leading-snug">{item.title}</span>
@@ -389,24 +419,16 @@ export function LegalSection({
 		<section
 			id={id}
 			aria-labelledby={headingId}
-			className="scroll-mt-24 py-6 first:pt-0 last:pb-0 space-y-3"
+			className="scroll-mt-24 py-8 first:pt-0 last:pb-0 space-y-4"
 		>
-			<div className="flex items-start gap-3">
-				<span
-					aria-hidden="true"
-					className="inline-flex min-w-7 min-h-7 px-2 rounded-full bg-brand-cream border border-brand-ochre/45 text-xs font-extrabold tabular-nums text-brand-ochre items-center justify-center shrink-0 mt-0.5"
-				>
-					{number}
-				</span>
-				<h2
-					id={headingId}
-					className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground text-balance"
-				>
-					{number}. {title}
-				</h2>
-			</div>
-
-			<div className="max-w-[68ch] space-y-3 text-sm sm:text-[15px] leading-relaxed text-foreground/80 break-words sm:pl-10">
+			<h2
+				id={headingId}
+				className="flex gap-3 text-xl sm:text-2xl font-display font-semibold tracking-tight text-foreground text-balance"
+			>
+				<span className="shrink-0 text-brand-link tabular-nums">{number}.</span>{" "}
+				{title}
+			</h2>
+			<div className="space-y-4 text-base leading-[1.8] text-foreground/90 break-words">
 				{children}
 			</div>
 		</section>

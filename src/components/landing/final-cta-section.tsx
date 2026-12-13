@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
+import { ClosingArtwork } from "#/components/landing/grocery-art";
 import { Button } from "#/components/ui/button";
 import { usePwaInstall } from "#/lib/pwa-install";
 import { m } from "#/paraglide/messages.js";
@@ -14,9 +15,10 @@ export function FinalCtaSection({ isSignedIn }: { isSignedIn: boolean }) {
 	return (
 		<section
 			aria-labelledby="final-cta-heading"
-			className="max-w-6xl mx-auto px-4 md:px-6 pb-16 md:pb-24"
+			className="relative overflow-hidden bg-brand-forest text-brand-forest-foreground"
 		>
-			<div className="rounded-3xl md:rounded-[2.25rem] bg-brand-forest text-brand-forest-foreground shadow-hero px-6 py-12 sm:px-10 sm:py-16 flex flex-col items-center text-center gap-5">
+			<div className="max-w-xl lg:w-[52%] mx-auto px-5 py-14 sm:py-20 flex flex-col items-center text-center gap-5">
+				<ClosingArtwork />
 				<h2
 					id="final-cta-heading"
 					className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-brand-forest-foreground text-balance"

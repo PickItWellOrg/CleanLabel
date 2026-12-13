@@ -173,16 +173,16 @@ function MetodologiePage() {
 							{m.methodology_table_caption()}
 						</caption>
 						<thead>
-							<tr className="border-b border-border bg-sidebar">
+							<tr className="border-b">
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
+									className="px-4 py-3 font-extrabold tracking-tight text-foreground"
 								>
 									{m.methodology_table_col_level()}
 								</th>
 								<th
 									scope="col"
-									className="px-4 py-3 text-xs font-extrabold tracking-tight text-foreground"
+									className="px-4 py-3 font-extrabold tracking-tight text-foreground"
 								>
 									{m.methodology_table_col_count()}
 								</th>
@@ -191,10 +191,10 @@ function MetodologiePage() {
 						<tbody className="divide-y divide-border">
 							{classificationLevels.map((tier) => (
 								<tr key={tier.score}>
-									<td className="px-4 py-3.5 align-middle">
+									<td className="px-4 py-4 align-middle">
 										<ScoreBadge score={tier.score} size="sm" />
 									</td>
-									<td className="px-4 py-3.5 align-middle font-medium text-foreground">
+									<td className="px-4 py-4 align-middle font-medium text-foreground">
 										{tier.description}
 									</td>
 								</tr>

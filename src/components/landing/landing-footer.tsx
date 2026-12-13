@@ -36,13 +36,13 @@ export function LandingFooter({
 		"inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold";
 	const brandContent = <BrandLogo surface="dark" size="lg" loading="lazy" />;
 	const exploreLinkClassName =
-		"inline-flex items-center py-1 text-brand-forest-foreground/85 hover:text-brand-forest-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
+		"inline-flex items-center py-1 text-brand-forest-foreground/85 hover:text-brand-gold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
 	const legalLinkClassName =
-		"inline-flex items-center py-1 text-left text-brand-forest-foreground/85 hover:text-brand-forest-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
+		"inline-flex items-center py-1 text-left text-brand-forest-foreground/85 hover:text-brand-gold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold rounded-sm";
 
 	return (
-		<footer className="bg-brand-forest text-brand-forest-foreground border-t border-brand-forest-foreground/10">
-			<div className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+		<footer className="bg-brand-forest text-brand-forest-foreground border-t border-brand-gold/35">
+			<div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 md:py-16">
 				<div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10">
 					{/* Column 1 – PickItWell */}
 					<div className="md:col-span-5 space-y-4">
@@ -88,7 +88,7 @@ export function LandingFooter({
 
 					{/* Column 2 – Explore */}
 					<div className="md:col-span-3 space-y-3">
-						<h2 className="text-xs font-bold uppercase tracking-wider text-brand-forest-foreground/65">
+						<h2 className="text-xl font-display font-semibold text-brand-gold">
 							{m.landing_footer_explore_heading()}
 						</h2>
 						<ul className="space-y-2 text-sm font-semibold">
@@ -123,7 +123,7 @@ export function LandingFooter({
 
 					{/* Column 3 – Support & Legal */}
 					<div className="md:col-span-4 space-y-3">
-						<h2 className="text-xs font-bold uppercase tracking-wider text-brand-forest-foreground/65">
+						<h2 className="text-xl font-display font-semibold text-brand-gold">
 							{m.landing_footer_support_heading()}
 						</h2>
 						<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5 text-sm font-semibold">
@@ -157,7 +157,7 @@ export function LandingFooter({
 					</div>
 				</div>
 
-				<Separator className="mt-10 mb-6 bg-brand-forest-foreground/12" />
+				<Separator className="mt-10 mb-6 bg-brand-gold/30" />
 
 				{/* TODO: Add/replace with client legal entity details once provided:
 				© 2026 [denumirea firmei], CUI [număr], [sediul], [e-mail]. Toate drepturile rezervate. */}

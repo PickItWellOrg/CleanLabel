@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
-import { HeroPhoneDemo } from "#/components/landing/hero-phone-demo";
+import { LabelIllustration } from "#/components/landing/label-illustration";
 import { Button } from "#/components/ui/button";
 import { usePwaInstall } from "#/lib/pwa-install";
 import { m } from "#/paraglide/messages.js";
@@ -23,25 +23,27 @@ export function HeroSection({
 	return (
 		<section
 			aria-labelledby={heroHeadingId}
-			className="bg-brand-forest text-brand-forest-foreground"
+			className="label-hero bg-brand-forest text-brand-forest-foreground"
 		>
-			<div className="max-w-6xl mx-auto px-4 md:px-6 pt-10 pb-14 sm:pt-14 sm:pb-18 lg:py-20">
-				<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12">
+			<div className="label-stage max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-9 lg:py-14">
+				<div className="grid items-center lg:grid-cols-[46fr_54fr] gap-3 sm:gap-6 lg:gap-0">
 					{/* Left Column: Copy + CTAs */}
-					<div className="lg:mt-20 lg:col-span-6 space-y-5">
+					<div className="mx-auto lg:mx-0 max-w-xl space-y-5 lg:space-y-7">
 						<p
 							lang="en"
-							className="font-display text-[2.5rem] sm:text-5xl lg:text-[3.65rem] font-bold tracking-tight leading-[1.04] text-brand-forest-foreground text-balance"
+							className="font-display text-[clamp(2.55rem,12.5vw,5.25rem)] lg:text-[clamp(4rem,6.45vw,5.25rem)] font-semibold tracking-[-0.035em] [word-spacing:0.095em] [font-optical-sizing:none] leading-[1.02]"
 						>
 							{m.landing_hero_slogan_line1()}
 							<br />
-							{m.landing_hero_slogan_line2()}
+							<span className="text-brand-gold">
+								{m.landing_hero_slogan_line2()}
+							</span>
 						</p>
 
 						<h1
 							id={heroHeadingId}
 							tabIndex={-1}
-							className="text-xl sm:text-2xl font-medium leading-snug text-white max-w-xl text-pretty outline-none"
+							className="text-lg sm:text-2xl font-semibold leading-snug max-w-lg text-pretty outline-none"
 						>
 							{m.landing_hero_subtitle()}
 						</h1>
@@ -50,7 +52,7 @@ export function HeroSection({
 							{m.landing_hero_body()}
 						</p>
 
-						<div className="pt-2">
+						<div className="pt-1">
 							<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
 								<Button
 									asChild
@@ -60,7 +62,7 @@ export function HeroSection({
 								</Button>
 
 								<div
-									className="pwa-install-slot w-full sm:w-auto"
+									className="pwa-install-slot max-sm:data-[visible=false]:hidden w-full sm:w-auto"
 									data-visible={canInstall ? "true" : "false"}
 									aria-hidden={!canInstall}
 									inert={!canInstall || undefined}
@@ -85,10 +87,7 @@ export function HeroSection({
 						</div>
 					</div>
 
-					{/* Right Column: Interactive Phone Walkthrough */}
-					<div className="lg:col-span-6">
-						<HeroPhoneDemo />
-					</div>
+					<LabelIllustration />
 				</div>
 			</div>
 		</section>

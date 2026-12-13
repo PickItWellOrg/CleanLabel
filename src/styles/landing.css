@@ -1,0 +1,233 @@
+@property --jar-turn {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@layer components {
+	.label-hero {
+		background-image: radial-gradient(
+			ellipse at 74% 40%,
+			color-mix(in srgb, var(--brand-gold) 9%, transparent),
+			transparent 49%
+		);
+	}
+	.label-art {
+		container-type: inline-size;
+		max-width: 36rem;
+	}
+	.jar-static-extra {
+		display: block;
+	}
+	.jar-guides,
+	.jar-discovery {
+		display: none;
+	}
+	.jar-discovery {
+		font-size: clamp(0.65rem, 3cqw, 1.125rem);
+	}
+	.jar-vessel[data-projected] [data-paper] text {
+		visibility: hidden;
+	}
+	/* A static, fully labelled jar is the baseline. Only reserve scroll
+	   distance when the browser can drive the entire illustration. */
+	@supports (animation-timeline: view()) and
+		(animation-range: 0% 100%) and
+		(view-timeline: --jar block) {
+		@media (scripting: enabled) and (
+				prefers-reduced-motion: no-preference
+			) and ((width < 64rem) or (min-height: 42rem)) {
+			.label-art {
+				view-timeline: --jar block;
+				--jar-range: cover 38% cover 58%;
+			}
+			.jar-static-extra {
+				display: none;
+			}
+			@media (min-width: 32rem) {
+				.jar-static {
+					display: none;
+				}
+			}
+			.jar-static {
+				animation-name: jar-discover;
+			}
+			.jar-discovery,
+			.jar-guides {
+				display: block;
+			}
+			.jar-vessel {
+				animation-name: jar-turn;
+			}
+			.jar-foliage {
+				animation-name: jar-recede;
+			}
+			.jar-guides {
+				animation-name: jar-trace;
+				stroke-dasharray: 1;
+			}
+			.jar-guides circle {
+				stroke: none;
+			}
+			.jar-discovery {
+				animation-name: jar-discover;
+			}
+			.label-art
+				:is(
+					.jar-vessel,
+					.jar-foliage,
+					.jar-guides,
+					.jar-discovery,
+					.jar-static
+				) {
+				animation-duration: auto;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: --jar;
+				animation-range: var(--jar-range);
+			}
+		}
+
+		@media (scripting: enabled) and (min-width: 64rem) and (
+				min-height: 42rem
+			) and (prefers-reduced-motion: no-preference) {
+			.label-hero {
+				view-timeline: --jar block;
+				view-timeline-inset: 4rem 0;
+			}
+			.label-hero::after {
+				content: "";
+				display: block;
+				height: 62svh;
+			}
+			.label-stage {
+				position: sticky;
+				top: 4rem;
+				display: grid;
+				align-items: center;
+				min-height: calc(100svh - 4rem);
+			}
+			.label-stage::after {
+				content: "";
+				position: absolute;
+				bottom: 2rem;
+				left: 50%;
+				width: 1rem;
+				height: 1rem;
+				border: solid var(--brand-gold);
+				border-width: 0 2px 2px 0;
+				transform: translateX(-50%) rotate(45deg);
+			}
+			.label-art {
+				view-timeline: none;
+				--jar-range: contain 0% contain 100%;
+				max-width: 78svh;
+			}
+		}
+	}
+}
+
+@keyframes jar-turn {
+	0%,
+	5% {
+		--jar-turn: 0;
+	}
+	64%,
+	100% {
+		--jar-turn: 1;
+	}
+}
+@keyframes jar-recede {
+	0%,
+	30% {
+		opacity: 1;
+	}
+	65%,
+	100% {
+		opacity: 0.1;
+	}
+}
+@keyframes jar-trace {
+	0%,
+	60% {
+		stroke-dashoffset: 1;
+		opacity: 0;
+	}
+	65% {
+		opacity: 1;
+	}
+	83%,
+	100% {
+		stroke-dashoffset: 0;
+		opacity: 1;
+	}
+}
+@keyframes jar-discover {
+	0%,
+	76% {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	94%,
+	100% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@layer components {
+	@supports (animation-timeline: view()) and (animation-range: 0% 100%) {
+		@media (prefers-reduced-motion: no-preference) {
+			.closing-cart {
+				view-timeline: --closing block;
+			}
+			.closing-cart .cart-tick {
+				stroke-dasharray: 1;
+				animation: cart-draw auto ease-out both;
+				animation-timeline: --closing;
+				animation-range: entry 30% cover 30%;
+			}
+			.closing-cart .cart-rays {
+				animation: cart-shine auto ease-out both;
+				animation-timeline: --closing;
+				animation-range: cover 28% cover 40%;
+			}
+		}
+	}
+}
+@keyframes cart-draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes cart-shine {
+	from {
+		opacity: 0;
+		transform: translate(-10px, 8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@layer components {
+	.public-document table {
+		line-height: 1.65;
+	}
+	.public-document thead tr {
+		background: var(--brand-cream);
+		border-color: var(--brand-gold);
+	}
+
+	.public-document th {
+		font-size: 0.875rem;
+	}
+	.public-document td:first-child {
+		min-width: 7rem;
+		overflow-wrap: anywhere;
+	}
+}

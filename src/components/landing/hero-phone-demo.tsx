@@ -92,12 +92,10 @@ function ProductArtwork({
 	product,
 	iconClassName,
 	imgClassName,
-	fetchPriority,
 }: {
 	product: HeroDemoProduct;
 	iconClassName?: string;
 	imgClassName?: string;
-	fetchPriority?: "high" | "low" | "auto";
 }) {
 	if (product.imageUrl) {
 		return (
@@ -106,9 +104,8 @@ function ProductArtwork({
 				alt=""
 				width={320}
 				height={428}
-				loading="eager"
+				loading="lazy"
 				decoding="async"
-				fetchPriority={fetchPriority}
 				draggable={false}
 				className={cn(
 					"w-full h-full object-cover object-center select-none",
@@ -121,7 +118,7 @@ function ProductArtwork({
 	return (
 		<CategoryIcon
 			iconKey={product.categoryIconKey}
-			loading="eager"
+			loading="lazy"
 			className={iconClassName}
 		/>
 	);
@@ -129,7 +126,7 @@ function ProductArtwork({
 
 /**
  * Interactive, looping miniature PickItWell app walkthrough inside a phone bezel
- * for the landing page hero. Adapts automatically to Locale and Light/Dark theme.
+ * for the How it works section. Adapts automatically to Locale and Light/Dark theme.
  */
 export function HeroPhoneDemo() {
 	const { featuredProduct, secondaryProducts, quickCategories } =
@@ -310,7 +307,7 @@ export function HeroPhoneDemo() {
 			</figcaption>
 
 			{/* Phone Hardware Bezel */}
-			<div className="relative w-full rounded-[2.6rem] bg-neutral-950 p-2.5 shadow-2xl border border-brand-forest-foreground/22">
+			<div className="relative w-full rounded-[2.6rem] bg-neutral-950 p-2.5 shadow-hero border border-border">
 				{/* Decorative App Screen (excluded from AT & tab order; described by figcaption) */}
 				<div
 					aria-hidden="true"
@@ -395,7 +392,7 @@ export function HeroPhoneDemo() {
 													>
 														<CategoryIcon
 															iconKey={category.iconKey}
-															loading="eager"
+															loading="lazy"
 															className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-sm"
 														/>
 														<span className="text-[9px] font-semibold text-foreground line-clamp-1 leading-tight">
@@ -446,11 +443,6 @@ export function HeroPhoneDemo() {
 																<ProductArtwork
 																	product={item}
 																	iconClassName="w-8 h-8"
-																	fetchPriority={
-																		item.id === featuredProduct.id
-																			? "high"
-																			: undefined
-																	}
 																/>
 																<div className="absolute top-1 left-1 z-10">
 																	<ScoreBadge
@@ -616,7 +608,7 @@ export function HeroPhoneDemo() {
 															<span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border pl-1 pr-2.5 py-0.5 text-[10px] font-semibold text-foreground max-w-full">
 																<CategoryIcon
 																	iconKey={featuredProduct.categoryIconKey}
-																	loading="eager"
+																	loading="lazy"
 																	className="w-4 h-4 shrink-0"
 																/>
 																<span className="truncate">
@@ -828,12 +820,12 @@ export function HeroPhoneDemo() {
 							? m.landing_hero_demo_play()
 							: m.landing_hero_demo_pause()
 					}
-					className="absolute inset-2.5 z-40 rounded-[2rem] cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-forest-foreground"
+					className="absolute inset-2.5 z-40 rounded-[2rem] cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 				/>
 			</div>
 
 			{/* Minimal Chapter Progress & Play/Pause Controls */}
-			<fieldset className="mt-4 w-full border-0 p-0 m-0 min-w-0">
+			<fieldset className="mt-6 w-full border-0 p-0 m-0 min-w-0">
 				<legend className="sr-only">
 					{m.landing_hero_demo_controls_aria()}
 				</legend>
@@ -849,14 +841,12 @@ export function HeroPhoneDemo() {
 									type="button"
 									onClick={() => handleSelectChapter(chapter.index)}
 									aria-current={isActive ? "step" : undefined}
-									className="group min-h-11 py-1.5 px-1 flex flex-col justify-center gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground"
+									className="group min-h-11 py-1.5 px-1 flex flex-col justify-center gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 								>
 									<span
 										className={cn(
 											"block w-full h-1.5 rounded-full overflow-hidden transition-colors",
-											isActive && isPaused
-												? "bg-brand-forest-foreground/35"
-												: "bg-brand-forest-foreground/22",
+											isActive && isPaused ? "bg-primary/25" : "bg-primary/15",
 										)}
 									>
 										{isActive ? (
@@ -868,23 +858,23 @@ export function HeroPhoneDemo() {
 														"--demo-duration": `${demoState.chapterDurationMs}ms`,
 													} as React.CSSProperties
 												}
-												className="hero-demo-progress-bar block w-full h-full rounded-full bg-brand-gold"
+												className="hero-demo-progress-bar block w-full h-full rounded-full bg-brand-ochre"
 											/>
 										) : (
 											<span
 												className={cn(
 													"block w-full h-full rounded-full transition-colors",
-													isCompleted ? "bg-brand-gold/80" : "bg-transparent",
+													isCompleted ? "bg-brand-ochre" : "bg-transparent",
 												)}
 											/>
 										)}
 									</span>
 									<span
 										className={cn(
-											"text-[11px] font-semibold tracking-tight transition-colors",
+											"text-xs font-bold tracking-tight transition-colors",
 											isActive
-												? "text-brand-forest-foreground"
-												: "text-brand-forest-foreground/65 group-hover:text-brand-forest-foreground/90",
+												? "text-foreground"
+												: "text-muted-foreground group-hover:text-primary",
 										)}
 									>
 										{chapter.label}
@@ -905,10 +895,10 @@ export function HeroPhoneDemo() {
 								: m.landing_hero_demo_pause()
 						}
 						className={cn(
-							"min-w-11 min-h-11 rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest-foreground",
+							"min-w-11 min-h-11 rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 							isManuallyPaused
 								? "bg-brand-gold hover:bg-brand-gold/90 border-brand-gold text-brand-gold-foreground hover:text-brand-gold-foreground shadow-xs"
-								: "bg-brand-forest-foreground/10 hover:bg-brand-forest-foreground/18 border-brand-forest-foreground/25 text-brand-forest-foreground hover:text-brand-forest-foreground",
+								: "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground",
 						)}
 					>
 						{isManuallyPaused ? (
