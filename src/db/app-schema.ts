@@ -39,16 +39,26 @@ export const emailSuppressionReasonEnum = pgEnum("email_suppression_reason", [
 	"complained",
 ]);
 
-export const categories = pgTable("categories", {
-	id: text("id")
-		.primaryKey()
-		.$defaultFn(() => crypto.randomUUID()),
-	name: text("name").notNull(),
-	iconUrl: text("icon_url"),
-	parentId: text("parent_id").references((): any => categories.id, {
-		onDelete: "restrict",
-	}),
-});
+export const categories = pgTable(
+	"categories",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		name: text("name").notNull(),
+		iconUrl: text("icon_url"),
+		parentId: text("parent_id").references((): any => categories.id, {
+			onDelete: "restrict",
+		}),
+	},
+	(t) => [
+		index("categories_parent_id_idx").on(t.parentId),
+		index("categories_name_trgm_idx").using(
+			"gin",
+			sql`public.immutable_unaccent(${t.name}) gin_trgm_ops`,
+		),
+	],
+);
 
 export const stores = pgTable("stores", {
 	id: text("id")
@@ -58,31 +68,50 @@ export const stores = pgTable("stores", {
 	logoUrl: text("logo_url"),
 });
 
-export const products = pgTable("products", {
-	id: text("id")
-		.primaryKey()
-		.$defaultFn(() => crypto.randomUUID()),
-	barcode: text("barcode").unique(),
-	name: text("name").notNull(),
-	brand: text("brand").notNull(),
-	score: productScoreEnum("score").default("none").notNull(),
-	imageFrontUrl: text("image_front_url"),
-	imageBackUrl: text("image_back_url"),
-	rawIngredientsText: text("raw_ingredients_text"),
-	highlightedAdditives: jsonb("highlighted_additives").$type<string[]>(),
-	status: productStatusEnum("status").default("approved").notNull(),
-	offTags: jsonb("off_tags").$type<string[]>(),
-	isReviewed: boolean("is_reviewed").default(false).notNull(),
-	submittedById: text("submitted_by_id").references(() => user.id, {
-		onDelete: "set null",
-	}),
-	createdAt: timestamp("created_at").defaultNow().notNull(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => new Date())
-		.notNull(),
-	offIngredients: jsonb("off_ingredients").$type<string[]>(),
-});
+export const products = pgTable(
+	"products",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		barcode: text("barcode").unique(),
+		name: text("name").notNull(),
+		brand: text("brand").notNull(),
+		score: productScoreEnum("score").default("none").notNull(),
+		imageFrontUrl: text("image_front_url"),
+		imageBackUrl: text("image_back_url"),
+		rawIngredientsText: text("raw_ingredients_text"),
+		highlightedAdditives: jsonb("highlighted_additives").$type<string[]>(),
+		status: productStatusEnum("status").default("approved").notNull(),
+		offTags: jsonb("off_tags").$type<string[]>(),
+		isReviewed: boolean("is_reviewed").default(false).notNull(),
+		submittedById: text("submitted_by_id").references(() => user.id, {
+			onDelete: "set null",
+		}),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull(),
+		offIngredients: jsonb("off_ingredients").$type<string[]>(),
+	},
+	(t) => [
+		index("products_approved_created_id_idx")
+			.on(t.createdAt, t.id)
+			.where(sql`${t.status} = 'approved'`),
+		index("products_approved_score_created_id_idx")
+			.on(t.score, t.createdAt, t.id)
+			.where(sql`${t.status} = 'approved'`),
+		index("products_status_created_idx").on(t.status, t.createdAt),
+		index("products_submitted_by_id_idx")
+			.on(t.submittedById)
+			.where(sql`${t.submittedById} IS NOT NULL`),
+		index("products_search_trgm_idx").using(
+			"gin",
+			sql`public.immutable_unaccent(${t.name} || ' ' || ${t.brand} || ' ' || coalesce(${t.rawIngredientsText}, '')) gin_trgm_ops`,
+		),
+	],
+);
 
 export const ingredients = pgTable("ingredients", {
 	id: text("id")
@@ -153,7 +182,13 @@ export const productIngredients = pgTable(
 			.notNull()
 			.references(() => ingredients.id, { onDelete: "cascade" }),
 	},
-	(t) => [primaryKey({ columns: [t.productId, t.ingredientId] })],
+	(t) => [
+		primaryKey({ columns: [t.productId, t.ingredientId] }),
+		index("product_ingredients_ingredient_product_idx").on(
+			t.ingredientId,
+			t.productId,
+		),
+	],
 );
 
 export const productStores = pgTable(
@@ -166,7 +201,10 @@ export const productStores = pgTable(
 			.notNull()
 			.references(() => stores.id, { onDelete: "cascade" }),
 	},
-	(t) => [primaryKey({ columns: [t.productId, t.storeId] })],
+	(t) => [
+		primaryKey({ columns: [t.productId, t.storeId] }),
+		index("product_stores_store_product_idx").on(t.storeId, t.productId),
+	],
 );
 
 export const productCategories = pgTable(
@@ -179,31 +217,48 @@ export const productCategories = pgTable(
 			.notNull()
 			.references(() => categories.id, { onDelete: "restrict" }),
 	},
-	(t) => [primaryKey({ columns: [t.productId, t.categoryId] })],
+	(t) => [
+		primaryKey({ columns: [t.productId, t.categoryId] }),
+		index("product_categories_category_product_idx").on(
+			t.categoryId,
+			t.productId,
+		),
+	],
 );
 
-export const productStoreSubmissions = pgTable("product_store_submissions", {
-	id: text("id")
-		.primaryKey()
-		.$defaultFn(() => crypto.randomUUID()),
-	productId: text("product_id")
-		.notNull()
-		.references(() => products.id, { onDelete: "cascade" }),
-	storeId: text("store_id").references(() => stores.id, {
-		onDelete: "set null",
-	}),
-	otherStoreName: text("other_store_name"),
-	proofImageUrl: text("proof_image_url").notNull(),
-	submittedById: text("submitted_by_id")
-		.notNull()
-		.references(() => user.id, { onDelete: "cascade" }),
-	status: productStatusEnum("status").default("pending_review").notNull(),
-	createdAt: timestamp("created_at").defaultNow().notNull(),
-	reviewedAt: timestamp("reviewed_at"),
-	reviewedById: text("reviewed_by_id").references(() => user.id, {
-		onDelete: "set null",
-	}),
-});
+export const productStoreSubmissions = pgTable(
+	"product_store_submissions",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		productId: text("product_id")
+			.notNull()
+			.references(() => products.id, { onDelete: "cascade" }),
+		storeId: text("store_id").references(() => stores.id, {
+			onDelete: "set null",
+		}),
+		otherStoreName: text("other_store_name"),
+		proofImageUrl: text("proof_image_url").notNull(),
+		submittedById: text("submitted_by_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		status: productStatusEnum("status").default("pending_review").notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		reviewedAt: timestamp("reviewed_at"),
+		reviewedById: text("reviewed_by_id").references(() => user.id, {
+			onDelete: "set null",
+		}),
+	},
+	(t) => [
+		index("product_store_submissions_status_created_idx").on(
+			t.status,
+			t.createdAt,
+		),
+		index("product_store_submissions_product_id_idx").on(t.productId),
+		index("product_store_submissions_submitted_by_id_idx").on(t.submittedById),
+	],
+);
 
 export const productErrorReports = pgTable(
 	"product_error_reports",

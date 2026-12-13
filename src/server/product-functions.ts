@@ -66,50 +66,66 @@ export const addProduct = createServerFn({
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
-		const [newProduct] = await db
-			.insert(products)
-			.values({
-				barcode: data.barcode || undefined,
-				name: data.name,
-				brand: data.brand,
-				score: data.score,
-				status: data.status,
-				rawIngredientsText: data.rawIngredientsText || undefined,
-				...(highlightedAdditives !== undefined ? { highlightedAdditives } : {}),
-				imageFrontUrl: data.imageFrontUrl || undefined,
-				imageBackUrl: data.imageBackUrl || undefined,
-				submittedById: session.user.id,
-			})
-			.returning();
+		return await db.transaction(async (tx) => {
+			const [newProduct] = await tx
+				.insert(products)
+				.values({
+					barcode: data.barcode || undefined,
+					name: data.name,
+					brand: data.brand,
+					score: data.score,
+					status: data.status,
+					rawIngredientsText: data.rawIngredientsText || undefined,
+					...(highlightedAdditives !== undefined
+						? { highlightedAdditives }
+						: {}),
+					imageFrontUrl: data.imageFrontUrl || undefined,
+					imageBackUrl: data.imageBackUrl || undefined,
+					submittedById: session.user.id,
+				})
+				.returning();
 
-		if (data.storeIds && data.storeIds.length > 0) {
-			await db.insert(productStores).values(
-				data.storeIds.map((storeId) => ({
-					productId: newProduct.id,
-					storeId,
-				})),
-			);
-		}
+			const junctionInserts: Promise<unknown>[] = [];
 
-		if (data.categoryIds && data.categoryIds.length > 0) {
-			await db.insert(productCategories).values(
-				data.categoryIds.map((categoryId) => ({
-					productId: newProduct.id,
-					categoryId,
-				})),
-			);
-		}
+			if (data.storeIds && data.storeIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productStores).values(
+						data.storeIds.map((storeId) => ({
+							productId: newProduct.id,
+							storeId,
+						})),
+					),
+				);
+			}
 
-		if (data.ingredientIds && data.ingredientIds.length > 0) {
-			await db.insert(productIngredients).values(
-				data.ingredientIds.map((ingredientId) => ({
-					productId: newProduct.id,
-					ingredientId,
-				})),
-			);
-		}
+			if (data.categoryIds && data.categoryIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productCategories).values(
+						data.categoryIds.map((categoryId) => ({
+							productId: newProduct.id,
+							categoryId,
+						})),
+					),
+				);
+			}
 
-		return newProduct;
+			if (data.ingredientIds && data.ingredientIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productIngredients).values(
+						data.ingredientIds.map((ingredientId) => ({
+							productId: newProduct.id,
+							ingredientId,
+						})),
+					),
+				);
+			}
+
+			if (junctionInserts.length > 0) {
+				await Promise.all(junctionInserts);
+			}
+
+			return newProduct;
+		});
 	});
 
 const getProductsSchema = z.object({
@@ -323,69 +339,90 @@ export const updateProduct = createServerFn({
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
-		const [updatedProduct] = await db
-			.update(products)
-			.set({
-				barcode: data.barcode || undefined,
-				name: data.name,
-				brand: data.brand,
-				score: data.score,
-				status: data.status,
-				rawIngredientsText: data.rawIngredientsText || undefined,
-				...(highlightedAdditives !== undefined ? { highlightedAdditives } : {}),
-				...(data.imageFrontUrl !== undefined
-					? { imageFrontUrl: data.imageFrontUrl || null }
-					: {}),
-				...(data.imageBackUrl !== undefined
-					? { imageBackUrl: data.imageBackUrl || null }
-					: {}),
-			})
-			.where(eq(products.id, data.id))
-			.returning();
+		return await db.transaction(async (tx) => {
+			const [updatedProduct] = await tx
+				.update(products)
+				.set({
+					barcode: data.barcode || undefined,
+					name: data.name,
+					brand: data.brand,
+					score: data.score,
+					status: data.status,
+					rawIngredientsText: data.rawIngredientsText || undefined,
+					...(highlightedAdditives !== undefined
+						? { highlightedAdditives }
+						: {}),
+					...(data.imageFrontUrl !== undefined
+						? { imageFrontUrl: data.imageFrontUrl || null }
+						: {}),
+					...(data.imageBackUrl !== undefined
+						? { imageBackUrl: data.imageBackUrl || null }
+						: {}),
+				})
+				.where(eq(products.id, data.id))
+				.returning();
 
-		if (data.storeIds !== undefined) {
-			await db
-				.delete(productStores)
-				.where(eq(productStores.productId, data.id));
-			if (data.storeIds.length > 0) {
-				await db.insert(productStores).values(
-					data.storeIds.map((storeId) => ({
-						productId: data.id,
-						storeId,
-					})),
+			const junctionDeletes: Promise<unknown>[] = [];
+			if (data.storeIds !== undefined) {
+				junctionDeletes.push(
+					tx.delete(productStores).where(eq(productStores.productId, data.id)),
 				);
 			}
-		}
-
-		if (data.categoryIds !== undefined) {
-			await db
-				.delete(productCategories)
-				.where(eq(productCategories.productId, data.id));
-			if (data.categoryIds.length > 0) {
-				await db.insert(productCategories).values(
-					data.categoryIds.map((categoryId) => ({
-						productId: data.id,
-						categoryId,
-					})),
+			if (data.categoryIds !== undefined) {
+				junctionDeletes.push(
+					tx
+						.delete(productCategories)
+						.where(eq(productCategories.productId, data.id)),
 				);
 			}
-		}
-
-		if (data.ingredientIds !== undefined) {
-			await db
-				.delete(productIngredients)
-				.where(eq(productIngredients.productId, data.id));
-			if (data.ingredientIds.length > 0) {
-				await db.insert(productIngredients).values(
-					data.ingredientIds.map((ingredientId) => ({
-						productId: data.id,
-						ingredientId,
-					})),
+			if (data.ingredientIds !== undefined) {
+				junctionDeletes.push(
+					tx
+						.delete(productIngredients)
+						.where(eq(productIngredients.productId, data.id)),
 				);
 			}
-		}
+			if (junctionDeletes.length > 0) {
+				await Promise.all(junctionDeletes);
+			}
 
-		return updatedProduct;
+			const junctionInserts: Promise<unknown>[] = [];
+			if (data.storeIds !== undefined && data.storeIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productStores).values(
+						data.storeIds.map((storeId) => ({
+							productId: data.id,
+							storeId,
+						})),
+					),
+				);
+			}
+			if (data.categoryIds !== undefined && data.categoryIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productCategories).values(
+						data.categoryIds.map((categoryId) => ({
+							productId: data.id,
+							categoryId,
+						})),
+					),
+				);
+			}
+			if (data.ingredientIds !== undefined && data.ingredientIds.length > 0) {
+				junctionInserts.push(
+					tx.insert(productIngredients).values(
+						data.ingredientIds.map((ingredientId) => ({
+							productId: data.id,
+							ingredientId,
+						})),
+					),
+				);
+			}
+			if (junctionInserts.length > 0) {
+				await Promise.all(junctionInserts);
+			}
+
+			return updatedProduct;
+		});
 	});
 
 export const getProductDetailsById = createServerFn({
@@ -483,6 +520,7 @@ export const getProductAlternatives = createServerFn({
 			)
 			.where(
 				and(
+					eq(products.status, "approved"),
 					inArray(productCategories.categoryId, categoryIds),
 					ne(products.id, productId),
 				),

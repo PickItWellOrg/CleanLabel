@@ -8,7 +8,6 @@ import {
 	inArray,
 	isNotNull,
 	isNull,
-	or,
 	sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -22,6 +21,7 @@ import {
 	products,
 	unmappedOffTags,
 } from "#/db/app-schema";
+import { buildProductTextSearchCondition } from "#/db/search-helpers";
 import { adminMiddleware } from "./auth-functions";
 
 const getCategoriesSchema = z.object({
@@ -452,11 +452,7 @@ export const getActiveCategories = createServerFn({
 	)
 	.handler(async ({ data }) => {
 		const { q, storeId, score } = data;
-		const activeParentCategories = alias(
-			categories,
-			"active_parent_categories",
-		);
-		const topCategoryIdExpr = sql<string>`coalesce(${activeParentCategories.id}, ${categories.id})`;
+		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id})`;
 
 		const whereConditions = [eq(products.status, "approved")];
 
@@ -472,17 +468,7 @@ export const getActiveCategories = createServerFn({
 
 		const trimmedQ = q?.trim();
 		if (trimmedQ) {
-			const searchTerm = `%${trimmedQ}%`;
-			const searchCondition = or(
-				ilike(products.name, searchTerm),
-				ilike(products.brand, searchTerm),
-				ilike(categories.name, searchTerm),
-				ilike(activeParentCategories.name, searchTerm),
-				ilike(products.rawIngredientsText, searchTerm),
-			);
-			if (searchCondition) {
-				whereConditions.push(searchCondition);
-			}
+			whereConditions.push(buildProductTextSearchCondition(trimmedQ));
 		}
 
 		const whereClause = and(...whereConditions);
@@ -496,10 +482,6 @@ export const getActiveCategories = createServerFn({
 				.from(productCategories)
 				.innerJoin(products, eq(productCategories.productId, products.id))
 				.innerJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					activeParentCategories,
-					eq(categories.parentId, activeParentCategories.id),
-				)
 				.where(whereClause)
 				.groupBy(topCategoryIdExpr),
 			db
@@ -510,26 +492,13 @@ export const getActiveCategories = createServerFn({
 				.from(productCategories)
 				.innerJoin(products, eq(productCategories.productId, products.id))
 				.innerJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					activeParentCategories,
-					eq(categories.parentId, activeParentCategories.id),
-				)
 				.where(and(whereClause, isNotNull(categories.parentId)))
 				.groupBy(categories.id),
 			db
 				.select({
-					totalCount: sql<number>`count(distinct ${products.id})::int`,
+					totalCount: sql<number>`count(*)::int`,
 				})
 				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					activeParentCategories,
-					eq(categories.parentId, activeParentCategories.id),
-				)
 				.where(whereClause),
 		]);
 

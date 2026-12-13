@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { count, eq, sql } from "drizzle-orm";
+import { count, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import {
@@ -146,22 +146,40 @@ export const getAdminDashboardStats = createServerFn({
 	.middleware([adminMiddleware])
 	.handler(async (): Promise<AdminDashboardStats> => {
 		const [
-			metaResult,
+			scalarCountsResult,
 			userStatsResult,
 			activeStatsResult,
 			installStatsResult,
 			dailySeriesResult,
-			productScoreRows,
-			productStatusRows,
-			storesCountRows,
-			categoriesCountRows,
-			pendingSubmissionsRows,
-			openErrorReportsRows,
-			favoritesUsersResult,
-			excludedUsersResult,
+			productBreakdownRows,
 		] = await Promise.all([
-			db.execute(sql<{ as_of_date: string }>`
-			SELECT TO_CHAR((NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date, 'YYYY-MM-DD') AS as_of_date
+			db.execute(sql<{
+				as_of_date: string;
+				stores_total: string;
+				categories_total: string;
+				pending_store_submissions: string;
+				open_error_reports: string;
+				users_with_favorites: string;
+				users_with_excluded_ingredients: string;
+			}>`
+			SELECT
+				TO_CHAR((NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date, 'YYYY-MM-DD') AS as_of_date,
+				(SELECT COUNT(*) FROM ${stores}) AS stores_total,
+				(SELECT COUNT(*) FROM ${categories}) AS categories_total,
+				(SELECT COUNT(*) FROM ${productStoreSubmissions} WHERE status = 'pending_review') AS pending_store_submissions,
+				(SELECT COUNT(*) FROM ${productErrorReports} WHERE status = 'open') AS open_error_reports,
+				(
+					SELECT COUNT(DISTINCT f.user_id)
+					FROM ${userFavoriteProducts} f
+					INNER JOIN ${user} u ON u.id = f.user_id
+					WHERE u.role = 'client'
+				) AS users_with_favorites,
+				(
+					SELECT COUNT(DISTINCT e.user_id)
+					FROM ${userExcludedIngredients} e
+					INNER JOIN ${user} u ON u.id = e.user_id
+					WHERE u.role = 'client'
+				) AS users_with_excluded_ingredients
 		`),
 			db.execute(sql<{
 				total: string;
@@ -241,7 +259,9 @@ export const getAdminDashboardStats = createServerFn({
 				new_installs: string;
 			}>`
 			WITH bounds AS (
-				SELECT (NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today
+				SELECT
+					(NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date AS today,
+					((NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date - 30)::timestamp AS window_start_ts
 			),
 			days AS (
 				SELECT generate_series(
@@ -256,6 +276,7 @@ export const getAdminDashboardStats = createServerFn({
 					COUNT(*) AS cnt
 				FROM ${user} u
 				WHERE u.role = 'client'
+					AND u.created_at >= (SELECT window_start_ts FROM bounds)
 					AND (u.created_at AT TIME ZONE ${ANALYTICS_TIMEZONE})::date >= (SELECT today - 29 FROM bounds)
 				GROUP BY 1
 			),
@@ -277,6 +298,7 @@ export const getAdminDashboardStats = createServerFn({
 				FROM ${userAppInstalls} i
 				INNER JOIN ${user} u ON u.id = i.user_id
 				WHERE u.role = 'client'
+					AND i.first_installed_at >= (SELECT window_start_ts FROM bounds)
 					AND (i.first_installed_at AT TIME ZONE ${ANALYTICS_TIMEZONE})::date >= (SELECT today - 29 FROM bounds)
 				GROUP BY 1
 			)
@@ -294,46 +316,19 @@ export const getAdminDashboardStats = createServerFn({
 		`),
 			db
 				.select({
+					status: products.status,
 					score: products.score,
 					count: count(),
 				})
 				.from(products)
-				.where(eq(products.status, "approved"))
-				.groupBy(products.score),
-			db
-				.select({
-					status: products.status,
-					count: count(),
-				})
-				.from(products)
-				.groupBy(products.status),
-			db.select({ value: count() }).from(stores),
-			db.select({ value: count() }).from(categories),
-			db
-				.select({ value: count() })
-				.from(productStoreSubmissions)
-				.where(eq(productStoreSubmissions.status, "pending_review")),
-			db
-				.select({ value: count() })
-				.from(productErrorReports)
-				.where(eq(productErrorReports.status, "open")),
-			db.execute(sql<{ cnt: string }>`
-			SELECT COUNT(DISTINCT f.user_id) AS cnt
-			FROM ${userFavoriteProducts} f
-			INNER JOIN ${user} u ON u.id = f.user_id
-			WHERE u.role = 'client'
-		`),
-			db.execute(sql<{ cnt: string }>`
-			SELECT COUNT(DISTINCT e.user_id) AS cnt
-			FROM ${userExcludedIngredients} e
-			INNER JOIN ${user} u ON u.id = e.user_id
-			WHERE u.role = 'client'
-		`),
+				.groupBy(products.status, products.score),
 		]);
 
-		const asOfDate =
-			(metaResult.rows[0] as { as_of_date?: string } | undefined)?.as_of_date ??
-			"";
+		const scalarRow = (scalarCountsResult.rows[0] ?? {}) as Record<
+			string,
+			unknown
+		>;
+		const asOfDate = String(scalarRow.as_of_date ?? "");
 
 		const userRow = (userStatsResult.rows[0] ?? {}) as Record<string, unknown>;
 		const activeRow = (activeStatsResult.rows[0] ?? {}) as Record<
@@ -351,17 +346,15 @@ export const getAdminDashboardStats = createServerFn({
 			bronze: 0,
 			none: 0,
 		};
-		for (const row of productScoreRows) {
-			approvedByScore[row.score] = Number(row.count ?? 0);
-		}
-
 		let approvedProductsTotal = 0;
 		let pendingReviewProducts = 0;
-		for (const row of productStatusRows) {
+		for (const row of productBreakdownRows) {
+			const cnt = Number(row.count ?? 0);
 			if (row.status === "approved") {
-				approvedProductsTotal = Number(row.count ?? 0);
+				approvedByScore[row.score] = cnt;
+				approvedProductsTotal += cnt;
 			} else if (row.status === "pending_review") {
-				pendingReviewProducts = Number(row.count ?? 0);
+				pendingReviewProducts += cnt;
 			}
 		}
 
@@ -407,17 +400,15 @@ export const getAdminDashboardStats = createServerFn({
 				approvedProductsTotal,
 				approvedByScore,
 				pendingReviewProducts,
-				storesTotal: Number(storesCountRows[0]?.value ?? 0),
-				categoriesTotal: Number(categoriesCountRows[0]?.value ?? 0),
-				pendingStoreSubmissions: Number(pendingSubmissionsRows[0]?.value ?? 0),
-				openErrorReports: Number(openErrorReportsRows[0]?.value ?? 0),
-				usersWithFavorites: Number(
-					(favoritesUsersResult.rows[0] as { cnt?: unknown } | undefined)
-						?.cnt ?? 0,
+				storesTotal: Number(scalarRow.stores_total ?? 0),
+				categoriesTotal: Number(scalarRow.categories_total ?? 0),
+				pendingStoreSubmissions: Number(
+					scalarRow.pending_store_submissions ?? 0,
 				),
+				openErrorReports: Number(scalarRow.open_error_reports ?? 0),
+				usersWithFavorites: Number(scalarRow.users_with_favorites ?? 0),
 				usersWithExcludedIngredients: Number(
-					(excludedUsersResult.rows[0] as { cnt?: unknown } | undefined)?.cnt ??
-						0,
+					scalarRow.users_with_excluded_ingredients ?? 0,
 				),
 			},
 		};
