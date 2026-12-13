@@ -12,25 +12,31 @@ import {
 
 export const roleEnum = pgEnum("role", ["client", "admin"]);
 
-export const user = pgTable("user", {
-	id: text("id").primaryKey(),
-	name: text("name").notNull(),
-	email: text("email").notNull().unique(),
-	emailVerified: boolean("email_verified").default(false).notNull(),
-	image: text("image"),
-	role: roleEnum("role").default("client").notNull(),
-	firstName: text("first_name"),
-	lastName: text("last_name"),
-	hasCompletedOnboarding: boolean("has_completed_onboarding")
-		.default(false)
-		.notNull(),
-	preferredLocale: text("preferred_locale"),
-	createdAt: timestamp("created_at").defaultNow().notNull(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => /* @__PURE__ */ new Date())
-		.notNull(),
-});
+export const user = pgTable(
+	"user",
+	{
+		id: text("id").primaryKey(),
+		name: text("name").notNull(),
+		email: text("email").notNull().unique(),
+		emailVerified: boolean("email_verified").default(false).notNull(),
+		image: text("image"),
+		role: roleEnum("role").default("client").notNull(),
+		firstName: text("first_name"),
+		lastName: text("last_name"),
+		hasCompletedOnboarding: boolean("has_completed_onboarding")
+			.default(false)
+			.notNull(),
+		preferredLocale: text("preferred_locale"),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull(),
+	},
+	(table) => [
+		index("user_role_created_at_idx").on(table.role, table.createdAt),
+	],
+);
 
 export const session = pgTable(
 	"session",

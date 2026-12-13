@@ -113,6 +113,20 @@
       "when": 1797165818806,
       "tag": "0015_harsh_venom",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797184282843,
+      "tag": "0016_enable_search_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797184301248,
+      "tag": "0017_tense_slyde",
+      "breakpoints": true
     }
   ]
 }

@@ -1,16 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-	and,
-	asc,
-	countDistinct,
-	eq,
-	ilike,
-	inArray,
-	isNull,
-	or,
-	sql,
-} from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import {
@@ -19,6 +8,7 @@ import {
 	productStores,
 	products,
 } from "#/db/app-schema";
+import { buildProductTextSearchCondition } from "#/db/search-helpers";
 
 const searchOptionsSchema = z.object({
 	q: z.string().optional(),
@@ -42,9 +32,7 @@ const categorySectionsSchema = z.object({
 
 export const UNCATEGORIZED_CATEGORY_ID = "__uncategorized__";
 
-const parentCategoriesAlias = alias(categories, "parent_categories_filter");
-
-async function buildSearchWhereConditions(
+function buildProductSearchWhereClause(
 	data: z.infer<typeof searchOptionsSchema>,
 ) {
 	const { q, storeId, categoryId, subCategoryIds, score } = data;
@@ -55,35 +43,55 @@ async function buildSearchWhereConditions(
 	}
 
 	if (subCategoryIds && subCategoryIds.length > 0) {
-		whereConditions.push(inArray(productCategories.categoryId, subCategoryIds));
+		whereConditions.push(
+			sql`EXISTS (
+				SELECT 1
+				FROM ${productCategories} AS pc_filter
+				WHERE pc_filter.product_id = ${products.id}
+					AND pc_filter.category_id IN (${sql.join(
+						subCategoryIds.map((id) => sql`${id}`),
+						sql`, `,
+					)})
+			)`,
+		);
 	} else if (categoryId === UNCATEGORIZED_CATEGORY_ID) {
-		whereConditions.push(isNull(productCategories.categoryId));
+		whereConditions.push(
+			sql`NOT EXISTS (
+				SELECT 1
+				FROM ${productCategories} AS pc_filter
+				WHERE pc_filter.product_id = ${products.id}
+			)`,
+		);
 	} else if (categoryId) {
-		const subcats = await db
-			.select({ id: categories.id })
-			.from(categories)
-			.where(eq(categories.parentId, categoryId));
-		const catIds = [categoryId, ...subcats.map((c) => c.id)];
-		whereConditions.push(inArray(productCategories.categoryId, catIds));
+		whereConditions.push(
+			sql`EXISTS (
+				SELECT 1
+				FROM ${productCategories} AS pc_filter
+				WHERE pc_filter.product_id = ${products.id}
+					AND pc_filter.category_id IN (
+						SELECT c_filter.id
+						FROM ${categories} AS c_filter
+						WHERE c_filter.id = ${categoryId}
+							OR c_filter.parent_id = ${categoryId}
+					)
+			)`,
+		);
 	}
 
 	const trimmedQ = q?.trim();
 	if (trimmedQ) {
-		const searchTerm = `%${trimmedQ}%`;
-		const searchCondition = or(
-			ilike(products.name, searchTerm),
-			ilike(products.brand, searchTerm),
-			ilike(categories.name, searchTerm),
-			ilike(parentCategoriesAlias.name, searchTerm),
-			ilike(products.rawIngredientsText, searchTerm),
-		);
-		if (searchCondition) {
-			whereConditions.push(searchCondition);
-		}
+		whereConditions.push(buildProductTextSearchCondition(trimmedQ));
 	}
 
 	if (storeId) {
-		whereConditions.push(eq(productStores.storeId, storeId));
+		whereConditions.push(
+			sql`EXISTS (
+				SELECT 1
+				FROM ${productStores} AS ps_filter
+				WHERE ps_filter.product_id = ${products.id}
+					AND ps_filter.store_id = ${storeId}
+			)`,
+		);
 	}
 
 	return and(...whereConditions);
@@ -154,21 +162,14 @@ export const getSearchResults = createServerFn({
 		searchOptionsSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const whereClause = await buildSearchWhereConditions(data);
+		const whereClause = buildProductSearchWhereClause(data);
 
 		const productRows = await db
-			.selectDistinct({
+			.select({
 				id: products.id,
 				createdAt: products.createdAt,
 			})
 			.from(products)
-			.leftJoin(productCategories, eq(products.id, productCategories.productId))
-			.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-			.leftJoin(
-				parentCategoriesAlias,
-				eq(categories.parentId, parentCategoriesAlias.id),
-			)
-			.leftJoin(productStores, eq(products.id, productStores.productId))
 			.where(whereClause)
 			.orderBy(asc(products.createdAt), asc(products.id));
 
@@ -187,43 +188,20 @@ export const getPaginatedSearchResults = createServerFn({
 	)
 	.handler(async ({ data }) => {
 		const { limit, offset } = data;
-		const whereClause = await buildSearchWhereConditions(data);
+		const whereClause = buildProductSearchWhereClause(data);
 
 		const [productRows, countRows] = await Promise.all([
 			db
-				.selectDistinct({
+				.select({
 					id: products.id,
 					createdAt: products.createdAt,
 				})
 				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					parentCategoriesAlias,
-					eq(categories.parentId, parentCategoriesAlias.id),
-				)
-				.leftJoin(productStores, eq(products.id, productStores.productId))
 				.where(whereClause)
 				.orderBy(asc(products.createdAt), asc(products.id))
 				.limit(limit)
 				.offset(offset),
-			db
-				.select({ totalCount: countDistinct(products.id) })
-				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					parentCategoriesAlias,
-					eq(categories.parentId, parentCategoriesAlias.id),
-				)
-				.leftJoin(productStores, eq(products.id, productStores.productId))
-				.where(whereClause),
+			db.select({ totalCount: count() }).from(products).where(whereClause),
 		]);
 
 		const totalCount = Number(countRows[0]?.totalCount ?? 0);
@@ -249,9 +227,9 @@ export const getSearchCategorySections = createServerFn({
 	)
 	.handler(async ({ data }) => {
 		const { limitPerCategory } = data;
-		const whereClause = await buildSearchWhereConditions(data);
+		const whereClause = buildProductSearchWhereClause(data);
 
-		const topCategoryIdExpr = sql<string>`coalesce(${parentCategoriesAlias.id}, ${categories.id}, ${UNCATEGORIZED_CATEGORY_ID})`;
+		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id}, ${UNCATEGORIZED_CATEGORY_ID})`;
 
 		const baseMatches = db.$with("base_matches").as(
 			db
@@ -266,11 +244,6 @@ export const getSearchCategorySections = createServerFn({
 					eq(products.id, productCategories.productId),
 				)
 				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-				.leftJoin(
-					parentCategoriesAlias,
-					eq(categories.parentId, parentCategoriesAlias.id),
-				)
-				.leftJoin(productStores, eq(products.id, productStores.productId))
 				.where(whereClause),
 		);
 
@@ -302,20 +275,7 @@ export const getSearchCategorySections = createServerFn({
 					.from(rankedMatches)
 					.where(sql`${rankedMatches.rn} <= ${limitPerCategory}`)
 					.orderBy(rankedMatches.topCategoryId, rankedMatches.rn),
-				db
-					.select({ totalCount: countDistinct(products.id) })
-					.from(products)
-					.leftJoin(
-						productCategories,
-						eq(products.id, productCategories.productId),
-					)
-					.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-					.leftJoin(
-						parentCategoriesAlias,
-						eq(categories.parentId, parentCategoriesAlias.id),
-					)
-					.leftJoin(productStores, eq(products.id, productStores.productId))
-					.where(whereClause),
+				db.select({ totalCount: count() }).from(products).where(whereClause),
 				db
 					.select()
 					.from(categories)
