@@ -1,3 +1,4 @@
+import pickitwellLogoSvg from "#/assets/pickitwell-logo.svg";
 import { cn } from "#/lib/utils";
 
 interface BrandLogoProps {
@@ -45,7 +46,7 @@ export function BrandLogo({
 	if (surface === "dark") {
 		return (
 			<img
-				src="/pickitwell-logo.svg"
+				src={pickitwellLogoSvg}
 				alt={alt}
 				width={524}
 				height={292}
@@ -70,7 +71,7 @@ export function BrandLogo({
 			)}
 		>
 			<img
-				src="/pickitwell-logo.svg"
+				src={pickitwellLogoSvg}
 				alt={alt}
 				width={524}
 				height={292}

@@ -10,6 +10,46 @@ import { cn } from "#/lib/utils";
 const MAX_LOADED_SRC_CACHE_ENTRIES = 500;
 const REVEAL_FALLBACK_TIMEOUT_MS = 550;
 const loadedImageSrcCache = new Set<string>();
+const viewportCallbacks = new WeakMap<Element, () => void>();
+let sharedViewportObserver: IntersectionObserver | null = null;
+
+function getSharedViewportObserver(): IntersectionObserver | null {
+	if (
+		typeof window === "undefined" ||
+		typeof IntersectionObserver === "undefined"
+	) {
+		return null;
+	}
+	if (!sharedViewportObserver) {
+		sharedViewportObserver = new IntersectionObserver(
+			(entries, observer) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					observer.unobserve(entry.target);
+					const callback = viewportCallbacks.get(entry.target);
+					viewportCallbacks.delete(entry.target);
+					callback?.();
+				}
+			},
+			{ rootMargin: "300px 0px" },
+		);
+	}
+	return sharedViewportObserver;
+}
+
+function observeNearViewport(el: Element, onEnter: () => void): () => void {
+	const observer = getSharedViewportObserver();
+	if (!observer) {
+		onEnter();
+		return () => {};
+	}
+	viewportCallbacks.set(el, onEnter);
+	observer.observe(el);
+	return () => {
+		observer.unobserve(el);
+		viewportCallbacks.delete(el);
+	};
+}
 
 function markImageSrcLoaded(src: string) {
 	if (typeof window === "undefined") return;
@@ -61,9 +101,20 @@ export function ProductImage({
 		src && responsive
 			? getProductImageSrcSet(src, ["thumb", "display"])
 			: undefined;
-	const thumbhashDataUrl = decodeThumbhashToDataUrl(thumbhash);
+	const effectiveLoading = priority === "high" ? "eager" : loading;
+	const shouldSsrThumbhash = effectiveLoading === "eager";
 
+	const containerRef = useRef<HTMLDivElement>(null);
 	const imgRef = useRef<HTMLImageElement>(null);
+	const [lazyThumbhash, setLazyThumbhash] = useState<{
+		hash: string;
+		dataUrl: string;
+	} | null>(null);
+	const thumbhashDataUrl = shouldSsrThumbhash
+		? decodeThumbhashToDataUrl(thumbhash)
+		: thumbhash && lazyThumbhash?.hash === thumbhash
+			? lazyThumbhash.dataUrl
+			: null;
 	const revealGenerationRef = useRef(0);
 	const rafIdsRef = useRef<{ first: number | null; second: number | null }>({
 		first: null,
@@ -167,7 +218,12 @@ export function ProductImage({
 
 		if (img.complete) {
 			if (img.naturalWidth > 0) {
-				if (loadedImageSrcCache.has(resolvedSrc)) {
+				const hasThumbhashBackdrop = Boolean(
+					thumbhash &&
+						(shouldSsrThumbhash || lazyThumbhash?.hash === thumbhash),
+				);
+				if (loadedImageSrcCache.has(resolvedSrc) || !hasThumbhashBackdrop) {
+					markImageSrcLoaded(resolvedSrc);
 					setStatus({
 						src: resolvedSrc,
 						loaded: true,
@@ -192,7 +248,49 @@ export function ProductImage({
 		return () => {
 			cancelPendingReveal();
 		};
-	}, [resolvedSrc, cancelPendingReveal, scheduleSmoothReveal]);
+	}, [
+		resolvedSrc,
+		cancelPendingReveal,
+		scheduleSmoothReveal,
+		shouldSsrThumbhash,
+		thumbhash,
+		lazyThumbhash?.hash,
+	]);
+
+	useEffect(() => {
+		if (
+			shouldSsrThumbhash ||
+			!thumbhash ||
+			!resolvedSrc ||
+			hasError ||
+			isRevealed
+		) {
+			return;
+		}
+		if (lazyThumbhash?.hash === thumbhash) {
+			return;
+		}
+		const container = containerRef.current;
+		if (!container) return;
+
+		return observeNearViewport(container, () => {
+			if (loadedImageSrcCache.has(resolvedSrc)) return;
+			const img = imgRef.current;
+			if (img?.complete && img.naturalWidth > 0) return;
+
+			const decoded = decodeThumbhashToDataUrl(thumbhash);
+			if (decoded) {
+				setLazyThumbhash({ hash: thumbhash, dataUrl: decoded });
+			}
+		});
+	}, [
+		shouldSsrThumbhash,
+		thumbhash,
+		resolvedSrc,
+		hasError,
+		isRevealed,
+		lazyThumbhash?.hash,
+	]);
 
 	if (!resolvedSrc || hasError) {
 		return <>{fallback}</>;
@@ -200,7 +298,6 @@ export function ProductImage({
 
 	const isContain = fit === "contain";
 	const fitClass = isContain ? "object-contain" : "object-cover";
-	const effectiveLoading = priority === "high" ? "eager" : loading;
 	const showThumbhash = Boolean(thumbhashDataUrl && !isRevealed);
 
 	const markRevealed = () => {
@@ -217,7 +314,10 @@ export function ProductImage({
 	};
 
 	return (
-		<div className={cn("relative overflow-hidden", className)}>
+		<div
+			ref={containerRef}
+			className={cn("relative overflow-hidden", className)}
+		>
 			{showThumbhash && thumbhashDataUrl && (
 				<img
 					src={thumbhashDataUrl}

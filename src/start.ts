@@ -19,6 +19,9 @@ const NOINDEX_PATH_PREFIXES = [
 	"/reset-password",
 ] as const;
 
+const PRIVATE_NO_CACHE_PATH_PREFIXES = ["/app"] as const;
+const PRIVATE_NO_STORE_PATH_PREFIXES = ["/admin", "/api"] as const;
+
 function normalizeHost(request: Request, url: URL): string {
 	const forwardedHost = request.headers
 		.get("x-forwarded-host")
@@ -30,6 +33,18 @@ function normalizeHost(request: Request, url: URL): string {
 
 function isNoindexPathname(pathname: string): boolean {
 	return NOINDEX_PATH_PREFIXES.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+	);
+}
+
+function isPrivateNoCachePathname(pathname: string): boolean {
+	return PRIVATE_NO_CACHE_PATH_PREFIXES.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+	);
+}
+
+function isPrivateNoStorePathname(pathname: string): boolean {
+	return PRIVATE_NO_STORE_PATH_PREFIXES.some(
 		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
 	);
 }
@@ -151,6 +166,14 @@ const securityHeadersMiddleware = createMiddleware().server(
 
 		if (host !== "pickitwell.ro" || isNoindexPathname(url.pathname)) {
 			headersToApply.push(["X-Robots-Tag", "noindex, nofollow"]);
+		}
+
+		if (!result.response.headers.has("Cache-Control")) {
+			if (isPrivateNoCachePathname(url.pathname)) {
+				headersToApply.push(["Cache-Control", "private, no-cache"]);
+			} else if (isPrivateNoStorePathname(url.pathname)) {
+				headersToApply.push(["Cache-Control", "private, no-store"]);
+			}
 		}
 
 		try {

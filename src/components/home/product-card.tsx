@@ -1,6 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useRouteContext } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import {
 	AlertTriangle,
 	ChevronDown,
@@ -10,6 +8,11 @@ import {
 	Store,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import {
+	useFavoritesActions,
+	useHasExcludedIngredient,
+	useIsProductFavorited,
+} from "#/components/app/user-product-preferences";
 import { StoreAvatar } from "#/components/stores/store-avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -23,11 +26,6 @@ import { ProductImage } from "#/components/ui/product-image";
 import { ScoreBadge } from "#/components/ui/score-badge";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
-import {
-	userExcludedIngredientsQueryOptions,
-	userFavoriteProductsQueryOptions,
-} from "#/queries/profile-queries";
-import { toggleFavoriteProduct } from "#/server/profile-functions";
 
 export type StoreInfo = {
 	id?: string;
@@ -75,74 +73,58 @@ function StoreChip({
 	);
 }
 
-export function ProductCard({
-	product,
-	imagePriority = "lazy",
-}: ProductCardProps) {
-	const { session } = useRouteContext({ from: "/_protected" });
-
-	const { data: excludedIngredients } = useQuery({
-		...userExcludedIngredientsQueryOptions(),
-		enabled: !!session.user,
-	});
-
-	const { data: favoriteProducts, refetch: refetchFavorites } = useQuery({
-		...userFavoriteProductsQueryOptions(),
-		enabled: !!session.user,
-	});
-
-	const toggleFavoriteFn = useServerFn(toggleFavoriteProduct);
-
-	const isFavorited = favoriteProducts?.some((fav) => fav.id === product.id);
-
-	const handleFavoriteClick = async (e: React.MouseEvent) => {
-		e.preventDefault();
-		e.stopPropagation();
-		if (!session?.user) return;
-		try {
-			await toggleFavoriteFn({ data: { productId: product.id } });
-			refetchFavorites();
-		} catch (error) {
-			console.error("Failed to toggle favorite", error);
-		}
-	};
-
-	const hasExcludedIngredient =
-		excludedIngredients &&
-		product.ingredientIds &&
-		product.ingredientIds.some((id) =>
-			excludedIngredients.some((ex) => ex.id === id),
-		);
-
-	const storesList: StoreInfo[] =
-		product.stores && product.stores.length > 0
-			? product.stores
-			: product.storeName
-				? [{ name: product.storeName, logoUrl: null }]
-				: [];
-
+function MultiStoreBadge({ storesList }: { storesList: StoreInfo[] }) {
+	const [hasInteracted, setHasInteracted] = useState(false);
 	const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 	const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const restoreFocusRef = useRef(false);
 
-	const handleMouseEnter = () => {
+	const showPlusMore = storesList.length > 2;
+
+	const handlePointerEnter = (e: React.PointerEvent) => {
+		if (e.pointerType !== "mouse") return;
 		if (closeTimerRef.current) {
 			clearTimeout(closeTimerRef.current);
 			closeTimerRef.current = null;
 		}
+		if (!hasInteracted) {
+			setHasInteracted(true);
+		}
 		setIsPopoverOpen(true);
 	};
 
-	const handleMouseLeave = () => {
+	const handlePointerLeave = (e: React.PointerEvent) => {
+		if (e.pointerType !== "mouse") return;
 		closeTimerRef.current = setTimeout(() => {
 			setIsPopoverOpen(false);
 		}, 150);
 	};
 
+	const handleFocus = () => {
+		if (!hasInteracted) {
+			restoreFocusRef.current = true;
+			setHasInteracted(true);
+		}
+	};
+
 	const handleTriggerClick = (e: React.MouseEvent) => {
 		e.preventDefault();
 		e.stopPropagation();
+		if (!hasInteracted) {
+			setHasInteracted(true);
+			setIsPopoverOpen(true);
+			return;
+		}
 		setIsPopoverOpen((prev) => !prev);
 	};
+
+	useEffect(() => {
+		if (hasInteracted && restoreFocusRef.current) {
+			restoreFocusRef.current = false;
+			triggerRef.current?.focus();
+		}
+	}, [hasInteracted]);
 
 	useEffect(() => {
 		return () => {
@@ -152,8 +134,180 @@ export function ProductCard({
 		};
 	}, []);
 
+	const triggerButton = (
+		<button
+			ref={triggerRef}
+			type="button"
+			onClick={handleTriggerClick}
+			onPointerEnter={handlePointerEnter}
+			onPointerLeave={handlePointerLeave}
+			onFocus={handleFocus}
+			aria-haspopup={!hasInteracted ? "dialog" : undefined}
+			aria-expanded={!hasInteracted ? false : undefined}
+			className="inline-flex flex-wrap items-center gap-1 cursor-pointer group/store-badge focus:outline-none p-0 text-left bg-transparent border-0"
+		>
+			<StoreChip store={storesList[0]} />
+
+			{showPlusMore ? (
+				<Badge
+					variant="outline"
+					className={cn(
+						"gap-0.5 text-[11px] font-semibold transition-all duration-200 select-none",
+						isPopoverOpen
+							? "bg-primary text-primary-foreground border-primary shadow-xs"
+							: "bg-accent text-accent-foreground border-primary/20 hover:bg-accent/80",
+					)}
+				>
+					<span>+{storesList.length - 1}</span>
+					<ChevronDown
+						className={cn(
+							"size-3 transition-transform duration-200",
+							isPopoverOpen && "rotate-180",
+						)}
+						aria-hidden="true"
+					/>
+				</Badge>
+			) : (
+				<StoreChip store={storesList[1]} />
+			)}
+		</button>
+	);
+
+	if (!hasInteracted) {
+		return <div className="flex items-center">{triggerButton}</div>;
+	}
+
+	return (
+		<div className="flex items-center">
+			<Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+				<PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+
+				<PopoverContent
+					align="start"
+					side="top"
+					sideOffset={6}
+					onPointerEnter={handlePointerEnter}
+					onPointerLeave={handlePointerLeave}
+					onClick={(e) => {
+						e.stopPropagation();
+					}}
+					className="w-60 p-0 rounded-2xl shadow-xl border border-border bg-popover/95 backdrop-blur-md overflow-hidden z-50"
+				>
+					<div className="px-3.5 py-2.5 bg-background border-b border-border flex items-center justify-between">
+						<div className="flex items-center gap-2">
+							<div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-accent-foreground">
+								<Store className="w-3 h-3" />
+							</div>
+							<span className="text-xs font-semibold text-foreground">
+								{m.product_card_available_stores()}
+							</span>
+						</div>
+						<Badge
+							variant="secondary"
+							className="text-[10px] font-bold px-1.5 py-0.5 bg-accent text-accent-foreground tabular-nums"
+						>
+							{storesList.length}
+						</Badge>
+					</div>
+
+					<div className="p-1.5 max-h-56 overflow-y-auto space-y-0.5">
+						{storesList.map((s, idx) => {
+							const storeKey = s.id || `${s.name}-${idx}`;
+							const storeRow = (
+								<div className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-background transition-colors group/store">
+									<div className="flex items-center gap-2.5 min-w-0">
+										<StoreAvatar name={s.name} logoUrl={s.logoUrl} size="xs" />
+										<span className="truncate">{s.name}</span>
+									</div>
+									{s.id && (
+										<ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover/store:opacity-100 group-hover/store:translate-x-0 transition-all shrink-0" />
+									)}
+								</div>
+							);
+
+							if (s.id) {
+								return (
+									<Link
+										key={storeKey}
+										to="/app/stores"
+										search={{ storeId: s.id }}
+										onClick={(e) => {
+											e.stopPropagation();
+											setIsPopoverOpen(false);
+										}}
+										className="block"
+									>
+										{storeRow}
+									</Link>
+								);
+							}
+
+							return <div key={storeKey}>{storeRow}</div>;
+						})}
+					</div>
+
+					<div className="px-3 py-1.5 bg-background border-t border-border text-[10px] text-muted-foreground flex items-center justify-between">
+						<span>{m.product_card_tap_store()}</span>
+						<span className="hidden sm:inline">
+							{m.product_card_esc_close()}
+						</span>
+					</div>
+				</PopoverContent>
+			</Popover>
+		</div>
+	);
+}
+
+function ProductFavoriteButton({ productId }: { productId: string }) {
+	const { isSignedIn, toggleFavorite } = useFavoritesActions();
+	const isFavorited = useIsProductFavorited(productId);
+
+	if (!isSignedIn) return null;
+
+	const handleFavoriteClick = (e: React.MouseEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+		void toggleFavorite(productId);
+	};
+
+	return (
+		<Button
+			type="button"
+			variant="outline"
+			size="icon-sm"
+			onClick={handleFavoriteClick}
+			aria-label={
+				isFavorited ? m.product_card_remove_fav() : m.product_card_add_fav()
+			}
+			className="absolute top-2.5 right-2.5 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border/80 shadow-sm hover:bg-card hover:scale-105 transition-transform"
+		>
+			<Heart
+				className={cn(
+					"size-4 transition-colors",
+					isFavorited
+						? "fill-rose-500 text-rose-500"
+						: "text-muted-foreground hover:text-primary",
+				)}
+				aria-hidden="true"
+			/>
+		</Button>
+	);
+}
+
+export function ProductCard({
+	product,
+	imagePriority = "lazy",
+}: ProductCardProps) {
+	const hasExcludedIngredient = useHasExcludedIngredient(product.ingredientIds);
+
+	const storesList: StoreInfo[] =
+		product.stores && product.stores.length > 0
+			? product.stores
+			: product.storeName
+				? [{ name: product.storeName, logoUrl: null }]
+				: [];
+
 	const hasMultipleStores = storesList.length > 1;
-	const showPlusMore = storesList.length > 2;
 
 	return (
 		<Link
@@ -178,30 +332,7 @@ export function ProductCard({
 						</div>
 
 						{/* Top-Right Favorite Button */}
-						{session?.user && (
-							<Button
-								type="button"
-								variant="outline"
-								size="icon-sm"
-								onClick={handleFavoriteClick}
-								aria-label={
-									isFavorited
-										? m.product_card_remove_fav()
-										: m.product_card_add_fav()
-								}
-								className="absolute top-2.5 right-2.5 z-10 rounded-full bg-card/90 backdrop-blur-xs border-border/80 shadow-sm hover:bg-card hover:scale-105 transition-transform"
-							>
-								<Heart
-									className={cn(
-										"size-4 transition-colors",
-										isFavorited
-											? "fill-rose-500 text-rose-500"
-											: "text-muted-foreground hover:text-primary",
-									)}
-									aria-hidden="true"
-								/>
-							</Button>
-						)}
+						<ProductFavoriteButton productId={product.id} />
 
 						{product.imageFrontUrl ? (
 							<ProductImage
@@ -269,122 +400,7 @@ export function ProductCard({
 							)}
 
 							{/* Multiple Stores Display with Interactive Popover */}
-							{hasMultipleStores && (
-								<div className="flex items-center">
-									<Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-										<PopoverTrigger asChild>
-											<button
-												type="button"
-												onClick={handleTriggerClick}
-												onMouseEnter={handleMouseEnter}
-												onMouseLeave={handleMouseLeave}
-												className="inline-flex flex-wrap items-center gap-1 cursor-pointer group/store-badge focus:outline-none p-0 text-left bg-transparent border-0"
-											>
-												<StoreChip store={storesList[0]} />
-
-												{showPlusMore ? (
-													<Badge
-														variant="outline"
-														className={cn(
-															"gap-0.5 text-[11px] font-semibold transition-all duration-200 select-none",
-															isPopoverOpen
-																? "bg-primary text-primary-foreground border-primary shadow-xs"
-																: "bg-accent text-accent-foreground border-primary/20 hover:bg-accent/80",
-														)}
-													>
-														<span>+{storesList.length - 1}</span>
-														<ChevronDown
-															className={cn(
-																"size-3 transition-transform duration-200",
-																isPopoverOpen && "rotate-180",
-															)}
-															aria-hidden="true"
-														/>
-													</Badge>
-												) : (
-													<StoreChip store={storesList[1]} />
-												)}
-											</button>
-										</PopoverTrigger>
-
-										<PopoverContent
-											align="start"
-											side="top"
-											sideOffset={6}
-											onMouseEnter={handleMouseEnter}
-											onMouseLeave={handleMouseLeave}
-											onClick={(e) => {
-												e.stopPropagation();
-											}}
-											className="w-60 p-0 rounded-2xl shadow-xl border border-border bg-popover/95 backdrop-blur-md overflow-hidden z-50"
-										>
-											<div className="px-3.5 py-2.5 bg-background border-b border-border flex items-center justify-between">
-												<div className="flex items-center gap-2">
-													<div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-accent-foreground">
-														<Store className="w-3 h-3" />
-													</div>
-													<span className="text-xs font-semibold text-foreground">
-														{m.product_card_available_stores()}
-													</span>
-												</div>
-												<Badge
-													variant="secondary"
-													className="text-[10px] font-bold px-1.5 py-0.5 bg-accent text-accent-foreground tabular-nums"
-												>
-													{storesList.length}
-												</Badge>
-											</div>
-
-											<div className="p-1.5 max-h-56 overflow-y-auto space-y-0.5">
-												{storesList.map((s, idx) => {
-													const storeKey = s.id || `${s.name}-${idx}`;
-													const storeRow = (
-														<div className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-background transition-colors group/store">
-															<div className="flex items-center gap-2.5 min-w-0">
-																<StoreAvatar
-																	name={s.name}
-																	logoUrl={s.logoUrl}
-																	size="xs"
-																/>
-																<span className="truncate">{s.name}</span>
-															</div>
-															{s.id && (
-																<ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover/store:opacity-100 group-hover/store:translate-x-0 transition-all shrink-0" />
-															)}
-														</div>
-													);
-
-													if (s.id) {
-														return (
-															<Link
-																key={storeKey}
-																to="/app/stores"
-																search={{ storeId: s.id }}
-																onClick={(e) => {
-																	e.stopPropagation();
-																	setIsPopoverOpen(false);
-																}}
-																className="block"
-															>
-																{storeRow}
-															</Link>
-														);
-													}
-
-													return <div key={storeKey}>{storeRow}</div>;
-												})}
-											</div>
-
-											<div className="px-3 py-1.5 bg-background border-t border-border text-[10px] text-muted-foreground flex items-center justify-between">
-												<span>{m.product_card_tap_store()}</span>
-												<span className="hidden sm:inline">
-													{m.product_card_esc_close()}
-												</span>
-											</div>
-										</PopoverContent>
-									</Popover>
-								</div>
-							)}
+							{hasMultipleStores && <MultiStoreBadge storesList={storesList} />}
 						</div>
 					</div>
 				</article>

@@ -21,7 +21,65 @@ const config = defineConfig({
 		}),
 		devtools(),
 		tanstackStart(),
-		nitro(),
+		nitro({
+			compressPublicAssets: true,
+			routeRules: {
+				"/favicon.ico": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/apple-touch-icon.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/logo-192x192.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/logo-512x512.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/logo-maskable-192x192.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/logo-maskable-512x512.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/pickitwell-logo.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/og-image.png": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=86400, stale-while-revalidate=604800",
+					},
+				},
+				"/manifest.json": {
+					headers: {
+						"Cache-Control":
+							"public, max-age=3600, stale-while-revalidate=86400",
+					},
+				},
+			},
+		}),
 		tailwindcss(),
 		viteReact(),
 		babel({ presets: [reactCompilerPreset()] }),
