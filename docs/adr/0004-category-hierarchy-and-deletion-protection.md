@@ -20,4 +20,4 @@ Deleting a Main Category previously cascaded in PostgreSQL (`ON DELETE CASCADE`)
 ## Consequences
 
 - Admins must move or remove attached Subcategories and reassign associated Products before deleting a Category; raw SQL or script deletes violating these links also fail at the database constraint layer.
-- Because `off_category_mappings.category_id` retains `ON DELETE CASCADE`, deleting an unused Category still cleans up any legacy Open Food Facts tag mappings automatically.
+- The legacy `off_category_mappings` table (which previously relied on `ON DELETE CASCADE` to clean up Open Food Facts tag mappings) was removed when the Open Food Facts integration was retired.

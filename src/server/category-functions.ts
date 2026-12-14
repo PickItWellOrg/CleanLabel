@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import {
 	and,
 	count,
-	desc,
 	eq,
 	ilike,
 	inArray,
@@ -15,11 +14,9 @@ import { z } from "zod";
 import { db } from "#/db";
 import {
 	categories,
-	offCategoryMappings,
 	productCategories,
 	productStores,
 	products,
-	unmappedOffTags,
 } from "#/db/app-schema";
 import { buildProductTextSearchCondition } from "#/db/search-helpers";
 import { adminMiddleware } from "./auth-functions";
@@ -224,82 +221,6 @@ export const updateCategory = createServerFn({
 			.returning();
 
 		return updatedCategory;
-	});
-
-export const getUnmappedTags = createServerFn({
-	method: "GET",
-})
-	.middleware([adminMiddleware])
-	.validator((data: z.input<typeof getCategoriesSchema>) =>
-		getCategoriesSchema.parse(data),
-	)
-	.handler(async ({ data }) => {
-		const { pageIndex, pageSize, globalFilter } = data;
-		const offset = pageIndex * pageSize;
-
-		const whereClause = globalFilter
-			? ilike(unmappedOffTags.tag, `%${globalFilter}%`)
-			: undefined;
-
-		const [tagRows, [{ totalCount }]] = await Promise.all([
-			db
-				.select()
-				.from(unmappedOffTags)
-				.where(whereClause)
-				.orderBy(desc(unmappedOffTags.occurrences))
-				.limit(pageSize)
-				.offset(offset),
-			db
-				.select({ totalCount: count(unmappedOffTags.tag) })
-				.from(unmappedOffTags)
-				.where(whereClause),
-		]);
-
-		return {
-			data: tagRows,
-			rowCount: totalCount,
-		};
-	});
-
-const mapOffTagSchema = z.object({
-	tag: z.string(),
-	categoryId: z.string(),
-});
-
-export const mapOffTagToCategory = createServerFn({
-	method: "POST",
-})
-	.middleware([adminMiddleware])
-	.validator((data: z.infer<typeof mapOffTagSchema>) =>
-		mapOffTagSchema.parse(data),
-	)
-	.handler(async ({ data }) => {
-		await db
-			.insert(offCategoryMappings)
-			.values({
-				offTag: data.tag,
-				categoryId: data.categoryId,
-			})
-			.onConflictDoUpdate({
-				target: offCategoryMappings.offTag,
-				set: { categoryId: data.categoryId },
-			});
-
-		await db.delete(unmappedOffTags).where(eq(unmappedOffTags.tag, data.tag));
-
-		const productsToUpdate = await db
-			.select({ id: products.id })
-			.from(products)
-			.where(sql`${products.offTags} @> ${JSON.stringify([data.tag])}::jsonb`);
-
-		for (const p of productsToUpdate) {
-			await db
-				.update(productCategories)
-				.set({ categoryId: data.categoryId })
-				.where(eq(productCategories.productId, p.id));
-		}
-
-		return { success: true, updatedCount: productsToUpdate.length };
 	});
 
 const categoryIdSchema = z.object({

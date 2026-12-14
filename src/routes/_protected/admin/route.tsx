@@ -134,11 +134,6 @@ function RouteComponent() {
 						url: "/admin/all-categories",
 						isActive: location.pathname === "/admin/all-categories",
 					},
-					{
-						title: "Category Mappings",
-						url: "/admin/category-mappings",
-						isActive: location.pathname === "/admin/category-mappings",
-					},
 				],
 			},
 			{
@@ -148,11 +143,6 @@ function RouteComponent() {
 						title: "All Ingredients",
 						url: "/admin/all-ingredients",
 						isActive: location.pathname === "/admin/all-ingredients",
-					},
-					{
-						title: "Ingredient Mappings",
-						url: "/admin/ingredient-mappings",
-						isActive: location.pathname === "/admin/ingredient-mappings",
 					},
 				],
 			},

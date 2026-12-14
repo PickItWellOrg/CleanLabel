@@ -1,14 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { count, desc, eq, ilike, sql } from "drizzle-orm";
+import { count, eq, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
-import {
-	ingredients,
-	offIngredientMappings,
-	productIngredients,
-	products,
-	unmappedOffIngredients,
-} from "#/db/app-schema";
+import { ingredients } from "#/db/app-schema";
 import { adminMiddleware } from "./auth-functions";
 
 const getIngredientsSchema = z.object({
@@ -121,92 +115,6 @@ export const updateIngredient = createServerFn({
 			.returning();
 
 		return updatedIngredient;
-	});
-
-export const getUnmappedIngredients = createServerFn({
-	method: "GET",
-})
-	.middleware([adminMiddleware])
-	.validator((data: z.input<typeof getIngredientsSchema>) =>
-		getIngredientsSchema.parse(data),
-	)
-	.handler(async ({ data }) => {
-		const { pageIndex, pageSize, globalFilter } = data;
-		const offset = pageIndex * pageSize;
-
-		const whereClause = globalFilter
-			? ilike(unmappedOffIngredients.tag, `%${globalFilter}%`)
-			: undefined;
-
-		const [tagRows, [{ totalCount }]] = await Promise.all([
-			db
-				.select()
-				.from(unmappedOffIngredients)
-				.where(whereClause)
-				.orderBy(desc(unmappedOffIngredients.occurrences))
-				.limit(pageSize)
-				.offset(offset),
-			db
-				.select({ totalCount: count(unmappedOffIngredients.tag) })
-				.from(unmappedOffIngredients)
-				.where(whereClause),
-		]);
-
-		return {
-			data: tagRows,
-			rowCount: totalCount,
-		};
-	});
-
-const mapOffIngredientSchema = z.object({
-	tag: z.string(),
-	ingredientId: z.string(),
-});
-
-export const mapOffIngredientToIngredient = createServerFn({
-	method: "POST",
-})
-	.middleware([adminMiddleware])
-	.validator((data: z.infer<typeof mapOffIngredientSchema>) =>
-		mapOffIngredientSchema.parse(data),
-	)
-	.handler(async ({ data }) => {
-		await db
-			.insert(offIngredientMappings)
-			.values({
-				offTag: data.tag,
-				ingredientId: data.ingredientId,
-			})
-			.onConflictDoUpdate({
-				target: offIngredientMappings.offTag,
-				set: { ingredientId: data.ingredientId },
-			});
-
-		await db
-			.delete(unmappedOffIngredients)
-			.where(eq(unmappedOffIngredients.tag, data.tag));
-
-		const productsToUpdate = await db
-			.select({ id: products.id })
-			.from(products)
-			.where(
-				sql`${products.offIngredients} @> ${JSON.stringify([data.tag])}::jsonb`,
-			);
-
-		for (const p of productsToUpdate) {
-			try {
-				await db
-					.insert(productIngredients)
-					.values({ productId: p.id, ingredientId: data.ingredientId });
-			} catch (e: any) {
-				// Ignore unique constraint violation if product already has this ingredient
-				if (e.code !== "23505" && e.cause?.code !== "23505") {
-					console.error("Error updating product ingredient mapping:", e);
-				}
-			}
-		}
-
-		return { success: true, updatedCount: productsToUpdate.length };
 	});
 
 const deleteIngredientSchema = z.object({
