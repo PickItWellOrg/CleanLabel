@@ -85,8 +85,6 @@ export const products = pgTable(
 		rawIngredientsText: text("raw_ingredients_text"),
 		highlightedAdditives: jsonb("highlighted_additives").$type<string[]>(),
 		status: productStatusEnum("status").default("approved").notNull(),
-		offTags: jsonb("off_tags").$type<string[]>(),
-		isReviewed: boolean("is_reviewed").default(false).notNull(),
 		submittedById: text("submitted_by_id").references(() => user.id, {
 			onDelete: "set null",
 		}),
@@ -95,7 +93,6 @@ export const products = pgTable(
 			.defaultNow()
 			.$onUpdate(() => new Date())
 			.notNull(),
-		offIngredients: jsonb("off_ingredients").$type<string[]>(),
 	},
 	(t) => [
 		index("products_approved_created_id_idx")
@@ -121,30 +118,6 @@ export const ingredients = pgTable("ingredients", {
 		.$defaultFn(() => crypto.randomUUID()),
 	name: text("name").notNull(),
 	description: text("description"),
-});
-
-export const offCategoryMappings = pgTable("off_category_mappings", {
-	offTag: text("off_tag").primaryKey(),
-	categoryId: text("category_id")
-		.notNull()
-		.references(() => categories.id, { onDelete: "cascade" }),
-});
-
-export const unmappedOffTags = pgTable("unmapped_off_tags", {
-	tag: text("tag").primaryKey(),
-	occurrences: integer("occurrences").default(1).notNull(),
-});
-
-export const offIngredientMappings = pgTable("off_ingredient_mappings", {
-	offTag: text("off_tag").primaryKey(),
-	ingredientId: text("ingredient_id")
-		.notNull()
-		.references(() => ingredients.id, { onDelete: "cascade" }),
-});
-
-export const unmappedOffIngredients = pgTable("unmapped_off_ingredients", {
-	tag: text("tag").primaryKey(),
-	occurrences: integer("occurrences").default(1).notNull(),
 });
 
 // --- Junction Tables ---
@@ -378,7 +351,6 @@ export const productsRelations = relations(products, ({ one, many }) => ({
 
 export const categoriesRelations = relations(categories, ({ one, many }) => ({
 	productCategories: many(productCategories),
-	offCategoryMappings: many(offCategoryMappings),
 	parent: one(categories, {
 		fields: [categories.parentId],
 		references: [categories.id],
@@ -389,16 +361,6 @@ export const categoriesRelations = relations(categories, ({ one, many }) => ({
 	}),
 }));
 
-export const offCategoryMappingsRelations = relations(
-	offCategoryMappings,
-	({ one }) => ({
-		category: one(categories, {
-			fields: [offCategoryMappings.categoryId],
-			references: [categories.id],
-		}),
-	}),
-);
-
 export const storesRelations = relations(stores, ({ many }) => ({
 	productStores: many(productStores),
 	storeSubmissions: many(productStoreSubmissions),
@@ -406,19 +368,8 @@ export const storesRelations = relations(stores, ({ many }) => ({
 
 export const ingredientsRelations = relations(ingredients, ({ many }) => ({
 	productIngredients: many(productIngredients),
-	offIngredientMappings: many(offIngredientMappings),
 	userExcludedIngredients: many(userExcludedIngredients),
 }));
-
-export const offIngredientMappingsRelations = relations(
-	offIngredientMappings,
-	({ one }) => ({
-		ingredient: one(ingredients, {
-			fields: [offIngredientMappings.ingredientId],
-			references: [ingredients.id],
-		}),
-	}),
-);
 
 export const productIngredientsRelations = relations(
 	productIngredients,

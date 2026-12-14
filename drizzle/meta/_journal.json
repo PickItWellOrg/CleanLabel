@@ -134,6 +134,13 @@
       "when": 1797189162067,
       "tag": "0018_broad_nightmare",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797234763784,
+      "tag": "0019_lean_adam_warlock",
+      "breakpoints": true
     }
   ]
 }

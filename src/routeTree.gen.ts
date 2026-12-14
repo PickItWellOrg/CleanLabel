@@ -31,9 +31,7 @@ import { Route as ProtectedAdminAllCategoriesRouteImport } from './routes/_prote
 import { Route as ProtectedAdminAllIngredientsRouteImport } from './routes/_protected/admin/all-ingredients'
 import { Route as ProtectedAdminAllProductsRouteImport } from './routes/_protected/admin/all-products'
 import { Route as ProtectedAdminAllStoresRouteImport } from './routes/_protected/admin/all-stores'
-import { Route as ProtectedAdminCategoryMappingsRouteImport } from './routes/_protected/admin/category-mappings'
 import { Route as ProtectedAdminErrorReportsRouteImport } from './routes/_protected/admin/error-reports'
-import { Route as ProtectedAdminIngredientMappingsRouteImport } from './routes/_protected/admin/ingredient-mappings'
 import { Route as ProtectedAdminStoreSubmissionsRouteImport } from './routes/_protected/admin/store-submissions'
 import { Route as ProtectedAppIndexRouteImport } from './routes/_protected/app/index'
 import { Route as ProtectedAppFavoritesRouteImport } from './routes/_protected/app/favorites'
@@ -159,22 +157,10 @@ const ProtectedAdminAllStoresRoute = ProtectedAdminAllStoresRouteImport.update({
   path: '/all-stores',
   getParentRoute: () => ProtectedAdminRouteRoute,
 } as any)
-const ProtectedAdminCategoryMappingsRoute =
-  ProtectedAdminCategoryMappingsRouteImport.update({
-    id: '/category-mappings',
-    path: '/category-mappings',
-    getParentRoute: () => ProtectedAdminRouteRoute,
-  } as any)
 const ProtectedAdminErrorReportsRoute =
   ProtectedAdminErrorReportsRouteImport.update({
     id: '/error-reports',
     path: '/error-reports',
-    getParentRoute: () => ProtectedAdminRouteRoute,
-  } as any)
-const ProtectedAdminIngredientMappingsRoute =
-  ProtectedAdminIngredientMappingsRouteImport.update({
-    id: '/ingredient-mappings',
-    path: '/ingredient-mappings',
     getParentRoute: () => ProtectedAdminRouteRoute,
   } as any)
 const ProtectedAdminStoreSubmissionsRoute =
@@ -257,9 +243,7 @@ export interface FileRoutesByFullPath {
   '/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
   '/admin/all-products': typeof ProtectedAdminAllProductsRoute
   '/admin/all-stores': typeof ProtectedAdminAllStoresRoute
-  '/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
-  '/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
   '/app/favorites': typeof ProtectedAppFavoritesRoute
   '/app/profile': typeof ProtectedAppProfileRoute
@@ -292,9 +276,7 @@ export interface FileRoutesByTo {
   '/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
   '/admin/all-products': typeof ProtectedAdminAllProductsRoute
   '/admin/all-stores': typeof ProtectedAdminAllStoresRoute
-  '/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
-  '/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
   '/app/favorites': typeof ProtectedAppFavoritesRoute
   '/app/profile': typeof ProtectedAppProfileRoute
@@ -331,9 +313,7 @@ export interface FileRoutesById {
   '/_protected/admin/all-ingredients': typeof ProtectedAdminAllIngredientsRoute
   '/_protected/admin/all-products': typeof ProtectedAdminAllProductsRoute
   '/_protected/admin/all-stores': typeof ProtectedAdminAllStoresRoute
-  '/_protected/admin/category-mappings': typeof ProtectedAdminCategoryMappingsRoute
   '/_protected/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
-  '/_protected/admin/ingredient-mappings': typeof ProtectedAdminIngredientMappingsRoute
   '/_protected/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
   '/_protected/app/favorites': typeof ProtectedAppFavoritesRoute
   '/_protected/app/profile': typeof ProtectedAppProfileRoute
@@ -370,9 +350,7 @@ export interface FileRouteTypes {
     | '/admin/all-ingredients'
     | '/admin/all-products'
     | '/admin/all-stores'
-    | '/admin/category-mappings'
     | '/admin/error-reports'
-    | '/admin/ingredient-mappings'
     | '/admin/store-submissions'
     | '/app/favorites'
     | '/app/profile'
@@ -405,9 +383,7 @@ export interface FileRouteTypes {
     | '/admin/all-ingredients'
     | '/admin/all-products'
     | '/admin/all-stores'
-    | '/admin/category-mappings'
     | '/admin/error-reports'
-    | '/admin/ingredient-mappings'
     | '/admin/store-submissions'
     | '/app/favorites'
     | '/app/profile'
@@ -443,9 +419,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/all-ingredients'
     | '/_protected/admin/all-products'
     | '/_protected/admin/all-stores'
-    | '/_protected/admin/category-mappings'
     | '/_protected/admin/error-reports'
-    | '/_protected/admin/ingredient-mappings'
     | '/_protected/admin/store-submissions'
     | '/_protected/app/favorites'
     | '/_protected/app/profile'
@@ -636,25 +610,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminAllStoresRouteImport
       parentRoute: typeof ProtectedAdminRouteRoute
     }
-    '/_protected/admin/category-mappings': {
-      id: '/_protected/admin/category-mappings'
-      path: '/category-mappings'
-      fullPath: '/admin/category-mappings'
-      preLoaderRoute: typeof ProtectedAdminCategoryMappingsRouteImport
-      parentRoute: typeof ProtectedAdminRouteRoute
-    }
     '/_protected/admin/error-reports': {
       id: '/_protected/admin/error-reports'
       path: '/error-reports'
       fullPath: '/admin/error-reports'
       preLoaderRoute: typeof ProtectedAdminErrorReportsRouteImport
-      parentRoute: typeof ProtectedAdminRouteRoute
-    }
-    '/_protected/admin/ingredient-mappings': {
-      id: '/_protected/admin/ingredient-mappings'
-      path: '/ingredient-mappings'
-      fullPath: '/admin/ingredient-mappings'
-      preLoaderRoute: typeof ProtectedAdminIngredientMappingsRouteImport
       parentRoute: typeof ProtectedAdminRouteRoute
     }
     '/_protected/admin/store-submissions': {
@@ -743,9 +703,7 @@ interface ProtectedAdminRouteRouteChildren {
   ProtectedAdminAllIngredientsRoute: typeof ProtectedAdminAllIngredientsRoute
   ProtectedAdminAllProductsRoute: typeof ProtectedAdminAllProductsRoute
   ProtectedAdminAllStoresRoute: typeof ProtectedAdminAllStoresRoute
-  ProtectedAdminCategoryMappingsRoute: typeof ProtectedAdminCategoryMappingsRoute
   ProtectedAdminErrorReportsRoute: typeof ProtectedAdminErrorReportsRoute
-  ProtectedAdminIngredientMappingsRoute: typeof ProtectedAdminIngredientMappingsRoute
   ProtectedAdminStoreSubmissionsRoute: typeof ProtectedAdminStoreSubmissionsRoute
   ProtectedAdminIndexRoute: typeof ProtectedAdminIndexRoute
 }
@@ -756,9 +714,7 @@ const ProtectedAdminRouteRouteChildren: ProtectedAdminRouteRouteChildren = {
   ProtectedAdminAllIngredientsRoute: ProtectedAdminAllIngredientsRoute,
   ProtectedAdminAllProductsRoute: ProtectedAdminAllProductsRoute,
   ProtectedAdminAllStoresRoute: ProtectedAdminAllStoresRoute,
-  ProtectedAdminCategoryMappingsRoute: ProtectedAdminCategoryMappingsRoute,
   ProtectedAdminErrorReportsRoute: ProtectedAdminErrorReportsRoute,
-  ProtectedAdminIngredientMappingsRoute: ProtectedAdminIngredientMappingsRoute,
   ProtectedAdminStoreSubmissionsRoute: ProtectedAdminStoreSubmissionsRoute,
   ProtectedAdminIndexRoute: ProtectedAdminIndexRoute,
 }

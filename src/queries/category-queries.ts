@@ -3,7 +3,6 @@ import {
 	getCategories,
 	getCategory,
 	getCategoryDeletionBlockers,
-	getUnmappedTags,
 } from "#/server/category-functions";
 
 type CategoryQueryArgs = {
@@ -12,12 +11,6 @@ type CategoryQueryArgs = {
 	globalFilter?: string;
 	kind?: "all" | "main" | "subcategory";
 	parentId?: string;
-};
-
-type UnmappedTagQueryArgs = {
-	pageIndex: number;
-	pageSize: number;
-	globalFilter?: string;
 };
 
 export const categoriesQueryOptions = (args: CategoryQueryArgs) =>
@@ -44,10 +37,4 @@ export const categoryDeletionBlockersQueryOptions = (
 		enabled: !!categoryId,
 		refetchOnMount: "always",
 		refetchOnWindowFocus: true,
-	});
-
-export const unmappedTagsQueryOptions = (args: UnmappedTagQueryArgs) =>
-	queryOptions({
-		queryKey: ["unmappedTags", args],
-		queryFn: () => getUnmappedTags({ data: args }),
 	});

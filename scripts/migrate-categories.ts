@@ -858,11 +858,6 @@ async function runCleanup(
 		return;
 	}
 
-	const offMappingsOnOld = await db
-		.select({ offTag: appSchema.offCategoryMappings.offTag })
-		.from(appSchema.offCategoryMappings)
-		.where(inArray(appSchema.offCategoryMappings.categoryId, oldCategoryIds));
-
 	const oldSubcategories = oldCategories
 		.filter((c) => c.parentId !== null)
 		.sort((a, b) => a.name.localeCompare(b.name));
@@ -872,9 +867,6 @@ async function runCleanup(
 
 	console.log(
 		`Mode: ${apply ? "APPLY" : "DRY-RUN"} | Old categories to delete: ${oldSubcategories.length} subcategories, ${oldMainCategories.length} main categories`,
-	);
-	console.log(
-		`Info: ${offMappingsOnOld.length} off_category_mappings row(s) reference old categories and will cascade-delete.`,
 	);
 
 	if (oldSubcategories.length > 0) {
