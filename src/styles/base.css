@@ -28,6 +28,10 @@
 		@apply border-border outline-ring/50;
 	}
 
+	::view-transition {
+		pointer-events: none;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		::view-transition-group(*),
 		::view-transition-old(*),

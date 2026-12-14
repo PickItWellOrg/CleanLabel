@@ -64,7 +64,7 @@
 
   /* Mobile floating bottom navigation geometry */
   --mobile-nav-height: 4rem;
-  --mobile-nav-bottom-offset: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  --mobile-nav-bottom-offset: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
   --mobile-nav-clearance: calc(
     var(--mobile-nav-height) + var(--mobile-nav-bottom-offset) + 1rem
   );

@@ -142,10 +142,61 @@ function useCompactMobileNav() {
 	return isCompact;
 }
 
+function MobileBottomNav({
+	navItems,
+}: {
+	navItems: ReturnType<typeof getNavItems>;
+}) {
+	const isCompact = useCompactMobileNav();
+
+	return (
+		<div className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pb-(--mobile-nav-bottom-offset)">
+			<div
+				className={cn(
+					"max-w-md mx-auto origin-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out has-focus-visible:scale-100",
+					isCompact ? "motion-safe:scale-[0.9]" : "scale-100",
+				)}
+			>
+				<nav
+					aria-label={m.nav_mobile_aria()}
+					data-compact={isCompact ? "true" : "false"}
+					className="relative pointer-events-auto touch-none grid grid-cols-5 items-center gap-0.5 p-1.5 min-h-(--mobile-nav-height) rounded-[28px] bg-sidebar/92 supports-backdrop-filter:bg-sidebar/58 backdrop-blur-2xl backdrop-saturate-180 border border-white/65 dark:border-white/12 shadow-hero ring-1 ring-inset ring-white/50 dark:ring-white/10 transform-gpu isolate"
+				>
+					{navItems.map(({ to, label, Icon, exact }) => (
+						<Link
+							key={to}
+							to={to}
+							viewTransition={false}
+							activeOptions={{ exact }}
+							className="flex flex-col items-center justify-center gap-1 min-h-13 min-w-11 px-0.5 rounded-[22px] text-foreground/80 hover:text-primary select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[color,background-color,scale] duration-150 motion-safe:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring forced-colors:border forced-colors:border-transparent"
+							activeProps={{
+								className:
+									"bg-accent/85 text-accent-foreground font-semibold ring-1 ring-inset ring-primary/10 forced-colors:border-[Highlight]",
+							}}
+						>
+							{({ isActive }) => (
+								<>
+									<Icon
+										className="w-5 h-5 shrink-0"
+										strokeWidth={isActive ? 2.25 : 1.8}
+										aria-hidden="true"
+									/>
+									<span className="text-[10.5px] leading-none tracking-tight whitespace-nowrap">
+										{label}
+									</span>
+								</>
+							)}
+						</Link>
+					))}
+				</nav>
+			</div>
+		</div>
+	);
+}
+
 function RouteComponent() {
 	const { session } = useRouteContext({ from: "/_protected" });
 	const navItems = getNavItems();
-	const isCompact = useCompactMobileNav();
 
 	return (
 		<div className="relative min-h-screen pb-(--mobile-nav-clearance) md:pb-10 bg-background text-foreground">
@@ -196,44 +247,7 @@ function RouteComponent() {
 			</UserProductPreferencesProvider>
 
 			{/* Mobile Floating Pill Navigation */}
-			<div className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pb-(--mobile-nav-bottom-offset)">
-				<nav
-					aria-label={m.nav_mobile_aria()}
-					data-compact={isCompact ? "true" : "false"}
-					className={cn(
-						"relative pointer-events-auto max-w-md mx-auto grid grid-cols-5 items-center gap-0.5 p-1.5 min-h-(--mobile-nav-height) rounded-[28px] origin-bottom bg-sidebar/92 supports-backdrop-filter:bg-sidebar/58 backdrop-blur-2xl backdrop-saturate-180 border border-white/65 dark:border-white/12 shadow-hero ring-1 ring-inset ring-white/50 dark:ring-white/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out has-focus-visible:scale-100 has-focus-visible:translate-y-0",
-						isCompact
-							? "motion-safe:scale-[0.88] motion-safe:translate-y-1"
-							: "scale-100 translate-y-0",
-					)}
-				>
-					{navItems.map(({ to, label, Icon, exact }) => (
-						<Link
-							key={to}
-							to={to}
-							activeOptions={{ exact }}
-							className="flex flex-col items-center justify-center gap-1 min-h-13 min-w-11 px-0.5 rounded-[22px] text-foreground/80 hover:text-primary select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[color,background-color,transform] duration-150 motion-safe:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring forced-colors:border forced-colors:border-transparent"
-							activeProps={{
-								className:
-									"bg-accent/85 text-accent-foreground font-semibold ring-1 ring-inset ring-primary/10 forced-colors:border-[Highlight]",
-							}}
-						>
-							{({ isActive }) => (
-								<>
-									<Icon
-										className="w-5 h-5 shrink-0"
-										strokeWidth={isActive ? 2.25 : 1.8}
-										aria-hidden="true"
-									/>
-									<span className="text-[10.5px] leading-none tracking-tight whitespace-nowrap">
-										{label}
-									</span>
-								</>
-							)}
-						</Link>
-					))}
-				</nav>
-			</div>
+			<MobileBottomNav navItems={navItems} />
 		</div>
 	);
 }

@@ -12,7 +12,14 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
-		defaultViewTransition: true,
+		defaultViewTransition: {
+			types: () => {
+				if (typeof window !== "undefined" && window.innerWidth < 768) {
+					return false;
+				}
+				return [];
+			},
+		},
 		defaultErrorComponent: ErrorBoundary,
 	});
 
