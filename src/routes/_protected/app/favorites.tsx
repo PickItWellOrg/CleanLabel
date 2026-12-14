@@ -217,7 +217,7 @@ function FavoritesPage() {
 									key={product.id}
 									product={product}
 									imagePriority={
-										index === 0 ? "high" : index < 4 ? "eager" : "lazy"
+										index === 0 ? "high" : index < 5 ? "eager" : "lazy"
 									}
 								/>
 							))}

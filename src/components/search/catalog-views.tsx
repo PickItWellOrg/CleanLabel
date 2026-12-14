@@ -106,7 +106,7 @@ export function CategorySectionsView({
 	onSelectCategory,
 }: CategorySectionsViewProps) {
 	return (
-		<div className="space-y-9">
+		<div className="flex flex-col gap-9">
 			{sections.map((section, sectionIndex) => {
 				const hasMoreInCategory = section.totalCount > section.products.length;
 
@@ -114,6 +114,11 @@ export function CategorySectionsView({
 					<section
 						key={section.category.id}
 						aria-labelledby={`cat-section-${section.category.id}`}
+						className={
+							sectionIndex > 0
+								? "catalog-section-deferred -mx-2 px-2 -my-2 py-2"
+								: undefined
+						}
 					>
 						<div className="flex items-center justify-between gap-3 mb-3.5 pb-2 border-b border-border/80">
 							<div className="flex items-center gap-2.5 min-w-0">
@@ -188,6 +193,8 @@ type PaginatedProductsGridProps = {
 	onFetchNextPage: () => void;
 };
 
+const GRID_CHUNK_SIZE = 12;
+
 export function PaginatedProductsGrid({
 	products,
 	totalCount,
@@ -195,21 +202,65 @@ export function PaginatedProductsGrid({
 	isFetchingNextPage,
 	onFetchNextPage,
 }: PaginatedProductsGridProps) {
+	const productChunks: CatalogProductResult[][] = [];
+	if (products.length > GRID_CHUNK_SIZE) {
+		for (let i = 0; i < products.length; i += GRID_CHUNK_SIZE) {
+			productChunks.push(products.slice(i, i + GRID_CHUNK_SIZE));
+		}
+	}
+
 	return (
 		<>
-			<div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5">
-				{products.map((result, index) => (
-					<ProductCard
-						key={result.product.id}
-						product={{
-							...result.product,
-							storeName: result.storeName,
-							stores: result.stores,
-						}}
-						imagePriority={index === 0 ? "high" : index < 4 ? "eager" : "lazy"}
-					/>
-				))}
-			</div>
+			{productChunks.length > 0 ? (
+				<div className="flex flex-col gap-3.5 md:gap-5">
+					{productChunks.map((chunk, chunkIndex) => (
+						<div
+							key={chunk[0]?.product.id ?? chunkIndex}
+							className={cn(
+								"grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5",
+								chunkIndex > 0 &&
+									"catalog-grid-chunk-deferred -mx-2 px-2 -my-2 py-2",
+							)}
+						>
+							{chunk.map((result, itemIndex) => (
+								<ProductCard
+									key={result.product.id}
+									product={{
+										...result.product,
+										storeName: result.storeName,
+										stores: result.stores,
+									}}
+									imagePriority={
+										chunkIndex === 0
+											? itemIndex === 0
+												? "high"
+												: itemIndex < 4
+													? "eager"
+													: "lazy"
+											: "lazy"
+									}
+								/>
+							))}
+						</div>
+					))}
+				</div>
+			) : (
+				<div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5">
+					{products.map((result, index) => (
+						<ProductCard
+							key={result.product.id}
+							product={{
+								...result.product,
+								storeName: result.storeName,
+								stores: result.stores,
+							}}
+							imagePriority={
+								index === 0 ? "high" : index < 4 ? "eager" : "lazy"
+							}
+						/>
+					))}
+				</div>
+			)}
 
 			{hasNextPage && (
 				<div className="mt-8 flex flex-col items-center gap-2">

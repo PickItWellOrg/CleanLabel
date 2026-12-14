@@ -54,3 +54,29 @@
 		transparent 58%
 	);
 }
+
+@utility catalog-section-deferred {
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto 1180px;
+
+	@media (width >= 40rem) {
+		contain-intrinsic-size: auto none auto 980px;
+	}
+
+	@media (width >= 80rem) {
+		contain-intrinsic-size: auto none auto 740px;
+	}
+}
+
+@utility catalog-grid-chunk-deferred {
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto 1680px;
+
+	@media (width >= 40rem) {
+		contain-intrinsic-size: auto none auto 1280px;
+	}
+
+	@media (width >= 80rem) {
+		contain-intrinsic-size: auto none auto 1020px;
+	}
+}

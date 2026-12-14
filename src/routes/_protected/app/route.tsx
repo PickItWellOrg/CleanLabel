@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { Heart, Home, Search, Store, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { UserProductPreferencesProvider } from "#/components/app/user-product-preferences";
 import { BrandLogo } from "#/components/brand-logo";
 import { LanguageSwitcher } from "#/components/language-switcher";
 import { NotFound } from "#/components/NotFound";
@@ -189,8 +190,10 @@ function RouteComponent() {
 				</div>
 			</header>
 
-			<Onboarding user={session.user} />
-			<Outlet />
+			<UserProductPreferencesProvider isSignedIn={Boolean(session.user)}>
+				<Onboarding user={session.user} />
+				<Outlet />
+			</UserProductPreferencesProvider>
 
 			{/* Mobile Floating Pill Navigation */}
 			<div className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pb-(--mobile-nav-bottom-offset)">

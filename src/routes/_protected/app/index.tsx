@@ -343,7 +343,7 @@ function Home() {
 								>
 									<ProductCard
 										product={product}
-										imagePriority={index < 2 ? "eager" : "lazy"}
+										imagePriority={index < 5 ? "eager" : "lazy"}
 									/>
 								</div>
 							))}

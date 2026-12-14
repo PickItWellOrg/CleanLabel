@@ -23,10 +23,11 @@ PickItWell is hosted on a Railway Hobby Node.js service with the root domain `pi
    - Store objects under a deterministic key convention (`products/<uuid>/<side>-<variant>.webp`), persist only the canonical `full` URL in Postgres (`image_front_url`, `image_back_url`), and derive `thumb`/`display` URLs and `srcSet` strings purely on the client/SSR without extra DB columns.
    - Clean up all 3 variant objects best-effort when an admin replaces/clears a product photo or deletes a product.
 
-3. **SSR-Safe ThumbHash Placeholders & `<ProductImage>`**:
+3. **SSR-Safe ThumbHash Placeholders & `<ProductImage>` (Amended)**:
    - Compute a base64 ThumbHash (~35 bytes) during server processing and persist it in nullable `image_front_thumbhash` and `image_back_thumbhash` columns on `products`.
-   - Decode ThumbHashes synchronously via pure-JS `thumbHashToDataURL()` (with an in-memory bounded cache) inside `<ProductImage>` so SSR HTML includes frame-0 blurred previews matching `object-cover` / `object-contain`, fading smoothly into the loaded WebP while skipping transitions for already-cached images and `prefers-reduced-motion: reduce`.
-   - Load `full` WebP in the product detail lightbox only on demand (prefetched on tile hover/focus) with the already-cached `display` variant or ThumbHash acting as an immediate backdrop.
+   - Decode ThumbHashes synchronously via pure-JS `thumbHashToDataURL()` (with an in-memory bounded cache) during SSR and initial hydration **only for above-the-fold images** (`priority="high"` or `loading="eager"`, such as the first 4 catalog cards and Product Detail hero photos), so LCP and initial viewport cards have frame-0 blurred previews matching `object-cover` / `object-contain` and fade smoothly into the loaded WebP while skipping transitions for already-cached images and `prefers-reduced-motion: reduce`.
+   - For below-the-fold `loading="lazy"` images, render `null` during SSR and initial hydration (avoiding ~387 KB of inline PNG data-URI bloat in SSR HTML and ~95 ms of synchronous hydration CPU across ~72 catalog cards on `/app/search`), and decode lazily on the client via a single shared `IntersectionObserver` (`rootMargin: "300px 0px"`), skipping decoding entirely if the image is already cached or loaded.
+   - Load `full` WebP in the product detail lightbox only on demand (prefetched on tile hover/focus) with the already-cached `display` variant acting as an immediate backdrop, and decode `activeThumbhash` in the lightbox only when the dialog is open and no distinct `display` variant is available.
 
 4. **Idempotent Backfill CLI (`scripts/backfill-product-images.ts`)**:
    - Migrate existing R2 product images to the 3-variant WebP + ThumbHash format while skipping already-migrated canonical URLs and external non-R2 URLs, keeping legacy `.jpg` files untouched unless `--delete-old` is explicitly passed.
@@ -42,4 +43,5 @@ PickItWell is hosted on a Railway Hobby Node.js service with the root domain `pi
 
 - Changing variant widths or formats in the future requires updating `PRODUCT_IMAGE_VARIANTS` and re-running the backfill script.
 - Server-side `sharp` processing is restricted to authenticated admin uploads (`POST /api/uploads/product-image`); user Store Submission proof photos remain on direct presigned R2 uploads (`useImageUploadMutation`) with immutable `Cache-Control`.
+- Scoping synchronous SSR ThumbHash decoding to above-the-fold (`high`/`eager`) images trades off instant frame-0 blurred previews for deep offscreen cards (which now decode 300px before entering the viewport via a shared `IntersectionObserver`) in exchange for ~387 KB smaller SSR HTML payloads and substantially faster initial hydration on catalog routes; reverting to eager SSR decoding for specific surfaces only requires setting `loading="eager"`.
 - Legacy `.jpg` and external URLs continue rendering transparently without `srcSet` via `getProductImageVariantUrl` fallback until migrated.

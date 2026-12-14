@@ -6,7 +6,6 @@ import {
 	useRouteContext,
 	useRouter,
 } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
 	AlertTriangle,
 	ArrowLeft,
@@ -31,6 +30,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import {
+	useExcludedIngredientIds,
+	useFavoritesActions,
+	useIsProductFavorited,
+} from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import { HighlightedIngredientsText } from "#/components/HighlightedIngredientsText";
 import { ProductCard } from "#/components/home/product-card";
@@ -72,11 +76,6 @@ import {
 	productAlternativesQueryOptions,
 	productDetailsQueryOptions,
 } from "#/queries/product-queries";
-import {
-	userExcludedIngredientsQueryOptions,
-	userFavoriteProductsQueryOptions,
-} from "#/queries/profile-queries";
-import { toggleFavoriteProduct } from "#/server/profile-functions";
 
 export const Route = createFileRoute("/_protected/app/products/$productId")({
 	loader: async ({ context: { queryClient }, params: { productId } }) => {
@@ -238,10 +237,13 @@ function ProductImageLightbox({
 	const displayUrl = activeUrl
 		? getProductImageVariantUrl(activeUrl, "display")
 		: null;
-	const thumbhashDataUrl = decodeThumbhashToDataUrl(activeThumbhash);
 	const isCanonicalDifferent = Boolean(
 		fullUrl && displayUrl && fullUrl !== displayUrl,
 	);
+	const thumbhashDataUrl =
+		open && !isCanonicalDifferent
+			? decodeThumbhashToDataUrl(activeThumbhash)
+			: null;
 	const backdropUrl = isCanonicalDifferent ? displayUrl : thumbhashDataUrl;
 	const isThumbhashBackdrop = Boolean(
 		backdropUrl && backdropUrl === thumbhashDataUrl,
@@ -445,33 +447,18 @@ function ProductDetails() {
 	};
 
 	const { session } = useRouteContext({ from: "/_protected" });
-	const { data: excludedIngredients } = useQuery({
-		...userExcludedIngredientsQueryOptions(),
-		enabled: !!session.user,
-	});
-
-	const { data: favoriteProducts, refetch: refetchFavorites } = useQuery({
-		...userFavoriteProductsQueryOptions(),
-		enabled: !!session.user,
-	});
+	const excludedIngredientIds = useExcludedIngredientIds();
+	const { toggleFavorite } = useFavoritesActions();
+	const isFavorited = useIsProductFavorited(product?.id ?? productId);
 
 	const { data: openReportStatus } = useQuery({
 		...myOpenProductErrorReportQueryOptions(productId),
 		enabled: !!session.user,
 	});
 
-	const toggleFavoriteFn = useServerFn(toggleFavoriteProduct);
-
-	const isFavorited = favoriteProducts?.some((fav) => fav.id === product?.id);
-
-	const handleFavoriteClick = async () => {
+	const handleFavoriteClick = () => {
 		if (!session?.user || !product) return;
-		try {
-			await toggleFavoriteFn({ data: { productId: product.id } });
-			refetchFavorites();
-		} catch (error) {
-			console.error("Failed to toggle favorite", error);
-		}
+		void toggleFavorite(product.id);
 	};
 
 	const openLightbox = (side: ImageSide) => {
@@ -488,16 +475,15 @@ function ProductDetails() {
 
 	const spotlight = getScoreSpotlightConfig(product.score);
 
-	const excludedIdSet = new Set(excludedIngredients?.map((ex) => ex.id) ?? []);
 	const matchedExcludedIngredients =
 		product.productIngredients
-			?.filter(({ ingredient }) => excludedIdSet.has(ingredient.id))
+			?.filter(({ ingredient }) => excludedIngredientIds.has(ingredient.id))
 			.map(({ ingredient }) => ingredient) ?? [];
 
 	const sortedIngredients = [...(product.productIngredients ?? [])].sort(
 		(a, b) => {
-			const aEx = excludedIdSet.has(a.ingredient.id) ? 1 : 0;
-			const bEx = excludedIdSet.has(b.ingredient.id) ? 1 : 0;
+			const aEx = excludedIngredientIds.has(a.ingredient.id) ? 1 : 0;
+			const bEx = excludedIngredientIds.has(b.ingredient.id) ? 1 : 0;
 			return bEx - aEx;
 		},
 	);
@@ -901,8 +887,7 @@ function ProductDetails() {
 
 								{/* Excluded Ingredients Status Banner */}
 								{session?.user &&
-									excludedIngredients &&
-									excludedIngredients.length > 0 &&
+									excludedIngredientIds.size > 0 &&
 									(matchedExcludedIngredients.length > 0 ? (
 										<Alert className="rounded-2xl border-danger-border bg-danger/85 p-3.5 sm:p-4 gap-y-0 has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-5">
 											<AlertTriangle
@@ -934,7 +919,7 @@ function ProductDetails() {
 											/>
 											<span>
 												{m.product_excluded_free({
-													count: excludedIngredients.length,
+													count: excludedIngredientIds.size,
 												})}
 											</span>
 										</div>
@@ -946,7 +931,7 @@ function ProductDetails() {
 											/>
 											<span>
 												{m.product_excluded_unmapped({
-													count: excludedIngredients.length,
+													count: excludedIngredientIds.size,
 												})}
 											</span>
 										</div>
@@ -1118,7 +1103,9 @@ function ProductDetails() {
 										</h3>
 										<ul className="space-y-2.5">
 											{sortedIngredients.map(({ ingredient }) => {
-												const isExcluded = excludedIdSet.has(ingredient.id);
+												const isExcluded = excludedIngredientIds.has(
+													ingredient.id,
+												);
 												return (
 													<li
 														key={ingredient.id}
