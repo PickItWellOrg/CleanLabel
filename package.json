@@ -68,6 +68,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5",
+    "@electric-sql/pglite": "0.6.3",
     "@inlang/paraglide-js": "^3.2.2",
     "@inlang/plugin-message-format": "^4.6.2",
     "@react-email/ui": "^6.11.20",

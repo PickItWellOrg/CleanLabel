@@ -1,9 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getIngredients } from "#/server/ingredient-functions";
+import {
+	getIngredientChoices,
+	getIngredients,
+} from "#/server/ingredient-functions";
 
-export const ingredientsQueryOptions = (args?: any) =>
+type IngredientPage = Parameters<typeof getIngredients>[0]["data"];
+
+export const ingredientsQueryOptions = (args?: IngredientPage) =>
 	queryOptions({
 		queryKey: ["ingredients", args],
 		queryFn: () =>
 			getIngredients({ data: args || { pageIndex: 0, pageSize: 1000 } }),
+	});
+
+export const ingredientChoicesQueryOptions = () =>
+	queryOptions({
+		queryKey: ["ingredients", "choices"],
+		queryFn: () => getIngredientChoices(),
 	});

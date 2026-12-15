@@ -49,6 +49,7 @@ import { Spinner } from "#/components/ui/spinner";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
+import { getLocale } from "#/paraglide/runtime.js";
 import {
 	activeCategoriesQueryOptions,
 	categoriesQueryOptions,
@@ -317,11 +318,18 @@ function SearchPage() {
 			{/* Top Bar with Search & Filters */}
 			<div className="bg-sidebar/95 backdrop-blur-md border-b border-border sticky top-0 md:top-16 z-30">
 				<div className="max-w-6xl mx-auto px-4 md:px-6 py-3.5 md:py-4 flex flex-col gap-3">
-					<SearchBar
-						key={searchParams.q || "empty"}
-						initialQuery={searchParams.q}
-						placeholder={m.home_search_placeholder()}
-					/>
+					<div className="space-y-1">
+						<SearchBar
+							key={searchParams.q || "empty"}
+							initialQuery={searchParams.q}
+							placeholder={m.home_search_placeholder()}
+						/>
+						{getLocale() === "en" && (
+							<p className="px-4 text-xs text-muted-foreground">
+								{m.search_product_language_hint()}
+							</p>
+						)}
+					</div>
 
 					{/* Responsive Filters */}
 					<section

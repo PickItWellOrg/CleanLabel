@@ -48,6 +48,7 @@ import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
+import { getLocale } from "#/paraglide/runtime.js";
 import {
 	activeCategoriesQueryOptions,
 	categoriesQueryOptions,
@@ -505,17 +506,24 @@ function StoresPage() {
 				<div className="max-w-6xl mx-auto px-4 md:px-6 py-3.5 md:py-4 flex flex-col gap-3">
 					{selectedStore ? (
 						<>
-							<SearchBar
-								key={`${selectedStore.id}:${searchParams.q || "empty"}`}
-								initialQuery={searchParams.q}
-								placeholder={m.stores_search_in_placeholder({
-									store: selectedStore.name,
-								})}
-								ariaLabel={m.stores_search_in_aria({
-									store: selectedStore.name,
-								})}
-								onSubmitQuery={(q) => updateFilters({ q })}
-							/>
+							<div className="space-y-1">
+								<SearchBar
+									key={`${selectedStore.id}:${searchParams.q || "empty"}`}
+									initialQuery={searchParams.q}
+									placeholder={m.stores_search_in_placeholder({
+										store: selectedStore.name,
+									})}
+									ariaLabel={m.stores_search_in_aria({
+										store: selectedStore.name,
+									})}
+									onSubmitQuery={(q) => updateFilters({ q })}
+								/>
+								{getLocale() === "en" && (
+									<p className="px-4 text-xs text-muted-foreground">
+										{m.search_product_language_hint()}
+									</p>
+								)}
+							</div>
 
 							<section
 								aria-label={m.stores_filters_aria()}

@@ -80,7 +80,8 @@ import { usePwaInstall } from "#/lib/pwa-install";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
-import { ingredientsQueryOptions } from "#/queries/ingredient-queries";
+import { getLocale } from "#/paraglide/runtime.js";
+import { ingredientChoicesQueryOptions } from "#/queries/ingredient-queries";
 import {
 	userAccountInfoQueryOptions,
 	userExcludedIngredientsQueryOptions,
@@ -200,12 +201,7 @@ function ProfilePage() {
 		userFavoriteProductsQueryOptions(),
 	);
 
-	const { data: allIngredients } = useQuery(
-		ingredientsQueryOptions({
-			pageIndex: 0,
-			pageSize: 1000,
-		}),
-	);
+	const { data: allIngredients } = useQuery(ingredientChoicesQueryOptions());
 
 	const { data: accountInfo } = useQuery({
 		...userAccountInfoQueryOptions(),
@@ -224,9 +220,13 @@ function ProfilePage() {
 	const hasDisplayName = displayName.length > 0;
 	const initials = getInitials(displayName, email);
 	const isAdmin = user.role === "admin";
+	const isEnglish = getLocale() === "en";
+	const ingredientPickerHintId = isEnglish
+		? "ingredient-picker-language-hint"
+		: undefined;
 
 	const availableIngredients =
-		allIngredients?.data.filter(
+		allIngredients?.filter(
 			(ing) => !excludedIngredients?.some((ex) => ex.id === ing.id),
 		) || [];
 
@@ -664,6 +664,7 @@ function ProfilePage() {
 											<Button
 												type="button"
 												variant="outline"
+												aria-describedby={ingredientPickerHintId}
 												className="w-full h-auto min-h-11 px-3.5 py-2.5 rounded-xl bg-background border-border hover:border-ring hover:bg-background justify-between gap-2 text-sm text-left font-normal whitespace-normal shadow-none focus-visible:ring-ring"
 											>
 												<span className="flex items-center gap-2 text-muted-foreground font-medium truncate">
@@ -687,6 +688,7 @@ function ProfilePage() {
 											<Command className="bg-transparent">
 												<CommandInput
 													placeholder={m.profile_excluded_search_placeholder()}
+													aria-describedby={ingredientPickerHintId}
 												/>
 												<CommandList className="max-h-60">
 													<CommandEmpty>
@@ -714,6 +716,14 @@ function ProfilePage() {
 											</Command>
 										</PopoverContent>
 									</Popover>
+									{isEnglish && (
+										<p
+											id={ingredientPickerHintId}
+											className="mt-1 text-xs text-muted-foreground"
+										>
+											{m.profile_excluded_search_hint()}
+										</p>
+									)}
 								</div>
 							</div>
 
@@ -787,6 +797,11 @@ function ProfilePage() {
 											<p className="text-xs text-muted-foreground mt-0.5">
 												{m.profile_language_desc()}
 											</p>
+											{isEnglish && (
+												<p className="text-xs text-muted-foreground mt-1">
+													{m.profile_language_catalogue_hint()}
+												</p>
+											)}
 										</div>
 										<LanguageSwitcher
 											surface="light"

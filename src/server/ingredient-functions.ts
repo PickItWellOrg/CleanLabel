@@ -45,6 +45,14 @@ export const getIngredients = createServerFn({
 		};
 	});
 
+export const getIngredientChoices = createServerFn({ method: "GET" }).handler(
+	async () =>
+		db
+			.select({ id: ingredients.id, name: ingredients.name })
+			.from(ingredients)
+			.orderBy(ingredients.name),
+);
+
 const addIngredientSchema = z.object({
 	name: z.string().min(1, "Name is required"),
 	description: z.string().optional(),
