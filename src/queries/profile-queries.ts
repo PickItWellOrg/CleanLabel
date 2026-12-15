@@ -4,7 +4,7 @@ import {
 	getUserAccountInfo,
 	getUserExcludedIngredients,
 	getUserFavoriteProducts,
-	type toggleExcludedIngredient,
+	type setExcludedIngredient,
 } from "#/server/profile-functions";
 import { matchesBrowseUser } from "./search-queries";
 
@@ -29,7 +29,7 @@ export const userFavoriteProductsQueryOptions = () =>
 export function refreshExcludedIngredients(
 	client: QueryClient,
 	userId: string,
-	result: Awaited<ReturnType<typeof toggleExcludedIngredient>>,
+	result: Awaited<ReturnType<typeof setExcludedIngredient>>,
 ) {
 	if (result.status === "removed") {
 		reconcileBrowsePreference(userId, result.remainingCount);

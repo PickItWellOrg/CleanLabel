@@ -88,7 +88,7 @@ import {
 	userExcludedIngredientsQueryOptions,
 	userFavoriteProductsQueryOptions,
 } from "#/queries/profile-queries";
-import { toggleExcludedIngredient } from "#/server/profile-functions";
+import { setExcludedIngredient } from "#/server/profile-functions";
 
 export const Route = createFileRoute("/_protected/app/profile")({
 	head: () =>
@@ -209,7 +209,7 @@ function ProfilePage() {
 		enabled: user.role !== "admin",
 	});
 
-	const toggleIngredientFn = useServerFn(toggleExcludedIngredient);
+	const setIngredientFn = useServerFn(setExcludedIngredient);
 
 	const email = user.email ?? "";
 	const firstLast = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
@@ -289,7 +289,9 @@ function ProfilePage() {
 	const handleSelectIngredient = async (ingredientId: string) => {
 		setIsIngredientPickerOpen(false);
 		try {
-			const result = await toggleIngredientFn({ data: { ingredientId } });
+			const result = await setIngredientFn({
+				data: { ingredientId, action: "add" },
+			});
 			toast.success(m.profile_toast_excluded_added());
 			await refreshExcludedIngredients(queryClient, session.user.id, result);
 		} catch {
@@ -299,7 +301,9 @@ function ProfilePage() {
 
 	const handleRemoveIngredient = async (ingredientId: string) => {
 		try {
-			const result = await toggleIngredientFn({ data: { ingredientId } });
+			const result = await setIngredientFn({
+				data: { ingredientId, action: "remove" },
+			});
 			toast.success(m.profile_toast_excluded_removed());
 			await refreshExcludedIngredients(queryClient, session.user.id, result);
 		} catch {

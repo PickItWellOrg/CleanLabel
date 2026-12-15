@@ -139,7 +139,7 @@ test("profile edits discard stale personal results and isolate exclusions by acc
 	client.clear();
 });
 
-test("the final removal clears the choice even if the list refresh fails", async (t) => {
+async function setupExclusions(t: TestContext) {
 	const database = await createPostgresFixture(t);
 	await database.exec(`
 		INSERT INTO "user" (id, name, email) VALUES
@@ -148,11 +148,16 @@ test("the final removal clears the choice even if the list refresh fails", async
 		INSERT INTO "session" (id, token, user_id, updated_at, expires_at) VALUES
 			('a', 'session-a', 'alice', now(), now() + interval '1 day');
 		INSERT INTO ingredients (id, name) VALUES
-			('sugar', 'zahăr'), ('milk', 'lapte');
+			('sugar', 'zahăr'), ('milk', 'lapte'), ('cocoa', 'cacao');
 		INSERT INTO user_excluded_ingredients (user_id, ingredient_id) VALUES
 			('alice', 'sugar'), ('alice', 'milk'), ('bob', 'milk');
 	`);
-	const { toggleExcludedIngredient } = await import(
+	return createPostgresRequest("session-a");
+}
+
+test("the final removal clears the choice even if the list refresh fails", async (t) => {
+	const request = await setupExclusions(t);
+	const { setExcludedIngredient } = await import(
 		"../src/server/profile-functions"
 	);
 	const { refreshExcludedIngredients, userExcludedIngredientsQueryOptions } =
@@ -179,22 +184,58 @@ test("the final removal clears the choice even if the list refresh fails", async
 		unsubscribe();
 		client.clear();
 	});
-	const request = createPostgresRequest("session-a");
-	const edit = async (ingredientId: string) => {
+	const edit = async (ingredientId: string, action: "add" | "remove") => {
 		const result = await request.run(() =>
-			toggleExcludedIngredient({ data: { ingredientId } }),
+			setExcludedIngredient({ data: { ingredientId, action } }),
 		);
 		await refreshExcludedIngredients(client, "alice", result);
 	};
-	await assert.rejects(edit("invalid"));
+	await assert.rejects(edit("invalid", "add"));
 	assert.equal(readBrowsePreference("alice"), true);
-	await edit("sugar");
+	await edit("sugar", "remove");
 	assert.equal(readBrowsePreference("alice"), true);
 	client.setQueryData(alice, [{ id: "milk", name: "lapte" }]);
-	await edit("milk");
+	await edit("milk", "remove");
 	assert.equal(client.getQueryState(alice)?.status, "error");
 	assert.equal((await reload()).readBrowsePreference("alice"), false);
 	assert.equal(readBrowsePreference("bob"), true);
-	await edit("sugar");
+	await edit("sugar", "add");
 	assert.equal(readBrowsePreference("alice"), false);
+});
+
+test("overlapping edits leave the ingredient in the requested state", async (t) => {
+	const request = await setupExclusions(t);
+	const { setExcludedIngredient, getUserExcludedIngredients } = await import(
+		"../src/server/profile-functions"
+	);
+	const edit = (ingredientId: string, action: "add" | "remove") =>
+		request.run(() =>
+			setExcludedIngredient({ data: { ingredientId, action } }),
+		);
+	const ids = async () => {
+		const rows = await request.run(() => getUserExcludedIngredients());
+		return rows.map((row) => row.id);
+	};
+
+	await t.test(
+		"two removals keep the ingredient off the exclusion list",
+		async () => {
+			const results = await Promise.all([
+				edit("milk", "remove"),
+				edit("milk", "remove"),
+			]);
+			assert.deepEqual(await ids(), ["sugar"]);
+			assert.deepEqual(results, [
+				{ status: "removed", remainingCount: 1 },
+				{ status: "removed", remainingCount: 1 },
+			]);
+		},
+	);
+	await t.test("two additions leave one saved exclusion", async () => {
+		await Promise.all([edit("cocoa", "add"), edit("cocoa", "add")]);
+		assert.deepEqual(
+			(await ids()).filter((id) => id === "cocoa"),
+			["cocoa"],
+		);
+	});
 });

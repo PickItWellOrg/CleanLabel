@@ -54,16 +54,17 @@ export const getUserExcludedIngredients = createServerFn({
 		return excluded;
 	});
 
-const toggleExcludedIngredientSchema = z.object({
+const setExcludedIngredientSchema = z.object({
+	action: z.enum(["add", "remove"]),
 	ingredientId: z.string().min(1),
 });
 
-export const toggleExcludedIngredient = createServerFn({
+export const setExcludedIngredient = createServerFn({
 	method: "POST",
 })
 	.middleware([authMiddleware])
-	.validator((data: z.infer<typeof toggleExcludedIngredientSchema>) =>
-		toggleExcludedIngredientSchema.parse(data),
+	.validator((data: z.infer<typeof setExcludedIngredientSchema>) =>
+		setExcludedIngredientSchema.parse(data),
 	)
 	.handler(async ({ data, context }) => {
 		const userId = context.session.user.id;
@@ -77,27 +78,28 @@ export const toggleExcludedIngredient = createServerFn({
 				.from(user)
 				.where(eq(user.id, userId))
 				.for("update");
-			const [removed] = await tx
-				.delete(userExcludedIngredients)
-				.where(
-					and(
-						forUser,
-						eq(userExcludedIngredients.ingredientId, data.ingredientId),
-					),
-				)
-				.returning({ ingredientId: userExcludedIngredients.ingredientId });
-
-			if (removed) {
+			if (data.action === "remove") {
+				await tx
+					.delete(userExcludedIngredients)
+					.where(
+						and(
+							forUser,
+							eq(userExcludedIngredients.ingredientId, data.ingredientId),
+						),
+					);
 				const remainingCount = await tx.$count(
 					userExcludedIngredients,
 					forUser,
 				);
 				return { status: "removed", remainingCount } as const;
 			}
-			await tx.insert(userExcludedIngredients).values({
-				userId,
-				ingredientId: data.ingredientId,
-			});
+			await tx
+				.insert(userExcludedIngredients)
+				.values({
+					userId,
+					ingredientId: data.ingredientId,
+				})
+				.onConflictDoNothing();
 			return { status: "added" } as const;
 		});
 	});
