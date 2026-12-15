@@ -339,7 +339,7 @@
 	"auth_forgot_remember": "Remember your password?",
 	"auth_forgot_back_to_login": "Back to sign in",
 	"auth_forgot_sent_title": "Check your inbox",
-	"auth_forgot_sent_body": "If an account exists for that email address, you'll receive a password reset link shortly.",
+	"auth_forgot_sent_body": "If an account exists for this email address, you’ll receive a password reset link shortly. Didn’t get it? Check your spam folder or try the address you used to sign up.",
 	"auth_forgot_try_another": "Try another email",
 	"auth_forgot_submit": "Send Reset Link",
 	"auth_forgot_submitting": "Sending reset link...",
