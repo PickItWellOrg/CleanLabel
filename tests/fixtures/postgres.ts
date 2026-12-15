@@ -108,29 +108,33 @@ export async function createPostgresFixture(t: TestContext) {
 }
 
 // Node runs the source without the TanStack Start server-function transform.
+type Middleware = (args: {
+	next: (args: { context: unknown }) => unknown;
+}) => unknown;
+
 export function createMiddleware() {
-	return { server: () => Symbol("unavailable middleware") };
+	return { server: (middleware: Middleware) => middleware };
 }
 
 export function createServerFn() {
 	let validate = (data: unknown): unknown => data;
-	let requiresMiddleware = false;
+	let middleware: Middleware | undefined;
 	const builder = {
-		middleware(chain: unknown[]) {
-			requiresMiddleware = chain.length > 0;
+		middleware(chain: Middleware[]) {
+			if (chain.length > 1) throw new Error("Expected one server middleware");
+			middleware = chain[0];
 			return builder;
 		},
 		validator(validator: (data: unknown) => unknown) {
 			validate = validator;
 			return builder;
 		},
-		handler(handler: (args: { data: unknown }) => unknown) {
+		handler(handler: (args: { data: unknown; context?: unknown }) => unknown) {
 			return async ({ data }: { data?: unknown } = {}) => {
-				if (requiresMiddleware) {
-					throw new Error("This fixture does not run server middleware");
-				}
 				requests.getStore()?.requestData.push(data);
-				return handler({ data: validate(data) });
+				const next = ({ context }: { context?: unknown } = {}) =>
+					handler({ data: validate(data), context });
+				return middleware ? middleware({ next }) : next();
 			};
 		},
 	};

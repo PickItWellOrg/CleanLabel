@@ -289,9 +289,9 @@ function ProfilePage() {
 	const handleSelectIngredient = async (ingredientId: string) => {
 		setIsIngredientPickerOpen(false);
 		try {
-			await toggleIngredientFn({ data: { ingredientId } });
+			const result = await toggleIngredientFn({ data: { ingredientId } });
 			toast.success(m.profile_toast_excluded_added());
-			await refreshExcludedIngredients(queryClient, session.user.id);
+			await refreshExcludedIngredients(queryClient, session.user.id, result);
 		} catch {
 			toast.error(m.profile_toast_excluded_add_failed());
 		}
@@ -299,9 +299,9 @@ function ProfilePage() {
 
 	const handleRemoveIngredient = async (ingredientId: string) => {
 		try {
-			await toggleIngredientFn({ data: { ingredientId } });
+			const result = await toggleIngredientFn({ data: { ingredientId } });
 			toast.success(m.profile_toast_excluded_removed());
-			await refreshExcludedIngredients(queryClient, session.user.id);
+			await refreshExcludedIngredients(queryClient, session.user.id, result);
 		} catch {
 			toast.error(m.profile_toast_excluded_remove_failed());
 		}

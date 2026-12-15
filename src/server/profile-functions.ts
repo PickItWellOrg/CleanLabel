@@ -8,7 +8,7 @@ import {
 	userExcludedIngredients,
 	userFavoriteProducts,
 } from "#/db/app-schema";
-import { account } from "#/db/auth-schema";
+import { account, user } from "#/db/auth-schema";
 import { authMiddleware } from "./auth-functions";
 
 export const getUserAccountInfo = createServerFn({
@@ -66,32 +66,40 @@ export const toggleExcludedIngredient = createServerFn({
 		toggleExcludedIngredientSchema.parse(data),
 	)
 	.handler(async ({ data, context }) => {
-		const { session } = context;
+		const userId = context.session.user.id;
+		const forUser = eq(userExcludedIngredients.userId, userId);
 
-		const existing = await db.query.userExcludedIngredients.findFirst({
-			where: and(
-				eq(userExcludedIngredients.userId, session.user.id),
-				eq(userExcludedIngredients.ingredientId, data.ingredientId),
-			),
-		});
-
-		if (existing) {
-			await db
+		return db.transaction(async (tx) => {
+			// Serialize edits for this account so concurrent removals cannot
+			// both report that another exclusion remains.
+			await tx
+				.select({ id: user.id })
+				.from(user)
+				.where(eq(user.id, userId))
+				.for("update");
+			const [removed] = await tx
 				.delete(userExcludedIngredients)
 				.where(
 					and(
-						eq(userExcludedIngredients.userId, session.user.id),
+						forUser,
 						eq(userExcludedIngredients.ingredientId, data.ingredientId),
 					),
+				)
+				.returning({ ingredientId: userExcludedIngredients.ingredientId });
+
+			if (removed) {
+				const remainingCount = await tx.$count(
+					userExcludedIngredients,
+					forUser,
 				);
-			return { status: "removed" };
-		} else {
-			await db.insert(userExcludedIngredients).values({
-				userId: session.user.id,
+				return { status: "removed", remainingCount } as const;
+			}
+			await tx.insert(userExcludedIngredients).values({
+				userId,
 				ingredientId: data.ingredientId,
 			});
-			return { status: "added" };
-		}
+			return { status: "added" } as const;
+		});
 	});
 
 export const getUserFavoriteProducts = createServerFn({

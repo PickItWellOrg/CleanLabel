@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { type TestContext, test } from "node:test";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import {
 	readBrowsePreference,
 	reconcileBrowsePreference,
 	setBrowsePreference,
 	subscribeBrowsePreference,
 } from "../src/lib/browse-preference";
-import { createPostgresFixture } from "./fixtures/postgres";
+import {
+	createPostgresFixture,
+	createPostgresRequest,
+} from "./fixtures/postgres";
 
 function browser(t: TestContext) {
 	const entries = new Map<string, string>();
@@ -124,7 +127,7 @@ test("profile edits discard stale personal results and isolate exclusions by acc
 	const oldResults = client
 		.fetchQuery({ queryKey: pending, queryFn: () => request })
 		.catch(() => undefined);
-	await refreshExcludedIngredients(client, "alice");
+	await refreshExcludedIngredients(client, "alice", { status: "added" });
 	resolve("old");
 	await oldResults;
 	assert.equal(client.getQueryData(personal), undefined);
@@ -134,4 +137,64 @@ test("profile edits discard stale personal results and isolate exclusions by acc
 	assert.equal(client.getQueryData(alice), undefined);
 	assert.deepEqual(client.getQueryData(bob), []);
 	client.clear();
+});
+
+test("the final removal clears the choice even if the list refresh fails", async (t) => {
+	const database = await createPostgresFixture(t);
+	await database.exec(`
+		INSERT INTO "user" (id, name, email) VALUES
+			('alice', 'Alice', 'alice@example.test'),
+			('bob', 'Bob', 'bob@example.test');
+		INSERT INTO "session" (id, token, user_id, updated_at, expires_at) VALUES
+			('a', 'session-a', 'alice', now(), now() + interval '1 day');
+		INSERT INTO ingredients (id, name) VALUES
+			('sugar', 'zahăr'), ('milk', 'lapte');
+		INSERT INTO user_excluded_ingredients (user_id, ingredient_id) VALUES
+			('alice', 'sugar'), ('alice', 'milk'), ('bob', 'milk');
+	`);
+	const { toggleExcludedIngredient } = await import(
+		"../src/server/profile-functions"
+	);
+	const { refreshExcludedIngredients, userExcludedIngredientsQueryOptions } =
+		await import("../src/queries/profile-queries");
+	browser(t);
+	setBrowsePreference("alice", true);
+	setBrowsePreference("bob", true);
+	const client = new QueryClient();
+	const alice = userExcludedIngredientsQueryOptions("alice").queryKey;
+	client.setQueryData(alice, [
+		{ id: "milk", name: "lapte" },
+		{ id: "sugar", name: "zahăr" },
+	]);
+	const observer = new QueryObserver(client, {
+		queryKey: alice,
+		retry: false,
+		staleTime: Infinity,
+		queryFn: async () => {
+			throw new Error("list unavailable");
+		},
+	});
+	const unsubscribe = observer.subscribe(() => {});
+	t.after(() => {
+		unsubscribe();
+		client.clear();
+	});
+	const request = createPostgresRequest("session-a");
+	const edit = async (ingredientId: string) => {
+		const result = await request.run(() =>
+			toggleExcludedIngredient({ data: { ingredientId } }),
+		);
+		await refreshExcludedIngredients(client, "alice", result);
+	};
+	await assert.rejects(edit("invalid"));
+	assert.equal(readBrowsePreference("alice"), true);
+	await edit("sugar");
+	assert.equal(readBrowsePreference("alice"), true);
+	client.setQueryData(alice, [{ id: "milk", name: "lapte" }]);
+	await edit("milk");
+	assert.equal(client.getQueryState(alice)?.status, "error");
+	assert.equal((await reload()).readBrowsePreference("alice"), false);
+	assert.equal(readBrowsePreference("bob"), true);
+	await edit("sugar");
+	assert.equal(readBrowsePreference("alice"), false);
 });
