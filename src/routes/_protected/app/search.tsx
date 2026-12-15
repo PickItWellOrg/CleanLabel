@@ -1,5 +1,4 @@
 import {
-	keepPreviousData,
 	useInfiniteQuery,
 	useQuery,
 	useSuspenseQuery,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
+import { useBrowseFilter } from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import {
 	CategorySectionsView,
@@ -27,6 +27,10 @@ import {
 	CategoryNavList,
 	MobileCategoryDrawer,
 } from "#/components/search/category-sidebar";
+import {
+	BrowseResults,
+	FlaggedFilter,
+} from "#/components/search/flagged-filter";
 import { SearchBar } from "#/components/search/search-bar";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -46,6 +50,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
+import { readBrowsePreference } from "#/lib/browse-preference";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -85,7 +90,11 @@ export const Route = createFileRoute("/_protected/app/search")({
 		subCategoryIds,
 		score,
 	}),
-	loader: async ({ context: { queryClient }, deps }) => {
+	loader: async ({ context: { queryClient, session }, deps }) => {
+		if (typeof window === "undefined") return;
+		const browseUserId = readBrowsePreference(session.user.id)
+			? session.user.id
+			: undefined;
 		const hasCategoryFilter =
 			Boolean(deps.categoryId) ||
 			Boolean(deps.subCategoryIds && deps.subCategoryIds.length > 0);
@@ -97,6 +106,7 @@ export const Route = createFileRoute("/_protected/app/search")({
 			}),
 			queryClient.query({
 				...activeCategoriesQueryOptions({
+					browseUserId,
 					q: deps.q,
 					storeId: deps.storeId,
 					score: deps.score,
@@ -104,12 +114,13 @@ export const Route = createFileRoute("/_protected/app/search")({
 				staleTime: "static",
 			}),
 			queryClient.query({
-				...storesQueryOptions(),
+				...storesQueryOptions({ browseUserId }),
 				staleTime: "static",
 			}),
 			hasCategoryFilter
 				? queryClient.infiniteQuery({
 						...infiniteSearchQueryOptions({
+							browseUserId,
 							...deps,
 							pageSize: CATEGORY_PAGE_SIZE,
 						}),
@@ -117,6 +128,7 @@ export const Route = createFileRoute("/_protected/app/search")({
 					})
 				: queryClient.query({
 						...searchCategorySectionsQueryOptions({
+							browseUserId,
 							q: deps.q,
 							storeId: deps.storeId,
 							score: deps.score,
@@ -131,11 +143,16 @@ export const Route = createFileRoute("/_protected/app/search")({
 			title: m.app_search_meta_title(),
 			noindex: true,
 		}),
-	component: SearchPage,
+	component: () => (
+		<BrowseResults>
+			<SearchPage />
+		</BrowseResults>
+	),
 });
 
 function SearchPage() {
 	const navigate = useNavigate();
+	const { browseUserId, setHideFlagged } = useBrowseFilter();
 	const searchParams = Route.useSearch();
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -146,7 +163,8 @@ function SearchPage() {
 	const activeFilterCount =
 		(searchParams.score ? 1 : 0) +
 		(searchParams.storeId ? 1 : 0) +
-		(hasCategoryFilter ? 1 : 0);
+		(hasCategoryFilter ? 1 : 0) +
+		(browseUserId ? 1 : 0);
 
 	const hasActiveFilters =
 		Boolean(searchParams.q?.trim()) || activeFilterCount > 0;
@@ -154,12 +172,15 @@ function SearchPage() {
 	const { data: allCategories } = useSuspenseQuery(categoriesQueryOptions());
 	const { data: activeCategoriesData } = useSuspenseQuery(
 		activeCategoriesQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			score: searchParams.score,
 		}),
 	);
-	const { data: stores } = useSuspenseQuery(storesQueryOptions());
+	const { data: stores } = useSuspenseQuery(
+		storesQueryOptions({ browseUserId }),
+	);
 
 	const categoryCounts = useMemo(
 		() => new Map(activeCategoriesData.categories.map((c) => [c.id, c.count])),
@@ -231,15 +252,19 @@ function SearchPage() {
 		});
 	};
 
-	const { data: sectionsData, isFetching: isFetchingSections } = useQuery({
+	const {
+		data: sectionsData,
+		isFetching: isFetchingSections,
+		isPending: isPendingSections,
+	} = useQuery({
 		...searchCategorySectionsQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			score: searchParams.score,
 			limitPerCategory: CATEGORY_PREVIEW_LIMIT,
 		}),
 		enabled: !hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
 	const {
@@ -248,8 +273,10 @@ function SearchPage() {
 		hasNextPage,
 		isFetchingNextPage,
 		isFetching: isFetchingFiltered,
+		isPending: isPendingFiltered,
 	} = useInfiniteQuery({
 		...infiniteSearchQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			categoryId: searchParams.categoryId,
@@ -258,7 +285,6 @@ function SearchPage() {
 			pageSize: CATEGORY_PAGE_SIZE,
 		}),
 		enabled: hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
 	const filteredProducts = useMemo(
@@ -282,8 +308,16 @@ function SearchPage() {
 	};
 
 	const clearFilters = () => {
+		setHideFlagged(false);
 		navigate({ to: "/app/search", search: {} });
 	};
+
+	const emptyAction = browseUserId
+		? {
+				actionLabel: m.search_show_flagged(),
+				onAction: () => setHideFlagged(false),
+			}
+		: { onAction: clearFilters };
 
 	const handleSelectAllCategories = () => {
 		updateFilters({
@@ -432,6 +466,8 @@ function SearchPage() {
 								</SelectContent>
 							</Select>
 
+							<FlaggedFilter />
+
 							{hasActiveFilters && (
 								<Button
 									type="button"
@@ -499,7 +535,14 @@ function SearchPage() {
 					</aside>
 
 					<main className="flex-1 min-w-0">
-						{!hasCategoryFilter ? (
+						{(hasCategoryFilter ? isPendingFiltered : isPendingSections) ? (
+							<div className="flex justify-center py-16">
+								<Spinner
+									className="size-6 text-brand-link"
+									aria-label={m.common_loading_products()}
+								/>
+							</div>
+						) : !hasCategoryFilter ? (
 							<section aria-labelledby="all-products-heading">
 								<div className="flex items-baseline justify-between gap-3 mb-6">
 									<div>
@@ -539,7 +582,7 @@ function SearchPage() {
 										onSelectCategory={handleSelectCategory}
 									/>
 								) : (
-									<EmptyProductsState onAction={clearFilters} />
+									<EmptyProductsState {...emptyAction} />
 								)}
 							</section>
 						) : (
@@ -634,7 +677,7 @@ function SearchPage() {
 										onFetchNextPage={() => fetchNextPage()}
 									/>
 								) : (
-									<EmptyProductsState onAction={clearFilters} />
+									<EmptyProductsState {...emptyAction} />
 								)}
 							</section>
 						)}

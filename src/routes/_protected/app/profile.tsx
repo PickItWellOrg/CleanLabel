@@ -83,6 +83,7 @@ import { m } from "#/paraglide/messages.js";
 import { getLocale } from "#/paraglide/runtime.js";
 import { ingredientChoicesQueryOptions } from "#/queries/ingredient-queries";
 import {
+	refreshExcludedIngredients,
 	userAccountInfoQueryOptions,
 	userExcludedIngredientsQueryOptions,
 	userFavoriteProductsQueryOptions,
@@ -193,8 +194,8 @@ function ProfilePage() {
 		track.scrollBy({ left: direction === "next" ? step : -step });
 	};
 
-	const { data: excludedIngredients, refetch: refetchExcluded } = useQuery(
-		userExcludedIngredientsQueryOptions(),
+	const { data: excludedIngredients } = useQuery(
+		userExcludedIngredientsQueryOptions(session.user.id),
 	);
 
 	const { data: favoriteProducts, isPending: isFavoritesPending } = useQuery(
@@ -290,7 +291,7 @@ function ProfilePage() {
 		try {
 			await toggleIngredientFn({ data: { ingredientId } });
 			toast.success(m.profile_toast_excluded_added());
-			refetchExcluded();
+			await refreshExcludedIngredients(queryClient, session.user.id);
 		} catch {
 			toast.error(m.profile_toast_excluded_add_failed());
 		}
@@ -300,7 +301,7 @@ function ProfilePage() {
 		try {
 			await toggleIngredientFn({ data: { ingredientId } });
 			toast.success(m.profile_toast_excluded_removed());
-			refetchExcluded();
+			await refreshExcludedIngredients(queryClient, session.user.id);
 		} catch {
 			toast.error(m.profile_toast_excluded_remove_failed());
 		}

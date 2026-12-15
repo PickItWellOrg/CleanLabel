@@ -422,6 +422,9 @@
 	"home_no_products_yet": "Nu au fost adăugate produse încă.",
 	"home_stores_heading": "Caută după magazin",
 
+	"search_hide_flagged": "Ascunde produsele marcate",
+	"search_hide_flagged_desc": "Ascunde produsele care conțin ingrediente excluse de tine.",
+	"search_show_flagged": "Afișează produsele marcate",
 	"search_filters_aria": "Filtre căutare",
 	"search_categories_label": "Categorii",
 	"search_filter_by_store_aria": "Filtrează după magazin",

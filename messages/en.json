@@ -416,6 +416,9 @@
 	"home_no_products_yet": "No products added yet.",
 	"home_stores_heading": "Browse by Store",
 
+	"search_hide_flagged": "Hide flagged products",
+	"search_hide_flagged_desc": "Hide products containing ingredients you’ve excluded.",
+	"search_show_flagged": "Show flagged products",
 	"search_filters_aria": "Search filters",
 	"search_product_language_hint": "Search for products using Romanian names.",
 	"search_categories_label": "Categories",

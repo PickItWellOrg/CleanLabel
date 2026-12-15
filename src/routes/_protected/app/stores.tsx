@@ -1,5 +1,4 @@
 import {
-	keepPreviousData,
 	useInfiniteQuery,
 	useQueries,
 	useQuery,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
+import { useBrowseFilter } from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import {
 	CategorySectionsView,
@@ -25,6 +25,10 @@ import {
 	ScoreFilterSelect,
 } from "#/components/search/catalog-views";
 import type { CategoryItem } from "#/components/search/category-sidebar";
+import {
+	BrowseResults,
+	FlaggedFilter,
+} from "#/components/search/flagged-filter";
 import { SearchBar } from "#/components/search/search-bar";
 import { StoreAvatar } from "#/components/stores/store-avatar";
 import { StoreCard } from "#/components/stores/store-card";
@@ -45,6 +49,7 @@ import {
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { readBrowsePreference } from "#/lib/browse-preference";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -84,9 +89,13 @@ export const Route = createFileRoute("/_protected/app/stores")({
 		q,
 		score,
 	}),
-	loader: async ({ context: { queryClient }, deps }) => {
+	loader: async ({ context: { queryClient, session }, deps }) => {
+		if (typeof window === "undefined") return;
+		const browseUserId = readBrowsePreference(session.user.id)
+			? session.user.id
+			: undefined;
 		const storesPromise = queryClient.query({
-			...storesQueryOptions({ score: deps.score }),
+			...storesQueryOptions({ browseUserId, score: deps.score }),
 			staleTime: "static",
 		});
 
@@ -106,6 +115,7 @@ export const Route = createFileRoute("/_protected/app/stores")({
 			}),
 			queryClient.query({
 				...activeCategoriesQueryOptions({
+					browseUserId,
 					q: deps.q,
 					storeId: deps.storeId,
 					score: deps.score,
@@ -115,6 +125,7 @@ export const Route = createFileRoute("/_protected/app/stores")({
 			hasCategoryFilter
 				? queryClient.infiniteQuery({
 						...infiniteSearchQueryOptions({
+							browseUserId,
 							q: deps.q,
 							storeId: deps.storeId,
 							categoryId: deps.categoryId,
@@ -128,6 +139,7 @@ export const Route = createFileRoute("/_protected/app/stores")({
 					})
 				: queryClient.query({
 						...searchCategorySectionsQueryOptions({
+							browseUserId,
 							q: deps.q,
 							storeId: deps.storeId,
 							score: deps.score,
@@ -142,7 +154,11 @@ export const Route = createFileRoute("/_protected/app/stores")({
 			title: m.app_stores_meta_title(),
 			noindex: true,
 		}),
-	component: StoresPage,
+	component: () => (
+		<BrowseResults>
+			<StoresPage />
+		</BrowseResults>
+	),
 });
 
 function buildStoreCategoriesData(
@@ -170,6 +186,7 @@ function buildStoreCategoriesData(
 
 function StoresPage() {
 	const navigate = useNavigate();
+	const { browseUserId, setHideFlagged } = useBrowseFilter();
 	const searchParams = Route.useSearch();
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [storeSearchQuery, setStoreSearchQuery] = useState("");
@@ -178,7 +195,7 @@ function StoresPage() {
 	);
 
 	const { data: stores } = useSuspenseQuery(
-		storesQueryOptions({ score: searchParams.score }),
+		storesQueryOptions({ browseUserId, score: searchParams.score }),
 	);
 
 	const selectedStore = useMemo(
@@ -216,19 +233,12 @@ function StoresPage() {
 		isFetching: isFetchingCategories,
 	} = useQuery({
 		...activeCategoriesQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: selectedStore?.id,
 			score: searchParams.score,
 		}),
 		enabled: Boolean(selectedStore),
-		placeholderData: (previousData, previousQuery) => {
-			const prevFilters = previousQuery?.queryKey[1] as
-				| { storeId?: string }
-				| undefined;
-			return prevFilters?.storeId === selectedStore?.id
-				? previousData
-				: undefined;
-		},
 	});
 
 	const nonSelectedExpandedStoreIds = useMemo(
@@ -239,6 +249,7 @@ function StoresPage() {
 	const nonSelectedStoreCategoryQueries = useQueries({
 		queries: nonSelectedExpandedStoreIds.map((storeId) => ({
 			...activeCategoriesQueryOptions({
+				browseUserId,
 				storeId,
 				score: searchParams.score,
 			}),
@@ -348,13 +359,13 @@ function StoresPage() {
 		isPending: isPendingSections,
 	} = useQuery({
 		...searchCategorySectionsQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: selectedStore?.id,
 			score: searchParams.score,
 			limitPerCategory: CATEGORY_PREVIEW_LIMIT,
 		}),
 		enabled: Boolean(selectedStore) && !hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
 	const {
@@ -366,6 +377,7 @@ function StoresPage() {
 		isPending: isPendingFiltered,
 	} = useInfiniteQuery({
 		...infiniteSearchQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: selectedStore?.id,
 			categoryId: searchParams.categoryId,
@@ -376,7 +388,6 @@ function StoresPage() {
 			pageSize: CATEGORY_PAGE_SIZE,
 		}),
 		enabled: Boolean(selectedStore) && hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
 	const filteredProducts = useMemo(
@@ -417,7 +428,9 @@ function StoresPage() {
 	]);
 
 	const activeStoreFilterCount =
-		(searchParams.score ? 1 : 0) + (hasCategoryFilter ? 1 : 0);
+		(searchParams.score ? 1 : 0) +
+		(hasCategoryFilter ? 1 : 0) +
+		(browseUserId ? 1 : 0);
 	const hasActiveStoreFilters =
 		Boolean(searchParams.q?.trim()) || activeStoreFilterCount > 0;
 
@@ -483,6 +496,7 @@ function StoresPage() {
 	};
 
 	const clearStoreFilters = () => {
+		setHideFlagged(false);
 		navigate({
 			to: "/app/stores",
 			search: (prev) => ({
@@ -490,6 +504,20 @@ function StoresPage() {
 			}),
 		});
 	};
+
+	const emptyAction = browseUserId
+		? {
+				actionLabel: m.search_show_flagged(),
+				onAction: () => setHideFlagged(false),
+			}
+		: {
+				actionLabel: hasActiveStoreFilters
+					? m.common_clear_all_filters()
+					: m.stores_view_all(),
+				onAction: hasActiveStoreFilters
+					? clearStoreFilters
+					: handleSelectAllStores,
+			};
 
 	const mobileDrawerTriggerLabel = selectedStore
 		? selectedSubcategory?.name
@@ -609,6 +637,8 @@ function StoresPage() {
 										value={searchParams.score}
 										onChange={(val) => updateFilters({ score: val })}
 									/>
+
+									<FlaggedFilter />
 
 									{hasActiveStoreFilters && (
 										<Button
@@ -864,16 +894,7 @@ function StoresPage() {
 												? m.search_empty_desc()
 												: m.stores_none_in_store_desc()
 										}
-										actionLabel={
-											hasActiveStoreFilters
-												? m.common_clear_all_filters()
-												: m.stores_view_all()
-										}
-										onAction={
-											hasActiveStoreFilters
-												? clearStoreFilters
-												: handleSelectAllStores
-										}
+										{...emptyAction}
 									/>
 								)}
 							</section>
@@ -1052,7 +1073,7 @@ function StoresPage() {
 										onFetchNextPage={() => fetchNextPage()}
 									/>
 								) : (
-									<EmptyProductsState onAction={clearStoreFilters} />
+									<EmptyProductsState {...emptyAction} />
 								)}
 							</section>
 						)}

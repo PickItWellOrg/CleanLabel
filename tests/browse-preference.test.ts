@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { type TestContext, test } from "node:test";
+import { QueryClient } from "@tanstack/react-query";
+import {
+	readBrowsePreference,
+	reconcileBrowsePreference,
+	setBrowsePreference,
+	subscribeBrowsePreference,
+} from "../src/lib/browse-preference";
+import { createPostgresFixture } from "./fixtures/postgres";
+
+function browser(t: TestContext) {
+	const entries = new Map<string, string>();
+	const localStorage = {
+		getItem: (key: string) => entries.get(key) ?? null,
+		setItem: (key: string, value: string) => entries.set(key, value),
+		removeItem: (key: string) => entries.delete(key),
+	};
+	Object.defineProperty(globalThis, "window", {
+		configurable: true,
+		value: { localStorage },
+	});
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "window");
+	});
+	return localStorage;
+}
+
+async function reload() {
+	const url = new URL("../src/lib/browse-preference.ts", import.meta.url);
+	url.search = crypto.randomUUID();
+	return import(url.href) as Promise<
+		typeof import("../src/lib/browse-preference")
+	>;
+}
+
+test("server rendering cannot retain a browser preference", () => {
+	setBrowsePreference("server", true);
+	assert.equal(readBrowsePreference("server"), false);
+});
+
+test("starts off and persists separately per account across reload and clear", async (t) => {
+	browser(t);
+	assert.equal(readBrowsePreference("alice"), false);
+	setBrowsePreference("alice", true);
+	const next = await reload();
+	assert.equal(next.readBrowsePreference("alice"), true);
+	assert.equal(next.readBrowsePreference("bob"), false);
+	next.setBrowsePreference("bob", true);
+	next.setBrowsePreference("alice", false);
+	const afterClear = await reload();
+	assert.equal(afterClear.readBrowsePreference("alice"), false);
+	assert.equal(afterClear.readBrowsePreference("bob"), true);
+});
+
+test("a blocked storage getter keeps changes in memory for the current page", (t) => {
+	browser(t);
+	Object.defineProperty(window, "localStorage", {
+		get() {
+			throw new Error("blocked");
+		},
+	});
+	const values: boolean[] = [];
+	const unsubscribe = subscribeBrowsePreference(() => {
+		values.push(readBrowsePreference("blocked"));
+	});
+	setBrowsePreference("blocked", true);
+	assert.equal(readBrowsePreference("other"), false);
+	setBrowsePreference("blocked", false);
+	unsubscribe();
+	assert.deepEqual(values, [true, false]);
+});
+
+test("writes remain available when only storage reads fail", (t) => {
+	const storage = browser(t);
+	storage.getItem = () => {
+		throw new Error("blocked");
+	};
+	setBrowsePreference("write-only", true);
+	assert.equal(readBrowsePreference("write-only"), true);
+});
+
+test("failed writes take precedence over a stale saved choice", (t) => {
+	const storage = browser(t);
+	setBrowsePreference("quota", true);
+	storage.removeItem = () => {
+		throw new Error("read only");
+	};
+	setBrowsePreference("quota", false);
+	assert.equal(readBrowsePreference("quota"), false);
+});
+
+test("only a confirmed last removal clears the saved preference", async (t) => {
+	browser(t);
+	setBrowsePreference("alice", true);
+	reconcileBrowsePreference("alice", undefined);
+	assert.equal(readBrowsePreference("alice"), true);
+	reconcileBrowsePreference("alice", 1);
+	assert.equal(readBrowsePreference("alice"), true);
+	reconcileBrowsePreference("alice", 0);
+	reconcileBrowsePreference("alice", 1);
+	assert.equal((await reload()).readBrowsePreference("alice"), false);
+});
+
+test("profile edits discard stale personal results and isolate exclusions by account", async (t) => {
+	await createPostgresFixture(t);
+	const { refreshExcludedIngredients, userExcludedIngredientsQueryOptions } =
+		await import("../src/queries/profile-queries");
+	const client = new QueryClient();
+	const alice = userExcludedIngredientsQueryOptions("alice").queryKey;
+	const bob = userExcludedIngredientsQueryOptions("bob").queryKey;
+	client.setQueryData(alice, [{ id: "sugar", name: "zahăr" }]);
+	client.setQueryData(bob, []);
+	const personal = ["stores", { browseUserId: "alice" }];
+	const other = ["stores", { browseUserId: "bob" }];
+	const pending = ["activeCategories", { browseUserId: "alice" }];
+	client.setQueryData(personal, "old");
+	client.setQueryData(other, "unaffected");
+	client.setQueryData(["stores"], "public");
+	let resolve!: (value: string) => void;
+	const request = new Promise<string>((done) => {
+		resolve = done;
+	});
+	const oldResults = client
+		.fetchQuery({ queryKey: pending, queryFn: () => request })
+		.catch(() => undefined);
+	await refreshExcludedIngredients(client, "alice");
+	resolve("old");
+	await oldResults;
+	assert.equal(client.getQueryData(personal), undefined);
+	assert.equal(client.getQueryData(pending), undefined);
+	assert.equal(client.getQueryData(other), "unaffected");
+	assert.equal(client.getQueryData(["stores"]), "public");
+	assert.equal(client.getQueryData(alice), undefined);
+	assert.deepEqual(client.getQueryData(bob), []);
+	client.clear();
+});

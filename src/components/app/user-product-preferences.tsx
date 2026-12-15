@@ -15,6 +15,12 @@ import {
 	useSyncExternalStore,
 } from "react";
 import {
+	readBrowsePreference,
+	reconcileBrowsePreference,
+	setBrowsePreference,
+	subscribeBrowsePreference,
+} from "#/lib/browse-preference";
+import {
 	userExcludedIngredientsQueryOptions,
 	userFavoriteProductsQueryOptions,
 } from "#/queries/profile-queries";
@@ -147,21 +153,53 @@ const FavoritesContext = createContext<FavoritesContextValue>(
 const ExcludedIngredientsContext =
 	createContext<ReadonlySet<string>>(EMPTY_SET);
 
+interface BrowseFilter {
+	ready: boolean;
+	browseUserId?: string;
+	setHideFlagged: (enabled: boolean) => void;
+}
+
+const BrowseFilterContext = createContext<BrowseFilter | null>(null);
+
+export function useBrowseFilter() {
+	const filter = useContext(BrowseFilterContext);
+	if (!filter) throw new Error("Missing UserProductPreferencesProvider");
+	return filter;
+}
+
 export function UserProductPreferencesProvider({
-	isSignedIn,
+	userId,
 	children,
 }: {
-	isSignedIn: boolean;
+	userId: string;
 	children: ReactNode;
 }) {
+	const isSignedIn = Boolean(userId);
 	const queryClient = useQueryClient();
 	const toggleFavoriteFn = useServerFn(toggleFavoriteProduct);
 	const [favoritesStore] = useState(() => new FavoritesStore(queryClient));
 
-	const { data: excludedIngredients } = useQuery({
-		...userExcludedIngredientsQueryOptions(),
-		enabled: isSignedIn,
-	});
+	const { data: excludedIngredients, isPending } = useQuery(
+		userExcludedIngredientsQueryOptions(userId),
+	);
+	const hideFlagged = useSyncExternalStore(
+		subscribeBrowsePreference,
+		() => readBrowsePreference(userId),
+		() => undefined,
+	);
+	const exclusionCount = excludedIngredients?.length;
+	useEffect(() => {
+		reconcileBrowsePreference(userId, exclusionCount);
+	}, [userId, exclusionCount]);
+
+	const browseFilter = useMemo<BrowseFilter>(
+		() => ({
+			ready: hideFlagged !== undefined && (!hideFlagged || !isPending),
+			browseUserId: hideFlagged && exclusionCount !== 0 ? userId : undefined,
+			setHideFlagged: (enabled) => setBrowsePreference(userId, enabled),
+		}),
+		[userId, hideFlagged, isPending, exclusionCount],
+	);
 
 	useQuery({
 		...userFavoriteProductsQueryOptions(),
@@ -199,7 +237,9 @@ export function UserProductPreferencesProvider({
 
 	return (
 		<ExcludedIngredientsContext value={excludedIngredientIds}>
-			<FavoritesContext value={favoritesValue}>{children}</FavoritesContext>
+			<BrowseFilterContext value={browseFilter}>
+				<FavoritesContext value={favoritesValue}>{children}</FavoritesContext>
+			</BrowseFilterContext>
 		</ExcludedIngredientsContext>
 	);
 }
