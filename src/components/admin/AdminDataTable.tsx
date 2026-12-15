@@ -174,8 +174,13 @@ export function AdminDataTable({
 			{hasOverflow && (
 				<div className="px-3.5 py-1.5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
 					<span>
-						Scroll horizontally to view all columns — actions stay pinned on the
-						right
+						Scroll horizontally to view all columns
+						{headerGroups.some((group) =>
+							group.headers.some(
+								({ column }) =>
+									column.id === "actions" && column.getIsPinned?.() === "end",
+							),
+						) && " — actions stay pinned on the right"}
 					</span>
 					<ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
 				</div>

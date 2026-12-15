@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { count, sql } from "drizzle-orm";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { count, desc, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import {
@@ -14,6 +15,7 @@ import {
 	userFavoriteProducts,
 } from "#/db/app-schema";
 import { user } from "#/db/auth-schema";
+import { escapeLikePattern } from "#/db/search-helpers";
 import { ANALYTICS_TIMEZONE } from "#/lib/analytics-client";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
 
@@ -85,6 +87,58 @@ export const recordClientPresence = createServerFn({
 		}
 
 		return { recorded: true };
+	});
+
+const adminUsersSchema = z.object({
+	pageIndex: z.int().nonnegative(),
+	search: z.string().trim().max(320),
+});
+
+// Keep names and email addresses out of request URLs.
+export const getAdminUsers = createServerFn({ method: "POST" })
+	.middleware([adminMiddleware])
+	.validator((data: z.input<typeof adminUsersSchema>) =>
+		adminUsersSchema.parse(data),
+	)
+	.handler(async ({ data: { pageIndex, search } }) => {
+		setResponseHeader("Cache-Control", "private, no-store");
+		const pageSize = 25;
+		// Email signup uses the email prefix as a placeholder until onboarding.
+		const name = sql<string | null>`coalesce(
+			nullif(trim(concat_ws(' ', ${user.firstName}, ${user.lastName})), ''),
+			nullif(${user.name}, split_part(${user.email}, '@', 1))
+		)`;
+		const pattern = `%${escapeLikePattern(search)}%`;
+		const filter = search
+			? or(ilike(name, pattern), ilike(user.email, pattern))
+			: undefined;
+		const today = sql`(NOW() AT TIME ZONE ${ANALYTICS_TIMEZONE})::date`;
+
+		const [rows, rowCount] = await Promise.all([
+			db
+				.select({
+					id: user.id,
+					name,
+					email: user.email,
+					role: user.role,
+					createdAt: user.createdAt,
+					lastLoginAt: user.lastLoginAt,
+					daysSinceActivity: sql<number | null>`${today} - (
+						SELECT max(${userDailyActivity.activityDate})
+						FROM ${userDailyActivity}
+						WHERE ${userDailyActivity.userId} = ${user.id}
+							AND ${userDailyActivity.activityDate} <= ${today}
+					)`,
+				})
+				.from(user)
+				.where(filter)
+				.orderBy(desc(user.createdAt), user.id)
+				.limit(pageSize)
+				.offset(pageIndex * pageSize),
+			db.$count(user, filter),
+		]);
+
+		return { rows, rowCount, pageCount: Math.ceil(rowCount / pageSize) };
 	});
 
 export type DailyTrendPoint = {

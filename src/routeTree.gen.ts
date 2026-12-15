@@ -33,6 +33,7 @@ import { Route as ProtectedAdminAllProductsRouteImport } from './routes/_protect
 import { Route as ProtectedAdminAllStoresRouteImport } from './routes/_protected/admin/all-stores'
 import { Route as ProtectedAdminErrorReportsRouteImport } from './routes/_protected/admin/error-reports'
 import { Route as ProtectedAdminStoreSubmissionsRouteImport } from './routes/_protected/admin/store-submissions'
+import { Route as ProtectedAdminUsersRouteImport } from './routes/_protected/admin/users'
 import { Route as ProtectedAppIndexRouteImport } from './routes/_protected/app/index'
 import { Route as ProtectedAppFavoritesRouteImport } from './routes/_protected/app/favorites'
 import { Route as ProtectedAppProfileRouteImport } from './routes/_protected/app/profile'
@@ -169,6 +170,11 @@ const ProtectedAdminStoreSubmissionsRoute =
     path: '/store-submissions',
     getParentRoute: () => ProtectedAdminRouteRoute,
   } as any)
+const ProtectedAdminUsersRoute = ProtectedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => ProtectedAdminRouteRoute,
+} as any)
 const ProtectedAppIndexRoute = ProtectedAppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/admin/all-stores': typeof ProtectedAdminAllStoresRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/admin/users': typeof ProtectedAdminUsersRoute
   '/app/favorites': typeof ProtectedAppFavoritesRoute
   '/app/profile': typeof ProtectedAppProfileRoute
   '/app/search': typeof ProtectedAppSearchRoute
@@ -278,6 +285,7 @@ export interface FileRoutesByTo {
   '/admin/all-stores': typeof ProtectedAdminAllStoresRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
   '/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/admin/users': typeof ProtectedAdminUsersRoute
   '/app/favorites': typeof ProtectedAppFavoritesRoute
   '/app/profile': typeof ProtectedAppProfileRoute
   '/app/search': typeof ProtectedAppSearchRoute
@@ -315,6 +323,7 @@ export interface FileRoutesById {
   '/_protected/admin/all-stores': typeof ProtectedAdminAllStoresRoute
   '/_protected/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
   '/_protected/admin/store-submissions': typeof ProtectedAdminStoreSubmissionsRoute
+  '/_protected/admin/users': typeof ProtectedAdminUsersRoute
   '/_protected/app/favorites': typeof ProtectedAppFavoritesRoute
   '/_protected/app/profile': typeof ProtectedAppProfileRoute
   '/_protected/app/search': typeof ProtectedAppSearchRoute
@@ -352,6 +361,7 @@ export interface FileRouteTypes {
     | '/admin/all-stores'
     | '/admin/error-reports'
     | '/admin/store-submissions'
+    | '/admin/users'
     | '/app/favorites'
     | '/app/profile'
     | '/app/search'
@@ -385,6 +395,7 @@ export interface FileRouteTypes {
     | '/admin/all-stores'
     | '/admin/error-reports'
     | '/admin/store-submissions'
+    | '/admin/users'
     | '/app/favorites'
     | '/app/profile'
     | '/app/search'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/all-stores'
     | '/_protected/admin/error-reports'
     | '/_protected/admin/store-submissions'
+    | '/_protected/admin/users'
     | '/_protected/app/favorites'
     | '/_protected/app/profile'
     | '/_protected/app/search'
@@ -624,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminStoreSubmissionsRouteImport
       parentRoute: typeof ProtectedAdminRouteRoute
     }
+    '/_protected/admin/users': {
+      id: '/_protected/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof ProtectedAdminUsersRouteImport
+      parentRoute: typeof ProtectedAdminRouteRoute
+    }
     '/_protected/app/': {
       id: '/_protected/app/'
       path: '/'
@@ -705,6 +724,7 @@ interface ProtectedAdminRouteRouteChildren {
   ProtectedAdminAllStoresRoute: typeof ProtectedAdminAllStoresRoute
   ProtectedAdminErrorReportsRoute: typeof ProtectedAdminErrorReportsRoute
   ProtectedAdminStoreSubmissionsRoute: typeof ProtectedAdminStoreSubmissionsRoute
+  ProtectedAdminUsersRoute: typeof ProtectedAdminUsersRoute
   ProtectedAdminIndexRoute: typeof ProtectedAdminIndexRoute
 }
 
@@ -716,6 +736,7 @@ const ProtectedAdminRouteRouteChildren: ProtectedAdminRouteRouteChildren = {
   ProtectedAdminAllStoresRoute: ProtectedAdminAllStoresRoute,
   ProtectedAdminErrorReportsRoute: ProtectedAdminErrorReportsRoute,
   ProtectedAdminStoreSubmissionsRoute: ProtectedAdminStoreSubmissionsRoute,
+  ProtectedAdminUsersRoute: ProtectedAdminUsersRoute,
   ProtectedAdminIndexRoute: ProtectedAdminIndexRoute,
 }
 

@@ -27,6 +27,8 @@ export const user = pgTable(
 			.default(false)
 			.notNull(),
 		preferredLocale: text("preferred_locale"),
+		// Updated on session insert by migration 0020, independent of session expiry.
+		lastLoginAt: timestamp("last_login_at"),
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at")
 			.defaultNow()
