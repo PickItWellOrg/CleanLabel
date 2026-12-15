@@ -77,6 +77,11 @@ function RouteComponent() {
 						isActive:
 							location.pathname === "/admin" || location.pathname === "/admin/",
 					},
+					{
+						title: "Users",
+						url: "/admin/users",
+						isActive: location.pathname === "/admin/users",
+					},
 				],
 			},
 			{

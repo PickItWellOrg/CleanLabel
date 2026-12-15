@@ -286,9 +286,17 @@ function AdminDashboardPage() {
 									</div>
 								</dl>
 							</CardContent>
-							<CardFooter className="mt-auto text-xs text-muted-foreground tabular-nums">
-								{registeredUsers.onboardedCount.toLocaleString()} of{" "}
-								{registeredUsers.total.toLocaleString()} completed onboarding
+							<CardFooter className="mt-auto flex-wrap justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+								<span>
+									{registeredUsers.onboardedCount.toLocaleString()} of{" "}
+									{registeredUsers.total.toLocaleString()} completed onboarding
+								</span>
+								<Link
+									to="/admin/users"
+									className="font-medium text-primary underline-offset-4 hover:underline"
+								>
+									View all users
+								</Link>
 							</CardFooter>
 						</article>
 					</Card>
