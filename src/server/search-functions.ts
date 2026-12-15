@@ -9,6 +9,7 @@ import {
 	products,
 } from "#/db/app-schema";
 import { buildProductTextSearchCondition } from "#/db/search-helpers";
+import { getBrowseExclusionCondition } from "./browse-filter.server";
 
 const searchOptionsSchema = z.object({
 	q: z.string().optional(),
@@ -16,6 +17,7 @@ const searchOptionsSchema = z.object({
 	categoryId: z.string().optional(),
 	subCategoryIds: z.array(z.string()).optional(),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
+	hideFlagged: z.boolean().optional(),
 });
 
 const paginatedSearchSchema = searchOptionsSchema.extend({
@@ -23,19 +25,19 @@ const paginatedSearchSchema = searchOptionsSchema.extend({
 	offset: z.number().int().min(0).default(0),
 });
 
-const categorySectionsSchema = z.object({
-	q: z.string().optional(),
-	storeId: z.string().optional(),
-	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
-	limitPerCategory: z.number().int().min(1).max(24).default(8),
-});
+const categorySectionsSchema = searchOptionsSchema
+	.omit({ categoryId: true, subCategoryIds: true })
+	.extend({
+		limitPerCategory: z.number().int().min(1).max(24).default(8),
+	});
 
 export const UNCATEGORIZED_CATEGORY_ID = "__uncategorized__";
 
-function buildProductSearchWhereClause(
+async function buildProductSearchWhereClause(
 	data: z.infer<typeof searchOptionsSchema>,
 ) {
-	const { q, storeId, categoryId, subCategoryIds, score } = data;
+	const { q, storeId, categoryId, subCategoryIds, score, hideFlagged } = data;
+	const exclusionCondition = await getBrowseExclusionCondition(hideFlagged);
 	const whereConditions = [eq(products.status, "approved")];
 
 	if (score) {
@@ -94,7 +96,7 @@ function buildProductSearchWhereClause(
 		);
 	}
 
-	return and(...whereConditions);
+	return and(...whereConditions, exclusionCondition);
 }
 
 async function hydrateProductsInOrder(productIds: string[]) {
@@ -163,7 +165,7 @@ export const getSearchResults = createServerFn({
 		searchOptionsSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const whereClause = buildProductSearchWhereClause(data);
+		const whereClause = await buildProductSearchWhereClause(data);
 
 		const productRows = await db
 			.select({
@@ -189,7 +191,7 @@ export const getPaginatedSearchResults = createServerFn({
 	)
 	.handler(async ({ data }) => {
 		const { limit, offset } = data;
-		const whereClause = buildProductSearchWhereClause(data);
+		const whereClause = await buildProductSearchWhereClause(data);
 
 		const [productRows, countRows] = await Promise.all([
 			db
@@ -228,7 +230,7 @@ export const getSearchCategorySections = createServerFn({
 	)
 	.handler(async ({ data }) => {
 		const { limitPerCategory } = data;
-		const whereClause = buildProductSearchWhereClause(data);
+		const whereClause = await buildProductSearchWhereClause(data);
 
 		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id}, ${UNCATEGORIZED_CATEGORY_ID})`;
 
