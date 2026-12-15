@@ -241,7 +241,10 @@ function RouteComponent() {
 				</div>
 			</header>
 
-			<UserProductPreferencesProvider isSignedIn={Boolean(session.user)}>
+			<UserProductPreferencesProvider
+				key={session.user.id}
+				userId={session.user.id}
+			>
 				<Onboarding user={session.user} />
 				<Outlet />
 			</UserProductPreferencesProvider>

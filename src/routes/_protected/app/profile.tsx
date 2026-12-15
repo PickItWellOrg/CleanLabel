@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	Link,
@@ -80,13 +80,15 @@ import { usePwaInstall } from "#/lib/pwa-install";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
-import { ingredientsQueryOptions } from "#/queries/ingredient-queries";
+import { getLocale } from "#/paraglide/runtime.js";
+import { ingredientChoicesQueryOptions } from "#/queries/ingredient-queries";
 import {
+	refreshExcludedIngredients,
 	userAccountInfoQueryOptions,
 	userExcludedIngredientsQueryOptions,
 	userFavoriteProductsQueryOptions,
 } from "#/queries/profile-queries";
-import { toggleExcludedIngredient } from "#/server/profile-functions";
+import { setExcludedIngredient } from "#/server/profile-functions";
 
 export const Route = createFileRoute("/_protected/app/profile")({
 	head: () =>
@@ -192,27 +194,22 @@ function ProfilePage() {
 		track.scrollBy({ left: direction === "next" ? step : -step });
 	};
 
-	const { data: excludedIngredients, refetch: refetchExcluded } = useQuery(
-		userExcludedIngredientsQueryOptions(),
+	const { data: excludedIngredients } = useQuery(
+		userExcludedIngredientsQueryOptions(session.user.id),
 	);
 
 	const { data: favoriteProducts, isPending: isFavoritesPending } = useQuery(
 		userFavoriteProductsQueryOptions(),
 	);
 
-	const { data: allIngredients } = useQuery(
-		ingredientsQueryOptions({
-			pageIndex: 0,
-			pageSize: 1000,
-		}),
-	);
+	const { data: allIngredients } = useQuery(ingredientChoicesQueryOptions());
 
 	const { data: accountInfo } = useQuery({
 		...userAccountInfoQueryOptions(),
 		enabled: user.role !== "admin",
 	});
 
-	const toggleIngredientFn = useServerFn(toggleExcludedIngredient);
+	const setIngredientFn = useServerFn(setExcludedIngredient);
 
 	const email = user.email ?? "";
 	const firstLast = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
@@ -224,9 +221,13 @@ function ProfilePage() {
 	const hasDisplayName = displayName.length > 0;
 	const initials = getInitials(displayName, email);
 	const isAdmin = user.role === "admin";
+	const isEnglish = getLocale() === "en";
+	const ingredientPickerHintId = isEnglish
+		? "ingredient-picker-language-hint"
+		: undefined;
 
 	const availableIngredients =
-		allIngredients?.data.filter(
+		allIngredients?.filter(
 			(ing) => !excludedIngredients?.some((ex) => ex.id === ing.id),
 		) || [];
 
@@ -285,25 +286,35 @@ function ProfilePage() {
 		}
 	};
 
-	const handleSelectIngredient = async (ingredientId: string) => {
+	const { mutate: editExclusion } = useMutation({
+		scope: { id: `exclusions:${session.user.id}` },
+		mutationFn: (data: Parameters<typeof setIngredientFn>[0]["data"]) =>
+			setIngredientFn({ data }),
+		onSuccess: (result, { ingredientId }) => {
+			void refreshExcludedIngredients(queryClient, session.user.id, result);
+			toast.success(
+				result.status === "added"
+					? m.profile_toast_excluded_added()
+					: m.profile_toast_excluded_removed(),
+				{ id: `exclusion:${session.user.id}:${ingredientId}` },
+			);
+		},
+		onError: (_, { action }) => {
+			toast.error(
+				action === "add"
+					? m.profile_toast_excluded_add_failed()
+					: m.profile_toast_excluded_remove_failed(),
+			);
+		},
+	});
+
+	const handleSelectIngredient = (ingredientId: string) => {
 		setIsIngredientPickerOpen(false);
-		try {
-			await toggleIngredientFn({ data: { ingredientId } });
-			toast.success(m.profile_toast_excluded_added());
-			refetchExcluded();
-		} catch {
-			toast.error(m.profile_toast_excluded_add_failed());
-		}
+		editExclusion({ ingredientId, action: "add" });
 	};
 
-	const handleRemoveIngredient = async (ingredientId: string) => {
-		try {
-			await toggleIngredientFn({ data: { ingredientId } });
-			toast.success(m.profile_toast_excluded_removed());
-			refetchExcluded();
-		} catch {
-			toast.error(m.profile_toast_excluded_remove_failed());
-		}
+	const handleRemoveIngredient = (ingredientId: string) => {
+		editExclusion({ ingredientId, action: "remove" });
 	};
 
 	const handleLogout = async () => {
@@ -664,6 +675,7 @@ function ProfilePage() {
 											<Button
 												type="button"
 												variant="outline"
+												aria-describedby={ingredientPickerHintId}
 												className="w-full h-auto min-h-11 px-3.5 py-2.5 rounded-xl bg-background border-border hover:border-ring hover:bg-background justify-between gap-2 text-sm text-left font-normal whitespace-normal shadow-none focus-visible:ring-ring"
 											>
 												<span className="flex items-center gap-2 text-muted-foreground font-medium truncate">
@@ -687,6 +699,7 @@ function ProfilePage() {
 											<Command className="bg-transparent">
 												<CommandInput
 													placeholder={m.profile_excluded_search_placeholder()}
+													aria-describedby={ingredientPickerHintId}
 												/>
 												<CommandList className="max-h-60">
 													<CommandEmpty>
@@ -714,6 +727,14 @@ function ProfilePage() {
 											</Command>
 										</PopoverContent>
 									</Popover>
+									{isEnglish && (
+										<p
+											id={ingredientPickerHintId}
+											className="mt-1 text-xs text-muted-foreground"
+										>
+											{m.profile_excluded_search_hint()}
+										</p>
+									)}
 								</div>
 							</div>
 
@@ -787,6 +808,11 @@ function ProfilePage() {
 											<p className="text-xs text-muted-foreground mt-0.5">
 												{m.profile_language_desc()}
 											</p>
+											{isEnglish && (
+												<p className="text-xs text-muted-foreground mt-1">
+													{m.profile_language_catalogue_hint()}
+												</p>
+											)}
 										</div>
 										<LanguageSwitcher
 											surface="light"

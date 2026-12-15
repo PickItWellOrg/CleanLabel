@@ -8,7 +8,7 @@ import {
 	userExcludedIngredients,
 	userFavoriteProducts,
 } from "#/db/app-schema";
-import { account } from "#/db/auth-schema";
+import { account, user } from "#/db/auth-schema";
 import { authMiddleware } from "./auth-functions";
 
 export const getUserAccountInfo = createServerFn({
@@ -32,66 +32,67 @@ export const getUserAccountInfo = createServerFn({
 		};
 	});
 
+function listExclusions(database: Pick<typeof db, "select">, userId: string) {
+	return database
+		.select({ id: ingredients.id, name: ingredients.name })
+		.from(userExcludedIngredients)
+		.innerJoin(
+			ingredients,
+			eq(userExcludedIngredients.ingredientId, ingredients.id),
+		)
+		.where(eq(userExcludedIngredients.userId, userId));
+}
+
 export const getUserExcludedIngredients = createServerFn({
 	method: "GET",
 })
 	.middleware([authMiddleware])
-	.handler(async ({ context }) => {
-		const { session } = context;
+	.handler(async ({ context }) => listExclusions(db, context.session.user.id));
 
-		const excluded = await db
-			.select({
-				id: ingredients.id,
-				name: ingredients.name,
-			})
-			.from(userExcludedIngredients)
-			.innerJoin(
-				ingredients,
-				eq(userExcludedIngredients.ingredientId, ingredients.id),
-			)
-			.where(eq(userExcludedIngredients.userId, session.user.id));
-
-		return excluded;
-	});
-
-const toggleExcludedIngredientSchema = z.object({
+const setExcludedIngredientSchema = z.object({
+	action: z.enum(["add", "remove"]),
 	ingredientId: z.string().min(1),
 });
 
-export const toggleExcludedIngredient = createServerFn({
+export const setExcludedIngredient = createServerFn({
 	method: "POST",
 })
 	.middleware([authMiddleware])
-	.validator((data: z.infer<typeof toggleExcludedIngredientSchema>) =>
-		toggleExcludedIngredientSchema.parse(data),
+	.validator((data: z.infer<typeof setExcludedIngredientSchema>) =>
+		setExcludedIngredientSchema.parse(data),
 	)
 	.handler(async ({ data, context }) => {
-		const { session } = context;
+		const userId = context.session.user.id;
+		const forUser = eq(userExcludedIngredients.userId, userId);
 
-		const existing = await db.query.userExcludedIngredients.findFirst({
-			where: and(
-				eq(userExcludedIngredients.userId, session.user.id),
-				eq(userExcludedIngredients.ingredientId, data.ingredientId),
-			),
+		return db.transaction(async (tx) => {
+			// Serialize edits for this account so concurrent removals cannot
+			// both report that another exclusion remains.
+			await tx
+				.select({ id: user.id })
+				.from(user)
+				.where(eq(user.id, userId))
+				.for("update");
+			if (data.action === "remove") {
+				await tx
+					.delete(userExcludedIngredients)
+					.where(
+						and(
+							forUser,
+							eq(userExcludedIngredients.ingredientId, data.ingredientId),
+						),
+					);
+			} else {
+				await tx
+					.insert(userExcludedIngredients)
+					.values({ userId, ingredientId: data.ingredientId })
+					.onConflictDoNothing();
+			}
+			return {
+				status: data.action === "remove" ? "removed" : "added",
+				exclusions: await listExclusions(tx, userId),
+			} as const;
 		});
-
-		if (existing) {
-			await db
-				.delete(userExcludedIngredients)
-				.where(
-					and(
-						eq(userExcludedIngredients.userId, session.user.id),
-						eq(userExcludedIngredients.ingredientId, data.ingredientId),
-					),
-				);
-			return { status: "removed" };
-		} else {
-			await db.insert(userExcludedIngredients).values({
-				userId: session.user.id,
-				ingredientId: data.ingredientId,
-			});
-			return { status: "added" };
-		}
 	});
 
 export const getUserFavoriteProducts = createServerFn({

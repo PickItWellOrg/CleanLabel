@@ -1,5 +1,22 @@
 import { type SQL, sql } from "drizzle-orm";
-import { categories, productCategories, products } from "./app-schema";
+import {
+	categories,
+	productCategories,
+	productIngredients,
+	products,
+	userExcludedIngredients,
+} from "./app-schema";
+
+export function withoutExcludedIngredients(userId: string): SQL {
+	return sql`NOT EXISTS (
+		SELECT 1
+		FROM ${productIngredients}
+		INNER JOIN ${userExcludedIngredients}
+			ON ${userExcludedIngredients.ingredientId} = ${productIngredients.ingredientId}
+		WHERE ${productIngredients.productId} = ${products.id}
+			AND ${userExcludedIngredients.userId} = ${userId}
+	)`;
+}
 
 /**
  * Escapes PostgreSQL LIKE/ILIKE wildcard characters (`\`, `%`, `_`) so literal

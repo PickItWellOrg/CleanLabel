@@ -3,13 +3,18 @@ import { getStoreExclusiveProducts, getStores } from "#/server/store-functions";
 
 export type StoresQueryFilters = {
 	score?: "gold" | "silver" | "bronze" | "none";
+	browseUserId?: string;
 };
 
 export function storesQueryOptions(filters?: StoresQueryFilters) {
-	const score = filters?.score;
+	const { score, browseUserId } = filters ?? {};
+	const publicKey = score ? ["stores", { score }] : ["stores"];
 	return queryOptions({
-		queryKey: score ? ["stores", { score }] : ["stores"],
-		queryFn: () => getStores({ data: { score } }),
+		queryKey: browseUserId ? ["stores", { score, browseUserId }] : publicKey,
+		queryFn: () =>
+			getStores({
+				data: { score, hideFlagged: browseUserId ? true : undefined },
+			}),
 	});
 }
 

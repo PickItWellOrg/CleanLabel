@@ -4,10 +4,12 @@ import { z } from "zod";
 import { db } from "#/db";
 import { productStores, products, stores } from "#/db/app-schema";
 import { adminMiddleware } from "./auth-functions";
+import { getBrowseExclusionCondition } from "./browse-filter.server";
 
 const getStoresSchema = z
 	.object({
 		score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
+		hideFlagged: z.boolean().optional(),
 	})
 	.optional();
 
@@ -18,6 +20,9 @@ export const getStores = createServerFn({
 		getStoresSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
+		const exclusionCondition = await getBrowseExclusionCondition(
+			data?.hideFlagged,
+		);
 		const productJoinConditions = [
 			eq(productStores.productId, products.id),
 			eq(products.status, "approved"),
@@ -36,7 +41,7 @@ export const getStores = createServerFn({
 			})
 			.from(stores)
 			.leftJoin(productStores, eq(stores.id, productStores.storeId))
-			.leftJoin(products, and(...productJoinConditions))
+			.leftJoin(products, and(...productJoinConditions, exclusionCondition))
 			.groupBy(stores.id)
 			.orderBy(stores.name);
 	});

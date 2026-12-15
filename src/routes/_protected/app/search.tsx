@@ -1,5 +1,4 @@
 import {
-	keepPreviousData,
 	useInfiniteQuery,
 	useQuery,
 	useSuspenseQuery,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
+import { useBrowseFilter } from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import {
 	CategorySectionsView,
@@ -21,12 +21,17 @@ import {
 	FILTER_TRIGGER_ACTIVE_CLASS,
 	FILTER_TRIGGER_INACTIVE_CLASS,
 	PaginatedProductsGrid,
+	ProductsLoadError,
 	ScoreFilterSelect,
 } from "#/components/search/catalog-views";
 import {
 	CategoryNavList,
 	MobileCategoryDrawer,
 } from "#/components/search/category-sidebar";
+import {
+	BrowseResults,
+	FlaggedFilter,
+} from "#/components/search/flagged-filter";
 import { SearchBar } from "#/components/search/search-bar";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -49,10 +54,12 @@ import { Spinner } from "#/components/ui/spinner";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
+import { getLocale } from "#/paraglide/runtime.js";
 import {
 	activeCategoriesQueryOptions,
 	categoriesQueryOptions,
 } from "#/queries/product-queries";
+import { getBrowseUserId } from "#/queries/profile-queries";
 import {
 	infiniteSearchQueryOptions,
 	searchCategorySectionsQueryOptions,
@@ -84,7 +91,9 @@ export const Route = createFileRoute("/_protected/app/search")({
 		subCategoryIds,
 		score,
 	}),
-	loader: async ({ context: { queryClient }, deps }) => {
+	loader: async ({ context: { queryClient, session }, deps }) => {
+		if (typeof window === "undefined") return;
+		const browseUserId = getBrowseUserId(queryClient, session.user.id);
 		const hasCategoryFilter =
 			Boolean(deps.categoryId) ||
 			Boolean(deps.subCategoryIds && deps.subCategoryIds.length > 0);
@@ -96,6 +105,7 @@ export const Route = createFileRoute("/_protected/app/search")({
 			}),
 			queryClient.query({
 				...activeCategoriesQueryOptions({
+					browseUserId,
 					q: deps.q,
 					storeId: deps.storeId,
 					score: deps.score,
@@ -103,12 +113,13 @@ export const Route = createFileRoute("/_protected/app/search")({
 				staleTime: "static",
 			}),
 			queryClient.query({
-				...storesQueryOptions(),
+				...storesQueryOptions({ browseUserId }),
 				staleTime: "static",
 			}),
 			hasCategoryFilter
 				? queryClient.infiniteQuery({
 						...infiniteSearchQueryOptions({
+							browseUserId,
 							...deps,
 							pageSize: CATEGORY_PAGE_SIZE,
 						}),
@@ -116,6 +127,7 @@ export const Route = createFileRoute("/_protected/app/search")({
 					})
 				: queryClient.query({
 						...searchCategorySectionsQueryOptions({
+							browseUserId,
 							q: deps.q,
 							storeId: deps.storeId,
 							score: deps.score,
@@ -130,12 +142,19 @@ export const Route = createFileRoute("/_protected/app/search")({
 			title: m.app_search_meta_title(),
 			noindex: true,
 		}),
-	component: SearchPage,
+	component: () => (
+		<BrowseResults>
+			<SearchPage />
+		</BrowseResults>
+	),
 });
 
 function SearchPage() {
 	const navigate = useNavigate();
+	const { browseUserId, setHideFlagged } = useBrowseFilter();
 	const searchParams = Route.useSearch();
+	const languageHintId =
+		getLocale() === "en" ? "product-search-language-hint" : undefined;
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
 	const selectedSubCategoryId = searchParams.subCategoryIds?.[0];
@@ -145,7 +164,8 @@ function SearchPage() {
 	const activeFilterCount =
 		(searchParams.score ? 1 : 0) +
 		(searchParams.storeId ? 1 : 0) +
-		(hasCategoryFilter ? 1 : 0);
+		(hasCategoryFilter ? 1 : 0) +
+		(browseUserId ? 1 : 0);
 
 	const hasActiveFilters =
 		Boolean(searchParams.q?.trim()) || activeFilterCount > 0;
@@ -153,12 +173,15 @@ function SearchPage() {
 	const { data: allCategories } = useSuspenseQuery(categoriesQueryOptions());
 	const { data: activeCategoriesData } = useSuspenseQuery(
 		activeCategoriesQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			score: searchParams.score,
 		}),
 	);
-	const { data: stores } = useSuspenseQuery(storesQueryOptions());
+	const { data: stores } = useSuspenseQuery(
+		storesQueryOptions({ browseUserId }),
+	);
 
 	const categoryCounts = useMemo(
 		() => new Map(activeCategoriesData.categories.map((c) => [c.id, c.count])),
@@ -230,25 +253,20 @@ function SearchPage() {
 		});
 	};
 
-	const { data: sectionsData, isFetching: isFetchingSections } = useQuery({
+	const sectionsQuery = useQuery({
 		...searchCategorySectionsQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			score: searchParams.score,
 			limitPerCategory: CATEGORY_PREVIEW_LIMIT,
 		}),
 		enabled: !hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
-	const {
-		data: infiniteData,
-		fetchNextPage,
-		hasNextPage,
-		isFetchingNextPage,
-		isFetching: isFetchingFiltered,
-	} = useInfiniteQuery({
+	const filteredQuery = useInfiniteQuery({
 		...infiniteSearchQueryOptions({
+			browseUserId,
 			q: searchParams.q,
 			storeId: searchParams.storeId,
 			categoryId: searchParams.categoryId,
@@ -257,9 +275,17 @@ function SearchPage() {
 			pageSize: CATEGORY_PAGE_SIZE,
 		}),
 		enabled: hasCategoryFilter,
-		placeholderData: keepPreviousData,
 	});
 
+	const { data: sectionsData, isFetching: isFetchingSections } = sectionsQuery;
+	const {
+		data: infiniteData,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+		isFetching: isFetchingFiltered,
+	} = filteredQuery;
+	const productsQuery = hasCategoryFilter ? filteredQuery : sectionsQuery;
 	const filteredProducts = useMemo(
 		() => infiniteData?.pages.flatMap((page) => page.items) || [],
 		[infiniteData],
@@ -281,8 +307,16 @@ function SearchPage() {
 	};
 
 	const clearFilters = () => {
+		setHideFlagged(false);
 		navigate({ to: "/app/search", search: {} });
 	};
+
+	const emptyAction = browseUserId
+		? {
+				actionLabel: m.search_show_flagged(),
+				onAction: () => setHideFlagged(false),
+			}
+		: { onAction: clearFilters };
 
 	const handleSelectAllCategories = () => {
 		updateFilters({
@@ -317,11 +351,22 @@ function SearchPage() {
 			{/* Top Bar with Search & Filters */}
 			<div className="bg-sidebar/95 backdrop-blur-md border-b border-border sticky top-0 md:top-16 z-30">
 				<div className="max-w-6xl mx-auto px-4 md:px-6 py-3.5 md:py-4 flex flex-col gap-3">
-					<SearchBar
-						key={searchParams.q || "empty"}
-						initialQuery={searchParams.q}
-						placeholder={m.home_search_placeholder()}
-					/>
+					<div className="space-y-1">
+						<SearchBar
+							key={searchParams.q || "empty"}
+							initialQuery={searchParams.q}
+							ariaDescribedBy={languageHintId}
+							placeholder={m.home_search_placeholder()}
+						/>
+						{languageHintId && (
+							<p
+								id={languageHintId}
+								className="px-4 text-xs text-muted-foreground"
+							>
+								{m.search_product_language_hint()}
+							</p>
+						)}
+					</div>
 
 					{/* Responsive Filters */}
 					<section
@@ -424,6 +469,8 @@ function SearchPage() {
 								</SelectContent>
 							</Select>
 
+							<FlaggedFilter />
+
 							{hasActiveFilters && (
 								<Button
 									type="button"
@@ -491,7 +538,16 @@ function SearchPage() {
 					</aside>
 
 					<main className="flex-1 min-w-0">
-						{!hasCategoryFilter ? (
+						{productsQuery.isPending ? (
+							<div className="flex justify-center py-16">
+								<Spinner
+									className="size-6 text-brand-link"
+									aria-label={m.common_loading_products()}
+								/>
+							</div>
+						) : productsQuery.isLoadingError ? (
+							<ProductsLoadError onRetry={() => productsQuery.refetch()} />
+						) : !hasCategoryFilter ? (
 							<section aria-labelledby="all-products-heading">
 								<div className="flex items-baseline justify-between gap-3 mb-6">
 									<div>
@@ -531,7 +587,7 @@ function SearchPage() {
 										onSelectCategory={handleSelectCategory}
 									/>
 								) : (
-									<EmptyProductsState onAction={clearFilters} />
+									<EmptyProductsState {...emptyAction} />
 								)}
 							</section>
 						) : (
@@ -626,7 +682,7 @@ function SearchPage() {
 										onFetchNextPage={() => fetchNextPage()}
 									/>
 								) : (
-									<EmptyProductsState onAction={clearFilters} />
+									<EmptyProductsState {...emptyAction} />
 								)}
 							</section>
 						)}

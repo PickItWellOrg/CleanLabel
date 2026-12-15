@@ -2,7 +2,6 @@ import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MailCheck } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 import {
 	AuthEmailField,
 	AuthSubmitButton,
@@ -14,7 +13,7 @@ import {
 import { AuthShell } from "#/components/auth/auth-shell";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
-import { getLocalizedAuthError } from "#/lib/i18n";
+import { requestReset } from "#/lib/request-reset";
 import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 
@@ -30,6 +29,7 @@ export const Route = createFileRoute("/forgot-password")({
 function ForgotPassword() {
 	const formRef = useRef<HTMLFormElement>(null);
 	const [isSubmitted, setIsSubmitted] = useState(false);
+	const [hasRequestError, setHasRequestError] = useState(false);
 	const { announceError, clearAnnouncement, liveRegion } =
 		useAuthErrorAnnouncer();
 
@@ -40,18 +40,21 @@ function ForgotPassword() {
 		validationLogic: authValidationLogic,
 		onSubmitInvalid: () => {
 			clearAnnouncement();
+			setHasRequestError(false);
 			focusFirstInvalidField(formRef.current);
 		},
 		onSubmit: async ({ value }) => {
 			clearAnnouncement();
-			const { error } = await authClient.requestPasswordReset({
-				email: value.email.trim(),
-				redirectTo: `${window.location.origin}/reset-password`,
-			});
-			if (!error) {
+			setHasRequestError(false);
+			const accepted = await requestReset(
+				value.email.trim(),
+				`${window.location.origin}/reset-password`,
+				authClient.requestPasswordReset,
+			);
+			if (accepted) {
 				setIsSubmitted(true);
 			} else {
-				toast.error(getLocalizedAuthError(error, m.auth_forgot_failed()));
+				setHasRequestError(true);
 			}
 		},
 	});
@@ -59,7 +62,7 @@ function ForgotPassword() {
 	return (
 		<AuthShell
 			title={m.auth_forgot_title()}
-			subtitle={m.auth_forgot_subtitle()}
+			subtitle={isSubmitted ? undefined : m.auth_forgot_subtitle()}
 			showSocialAuth={false}
 			footer={
 				<>
@@ -132,6 +135,12 @@ function ForgotPassword() {
 								/>
 							)}
 						</form.Field>
+
+						{hasRequestError && (
+							<p role="alert" className="text-sm text-danger-foreground">
+								{m.auth_forgot_failed()}
+							</p>
+						)}
 
 						<form.Subscribe selector={(state) => state.isSubmitting}>
 							{(isSubmitting) => (

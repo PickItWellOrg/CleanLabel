@@ -16,7 +16,7 @@ import { m } from "#/paraglide/messages.js";
 
 type AuthShellProps = {
 	title: string;
-	subtitle: string;
+	subtitle?: string;
 	children: ReactNode;
 	footer: ReactNode;
 	showSocialAuth?: boolean;
@@ -115,9 +115,11 @@ export function AuthShell({
 					<h1 className="mt-3.5 text-[2rem] sm:text-4xl font-extrabold tracking-tight leading-[1.06] text-brand-forest-foreground">
 						{title}
 					</h1>
-					<p className="mt-1.5 text-xs sm:text-sm text-brand-forest-foreground/80 font-medium max-w-sm mx-auto">
-						{subtitle}
-					</p>
+					{subtitle && (
+						<p className="mt-1.5 text-xs sm:text-sm text-brand-forest-foreground/80 font-medium max-w-sm mx-auto">
+							{subtitle}
+						</p>
+					)}
 				</div>
 			</header>
 

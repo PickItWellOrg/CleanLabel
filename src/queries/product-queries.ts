@@ -18,6 +18,7 @@ export type ActiveCategoriesFilters = {
 	q?: string;
 	storeId?: string;
 	score?: "gold" | "silver" | "bronze" | "none";
+	browseUserId?: string;
 };
 
 export const activeCategoriesQueryOptions = (
@@ -25,6 +26,7 @@ export const activeCategoriesQueryOptions = (
 ) => {
 	const raw: ActiveCategoriesFilters =
 		typeof filters === "string" ? { storeId: filters } : filters || {};
+	const { browseUserId } = raw;
 	const trimmedQ = raw.q?.trim();
 	const normalized: ActiveCategoriesFilters = {
 		...(trimmedQ ? { q: trimmedQ } : {}),
@@ -32,8 +34,14 @@ export const activeCategoriesQueryOptions = (
 		...(raw.score ? { score: raw.score } : {}),
 	};
 	return queryOptions({
-		queryKey: ["activeCategories", normalized],
-		queryFn: () => getActiveCategories({ data: normalized }),
+		queryKey: [
+			"activeCategories",
+			browseUserId ? { ...normalized, browseUserId } : normalized,
+		],
+		queryFn: () =>
+			getActiveCategories({
+				data: { ...normalized, hideFlagged: browseUserId ? true : undefined },
+			}),
 	});
 };
 

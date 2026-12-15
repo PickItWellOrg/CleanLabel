@@ -20,6 +20,7 @@ import {
 } from "#/db/app-schema";
 import { buildProductTextSearchCondition } from "#/db/search-helpers";
 import { adminMiddleware } from "./auth-functions";
+import { getBrowseExclusionCondition } from "./browse-filter.server";
 
 const getCategoriesSchema = z.object({
 	pageIndex: z.number().default(0),
@@ -363,6 +364,7 @@ const getActiveCategoriesSchema = z.object({
 	q: z.string().optional(),
 	storeId: z.string().optional(),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
+	hideFlagged: z.boolean().optional(),
 });
 
 export const getActiveCategories = createServerFn({
@@ -372,7 +374,8 @@ export const getActiveCategories = createServerFn({
 		getActiveCategoriesSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const { q, storeId, score } = data;
+		const { q, storeId, score, hideFlagged } = data;
+		const exclusionCondition = await getBrowseExclusionCondition(hideFlagged);
 		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id})`;
 
 		const whereConditions = [eq(products.status, "approved")];
@@ -392,7 +395,7 @@ export const getActiveCategories = createServerFn({
 			whereConditions.push(buildProductTextSearchCondition(trimmedQ));
 		}
 
-		const whereClause = and(...whereConditions);
+		const whereClause = and(...whereConditions, exclusionCondition);
 
 		const [topLevelRows, subCategoryRows, totalCountRows] = await Promise.all([
 			db
