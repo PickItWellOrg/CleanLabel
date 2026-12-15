@@ -22,6 +22,7 @@ import {
 	FILTER_TRIGGER_ACTIVE_CLASS,
 	FILTER_TRIGGER_INACTIVE_CLASS,
 	PaginatedProductsGrid,
+	ProductsLoadError,
 	ScoreFilterSelect,
 } from "#/components/search/catalog-views";
 import type { CategoryItem } from "#/components/search/category-sidebar";
@@ -49,7 +50,6 @@ import {
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { readBrowsePreference } from "#/lib/browse-preference";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -58,6 +58,7 @@ import {
 	activeCategoriesQueryOptions,
 	categoriesQueryOptions,
 } from "#/queries/product-queries";
+import { getBrowseUserId } from "#/queries/profile-queries";
 import {
 	infiniteSearchQueryOptions,
 	searchCategorySectionsQueryOptions,
@@ -91,9 +92,7 @@ export const Route = createFileRoute("/_protected/app/stores")({
 	}),
 	loader: async ({ context: { queryClient, session }, deps }) => {
 		if (typeof window === "undefined") return;
-		const browseUserId = readBrowsePreference(session.user.id)
-			? session.user.id
-			: undefined;
+		const browseUserId = getBrowseUserId(queryClient, session.user.id);
 		const storesPromise = queryClient.query({
 			...storesQueryOptions({ browseUserId, score: deps.score }),
 			staleTime: "static",
@@ -188,6 +187,8 @@ function StoresPage() {
 	const navigate = useNavigate();
 	const { browseUserId, setHideFlagged } = useBrowseFilter();
 	const searchParams = Route.useSearch();
+	const languageHintId =
+		getLocale() === "en" ? "product-search-language-hint" : undefined;
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [storeSearchQuery, setStoreSearchQuery] = useState("");
 	const [expandedStoreIds, setExpandedStoreIds] = useState<Set<string>>(
@@ -353,11 +354,7 @@ function StoresPage() {
 		[categories, activeParentId],
 	);
 
-	const {
-		data: sectionsData,
-		isFetching: isFetchingSections,
-		isPending: isPendingSections,
-	} = useQuery({
+	const sectionsQuery = useQuery({
 		...searchCategorySectionsQueryOptions({
 			browseUserId,
 			q: searchParams.q,
@@ -368,14 +365,7 @@ function StoresPage() {
 		enabled: Boolean(selectedStore) && !hasCategoryFilter,
 	});
 
-	const {
-		data: infiniteData,
-		fetchNextPage,
-		hasNextPage,
-		isFetchingNextPage,
-		isFetching: isFetchingFiltered,
-		isPending: isPendingFiltered,
-	} = useInfiniteQuery({
+	const filteredQuery = useInfiniteQuery({
 		...infiniteSearchQueryOptions({
 			browseUserId,
 			q: searchParams.q,
@@ -390,6 +380,20 @@ function StoresPage() {
 		enabled: Boolean(selectedStore) && hasCategoryFilter,
 	});
 
+	const {
+		data: sectionsData,
+		isFetching: isFetchingSections,
+		isPending: isPendingSections,
+	} = sectionsQuery;
+	const {
+		data: infiniteData,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+		isFetching: isFetchingFiltered,
+		isPending: isPendingFiltered,
+	} = filteredQuery;
+	const productsQuery = hasCategoryFilter ? filteredQuery : sectionsQuery;
 	const filteredProducts = useMemo(
 		() => infiniteData?.pages.flatMap((page) => page.items) || [],
 		[infiniteData],
@@ -538,6 +542,7 @@ function StoresPage() {
 								<SearchBar
 									key={`${selectedStore.id}:${searchParams.q || "empty"}`}
 									initialQuery={searchParams.q}
+									ariaDescribedBy={languageHintId}
 									placeholder={m.stores_search_in_placeholder({
 										store: selectedStore.name,
 									})}
@@ -546,8 +551,11 @@ function StoresPage() {
 									})}
 									onSubmitQuery={(q) => updateFilters({ q })}
 								/>
-								{getLocale() === "en" && (
-									<p className="px-4 text-xs text-muted-foreground">
+								{languageHintId && (
+									<p
+										id={languageHintId}
+										className="px-4 text-xs text-muted-foreground"
+									>
 										{m.search_product_language_hint()}
 									</p>
 								)}
@@ -822,6 +830,8 @@ function StoresPage() {
 									/>
 								)}
 							</section>
+						) : productsQuery.isLoadingError ? (
+							<ProductsLoadError onRetry={() => productsQuery.refetch()} />
 						) : !hasCategoryFilter ? (
 							<section aria-labelledby="store-overview-heading">
 								<div className="flex items-start sm:items-center justify-between gap-3 mb-6">

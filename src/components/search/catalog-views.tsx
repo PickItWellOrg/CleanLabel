@@ -287,6 +287,19 @@ export function PaginatedProductsGrid({
 	);
 }
 
+export function ProductsLoadError({ onRetry }: { onRetry: () => void }) {
+	return (
+		<div className="flex flex-col items-center gap-4 py-16 text-center">
+			<p role="alert" className="text-sm text-muted-foreground">
+				{m.errors_generic()}
+			</p>
+			<Button type="button" onClick={onRetry}>
+				{m.error_boundary_retry()}
+			</Button>
+		</div>
+	);
+}
+
 type EmptyProductsStateProps = {
 	icon?: React.ReactNode;
 	title?: string;

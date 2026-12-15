@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	Link,
@@ -286,29 +286,35 @@ function ProfilePage() {
 		}
 	};
 
-	const handleSelectIngredient = async (ingredientId: string) => {
+	const { mutate: editExclusion } = useMutation({
+		scope: { id: `exclusions:${session.user.id}` },
+		mutationFn: (data: Parameters<typeof setIngredientFn>[0]["data"]) =>
+			setIngredientFn({ data }),
+		onSuccess: (result, { ingredientId }) => {
+			void refreshExcludedIngredients(queryClient, session.user.id, result);
+			toast.success(
+				result.status === "added"
+					? m.profile_toast_excluded_added()
+					: m.profile_toast_excluded_removed(),
+				{ id: `exclusion:${session.user.id}:${ingredientId}` },
+			);
+		},
+		onError: (_, { action }) => {
+			toast.error(
+				action === "add"
+					? m.profile_toast_excluded_add_failed()
+					: m.profile_toast_excluded_remove_failed(),
+			);
+		},
+	});
+
+	const handleSelectIngredient = (ingredientId: string) => {
 		setIsIngredientPickerOpen(false);
-		try {
-			const result = await setIngredientFn({
-				data: { ingredientId, action: "add" },
-			});
-			toast.success(m.profile_toast_excluded_added());
-			await refreshExcludedIngredients(queryClient, session.user.id, result);
-		} catch {
-			toast.error(m.profile_toast_excluded_add_failed());
-		}
+		editExclusion({ ingredientId, action: "add" });
 	};
 
-	const handleRemoveIngredient = async (ingredientId: string) => {
-		try {
-			const result = await setIngredientFn({
-				data: { ingredientId, action: "remove" },
-			});
-			toast.success(m.profile_toast_excluded_removed());
-			await refreshExcludedIngredients(queryClient, session.user.id, result);
-		} catch {
-			toast.error(m.profile_toast_excluded_remove_failed());
-		}
+	const handleRemoveIngredient = (ingredientId: string) => {
+		editExclusion({ ingredientId, action: "remove" });
 	};
 
 	const handleLogout = async () => {

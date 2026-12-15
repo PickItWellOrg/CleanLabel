@@ -32,27 +32,22 @@ export const getUserAccountInfo = createServerFn({
 		};
 	});
 
+function listExclusions(database: Pick<typeof db, "select">, userId: string) {
+	return database
+		.select({ id: ingredients.id, name: ingredients.name })
+		.from(userExcludedIngredients)
+		.innerJoin(
+			ingredients,
+			eq(userExcludedIngredients.ingredientId, ingredients.id),
+		)
+		.where(eq(userExcludedIngredients.userId, userId));
+}
+
 export const getUserExcludedIngredients = createServerFn({
 	method: "GET",
 })
 	.middleware([authMiddleware])
-	.handler(async ({ context }) => {
-		const { session } = context;
-
-		const excluded = await db
-			.select({
-				id: ingredients.id,
-				name: ingredients.name,
-			})
-			.from(userExcludedIngredients)
-			.innerJoin(
-				ingredients,
-				eq(userExcludedIngredients.ingredientId, ingredients.id),
-			)
-			.where(eq(userExcludedIngredients.userId, session.user.id));
-
-		return excluded;
-	});
+	.handler(async ({ context }) => listExclusions(db, context.session.user.id));
 
 const setExcludedIngredientSchema = z.object({
 	action: z.enum(["add", "remove"]),
@@ -87,20 +82,16 @@ export const setExcludedIngredient = createServerFn({
 							eq(userExcludedIngredients.ingredientId, data.ingredientId),
 						),
 					);
-				const remainingCount = await tx.$count(
-					userExcludedIngredients,
-					forUser,
-				);
-				return { status: "removed", remainingCount } as const;
+			} else {
+				await tx
+					.insert(userExcludedIngredients)
+					.values({ userId, ingredientId: data.ingredientId })
+					.onConflictDoNothing();
 			}
-			await tx
-				.insert(userExcludedIngredients)
-				.values({
-					userId,
-					ingredientId: data.ingredientId,
-				})
-				.onConflictDoNothing();
-			return { status: "added" } as const;
+			return {
+				status: data.action === "remove" ? "removed" : "added",
+				exclusions: await listExclusions(tx, userId),
+			} as const;
 		});
 	});
 

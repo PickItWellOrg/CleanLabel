@@ -62,7 +62,7 @@ function ForgotPassword() {
 	return (
 		<AuthShell
 			title={m.auth_forgot_title()}
-			subtitle={isSubmitted ? "" : m.auth_forgot_subtitle()}
+			subtitle={isSubmitted ? undefined : m.auth_forgot_subtitle()}
 			showSocialAuth={false}
 			footer={
 				<>

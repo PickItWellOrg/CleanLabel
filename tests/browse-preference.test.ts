@@ -112,7 +112,9 @@ test("profile edits discard stale personal results and isolate exclusions by acc
 	const client = new QueryClient();
 	const alice = userExcludedIngredientsQueryOptions("alice").queryKey;
 	const bob = userExcludedIngredientsQueryOptions("bob").queryKey;
-	client.setQueryData(alice, [{ id: "sugar", name: "zahăr" }]);
+	const sugar = { id: "sugar", name: "zahăr" };
+	const milk = { id: "milk", name: "lapte" };
+	client.setQueryData(alice, [sugar]);
 	client.setQueryData(bob, []);
 	const personal = ["stores", { browseUserId: "alice" }];
 	const other = ["stores", { browseUserId: "bob" }];
@@ -127,14 +129,27 @@ test("profile edits discard stale personal results and isolate exclusions by acc
 	const oldResults = client
 		.fetchQuery({ queryKey: pending, queryFn: () => request })
 		.catch(() => undefined);
-	await refreshExcludedIngredients(client, "alice", { status: "added" });
+	const oldExclusions = client
+		.fetchQuery({
+			queryKey: alice,
+			queryFn: async () => {
+				await request;
+				return [sugar];
+			},
+		})
+		.catch(() => undefined);
+	await refreshExcludedIngredients(client, "alice", {
+		status: "added",
+		exclusions: [sugar, milk],
+	});
 	resolve("old");
-	await oldResults;
+	await Promise.all([oldResults, oldExclusions]);
 	assert.equal(client.getQueryData(personal), undefined);
 	assert.equal(client.getQueryData(pending), undefined);
 	assert.equal(client.getQueryData(other), "unaffected");
 	assert.equal(client.getQueryData(["stores"]), "public");
-	assert.equal(client.getQueryData(alice), undefined);
+	assert.deepEqual(client.getQueryData(alice), [sugar, milk]);
+	assert.equal(client.getQueryState(alice)?.isInvalidated, true);
 	assert.deepEqual(client.getQueryData(bob), []);
 	client.clear();
 });
@@ -155,7 +170,7 @@ async function setupExclusions(t: TestContext) {
 	return createPostgresRequest("session-a");
 }
 
-test("the final removal clears the choice even if the list refresh fails", async (t) => {
+test("confirmed exclusions and the last removal survive a failed list refresh", async (t) => {
 	const request = await setupExclusions(t);
 	const { setExcludedIngredient } = await import(
 		"../src/server/profile-functions"
@@ -194,12 +209,17 @@ test("the final removal clears the choice even if the list refresh fails", async
 	assert.equal(readBrowsePreference("alice"), true);
 	await edit("sugar", "remove");
 	assert.equal(readBrowsePreference("alice"), true);
-	client.setQueryData(alice, [{ id: "milk", name: "lapte" }]);
+	assert.equal(client.getQueryState(alice)?.status, "error");
+	assert.deepEqual(client.getQueryData(alice), [{ id: "milk", name: "lapte" }]);
 	await edit("milk", "remove");
 	assert.equal(client.getQueryState(alice)?.status, "error");
+	assert.deepEqual(client.getQueryData(alice), []);
 	assert.equal((await reload()).readBrowsePreference("alice"), false);
 	assert.equal(readBrowsePreference("bob"), true);
 	await edit("sugar", "add");
+	assert.deepEqual(client.getQueryData(alice), [
+		{ id: "sugar", name: "zahăr" },
+	]);
 	assert.equal(readBrowsePreference("alice"), false);
 });
 
@@ -226,8 +246,8 @@ test("overlapping edits leave the ingredient in the requested state", async (t) 
 			]);
 			assert.deepEqual(await ids(), ["sugar"]);
 			assert.deepEqual(results, [
-				{ status: "removed", remainingCount: 1 },
-				{ status: "removed", remainingCount: 1 },
+				{ status: "removed", exclusions: [{ id: "sugar", name: "zahăr" }] },
+				{ status: "removed", exclusions: [{ id: "sugar", name: "zahăr" }] },
 			]);
 		},
 	);

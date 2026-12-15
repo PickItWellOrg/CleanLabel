@@ -13,6 +13,7 @@ type SearchBarProps = {
 	variant?: "default" | "hero";
 	placeholder?: string;
 	ariaLabel?: string;
+	ariaDescribedBy?: string;
 	showSubmitButton?: boolean;
 	trailingSlot?: React.ReactNode;
 	onSubmitQuery?: (query: string | undefined) => void;
@@ -25,6 +26,7 @@ export function SearchBar({
 	variant = "default",
 	placeholder,
 	ariaLabel,
+	ariaDescribedBy,
 	showSubmitButton = true,
 	trailingSlot,
 	onSubmitQuery,
@@ -106,6 +108,7 @@ export function SearchBar({
 				value={searchQuery}
 				onChange={handleInputChange}
 				aria-label={resolvedAriaLabel}
+				aria-describedby={ariaDescribedBy}
 				className={cn(
 					"flex-1 min-w-0 h-full rounded-none border-0 bg-transparent dark:bg-transparent py-0 shadow-none focus-visible:ring-0 focus-visible:border-transparent text-base pointer-fine:md:text-[15px] text-foreground placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden",
 					isHero && showSubmitButton ? "pl-4 sm:pl-0" : "pl-0",

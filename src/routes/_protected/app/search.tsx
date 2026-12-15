@@ -21,6 +21,7 @@ import {
 	FILTER_TRIGGER_ACTIVE_CLASS,
 	FILTER_TRIGGER_INACTIVE_CLASS,
 	PaginatedProductsGrid,
+	ProductsLoadError,
 	ScoreFilterSelect,
 } from "#/components/search/catalog-views";
 import {
@@ -50,7 +51,6 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
-import { readBrowsePreference } from "#/lib/browse-preference";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -59,6 +59,7 @@ import {
 	activeCategoriesQueryOptions,
 	categoriesQueryOptions,
 } from "#/queries/product-queries";
+import { getBrowseUserId } from "#/queries/profile-queries";
 import {
 	infiniteSearchQueryOptions,
 	searchCategorySectionsQueryOptions,
@@ -92,9 +93,7 @@ export const Route = createFileRoute("/_protected/app/search")({
 	}),
 	loader: async ({ context: { queryClient, session }, deps }) => {
 		if (typeof window === "undefined") return;
-		const browseUserId = readBrowsePreference(session.user.id)
-			? session.user.id
-			: undefined;
+		const browseUserId = getBrowseUserId(queryClient, session.user.id);
 		const hasCategoryFilter =
 			Boolean(deps.categoryId) ||
 			Boolean(deps.subCategoryIds && deps.subCategoryIds.length > 0);
@@ -154,6 +153,8 @@ function SearchPage() {
 	const navigate = useNavigate();
 	const { browseUserId, setHideFlagged } = useBrowseFilter();
 	const searchParams = Route.useSearch();
+	const languageHintId =
+		getLocale() === "en" ? "product-search-language-hint" : undefined;
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
 	const selectedSubCategoryId = searchParams.subCategoryIds?.[0];
@@ -252,11 +253,7 @@ function SearchPage() {
 		});
 	};
 
-	const {
-		data: sectionsData,
-		isFetching: isFetchingSections,
-		isPending: isPendingSections,
-	} = useQuery({
+	const sectionsQuery = useQuery({
 		...searchCategorySectionsQueryOptions({
 			browseUserId,
 			q: searchParams.q,
@@ -267,14 +264,7 @@ function SearchPage() {
 		enabled: !hasCategoryFilter,
 	});
 
-	const {
-		data: infiniteData,
-		fetchNextPage,
-		hasNextPage,
-		isFetchingNextPage,
-		isFetching: isFetchingFiltered,
-		isPending: isPendingFiltered,
-	} = useInfiniteQuery({
+	const filteredQuery = useInfiniteQuery({
 		...infiniteSearchQueryOptions({
 			browseUserId,
 			q: searchParams.q,
@@ -287,6 +277,15 @@ function SearchPage() {
 		enabled: hasCategoryFilter,
 	});
 
+	const { data: sectionsData, isFetching: isFetchingSections } = sectionsQuery;
+	const {
+		data: infiniteData,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+		isFetching: isFetchingFiltered,
+	} = filteredQuery;
+	const productsQuery = hasCategoryFilter ? filteredQuery : sectionsQuery;
 	const filteredProducts = useMemo(
 		() => infiniteData?.pages.flatMap((page) => page.items) || [],
 		[infiniteData],
@@ -356,10 +355,14 @@ function SearchPage() {
 						<SearchBar
 							key={searchParams.q || "empty"}
 							initialQuery={searchParams.q}
+							ariaDescribedBy={languageHintId}
 							placeholder={m.home_search_placeholder()}
 						/>
-						{getLocale() === "en" && (
-							<p className="px-4 text-xs text-muted-foreground">
+						{languageHintId && (
+							<p
+								id={languageHintId}
+								className="px-4 text-xs text-muted-foreground"
+							>
 								{m.search_product_language_hint()}
 							</p>
 						)}
@@ -535,13 +538,15 @@ function SearchPage() {
 					</aside>
 
 					<main className="flex-1 min-w-0">
-						{(hasCategoryFilter ? isPendingFiltered : isPendingSections) ? (
+						{productsQuery.isPending ? (
 							<div className="flex justify-center py-16">
 								<Spinner
 									className="size-6 text-brand-link"
 									aria-label={m.common_loading_products()}
 								/>
 							</div>
+						) : productsQuery.isLoadingError ? (
+							<ProductsLoadError onRetry={() => productsQuery.refetch()} />
 						) : !hasCategoryFilter ? (
 							<section aria-labelledby="all-products-heading">
 								<div className="flex items-baseline justify-between gap-3 mb-6">

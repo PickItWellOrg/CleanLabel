@@ -19,7 +19,10 @@ test("the picker returns ordered ingredient choices after the first 1,000 names"
 	const queryClient = new QueryClient();
 	const choices = await queryClient.fetchQuery(ingredientChoicesQueryOptions());
 
-	assert.deepEqual(choices.at(-1), { id: "ingredient-1001", name: "zahăr" });
-	assert.equal(choices.length, 1001);
-	assert.deepEqual(choices[0], { id: "ingredient-1", name: "ingredient 0001" });
+	const expected = Array.from({ length: 1000 }, (_, index) => ({
+		id: `ingredient-${index + 1}`,
+		name: `ingredient ${String(index + 1).padStart(4, "0")}`,
+	}));
+	expected.push({ id: "ingredient-1001", name: "zahăr" });
+	assert.deepEqual(choices, expected);
 });

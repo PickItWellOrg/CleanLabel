@@ -1,5 +1,8 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
-import { reconcileBrowsePreference } from "#/lib/browse-preference";
+import {
+	readBrowsePreference,
+	reconcileBrowsePreference,
+} from "#/lib/browse-preference";
 import {
 	getUserAccountInfo,
 	getUserExcludedIngredients,
@@ -26,20 +29,26 @@ export const userFavoriteProductsQueryOptions = () =>
 		queryFn: () => getUserFavoriteProducts(),
 	});
 
-export function refreshExcludedIngredients(
+export function getBrowseUserId(client: QueryClient, userId: string) {
+	if (!readBrowsePreference(userId)) return undefined;
+	const { queryKey } = userExcludedIngredientsQueryOptions(userId);
+	return client.getQueryData(queryKey)?.length === 0 ? undefined : userId;
+}
+
+export async function refreshExcludedIngredients(
 	client: QueryClient,
 	userId: string,
 	result: Awaited<ReturnType<typeof setExcludedIngredient>>,
 ) {
-	if (result.status === "removed") {
-		reconcileBrowsePreference(userId, result.remainingCount);
-	}
-	// Reset cancels in-flight requests, drops inactive results and refetches
-	// active observers. Invalidation alone can leave stale previews on return.
+	const { queryKey } = userExcludedIngredientsQueryOptions(userId);
+	await client.cancelQueries({ queryKey });
+	client.setQueryData(queryKey, result.exclusions);
+	reconcileBrowsePreference(userId, result.exclusions.length);
+
+	// Keep confirmed rows if revalidation fails. Personal previews and totals
+	// must be discarded even if they have no active observers.
 	return Promise.all([
-		client.resetQueries({
-			queryKey: userExcludedIngredientsQueryOptions(userId).queryKey,
-		}),
+		client.invalidateQueries({ queryKey }),
 		client.resetQueries({
 			predicate: ({ queryKey }) => matchesBrowseUser(queryKey, userId),
 		}),
