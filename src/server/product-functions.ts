@@ -528,7 +528,7 @@ export const getProductDetailsById = createServerFn({
 			},
 		});
 
-		if (!product || !(await canViewProduct(product.status))) {
+		if (!(await canViewProduct(product?.status)) || !product) {
 			return null;
 		}
 
@@ -581,7 +581,7 @@ export const getProductAlternatives = createServerFn({
 			},
 		});
 
-		if (!product || !(await canViewProduct(product.status))) {
+		if (!(await canViewProduct(product?.status)) || !product) {
 			return [];
 		}
 

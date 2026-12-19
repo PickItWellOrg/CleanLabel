@@ -87,24 +87,22 @@ test("unapproved products and submitter details stay hidden from public endpoint
 					[],
 				);
 
-				if (id !== "missing") {
-					assert.equal(
-						guestDetails.state.responseHeaders.get("cache-control"),
-						"private, no-store",
-					);
-					assert.equal(
-						shopperDetails.state.responseHeaders.get("cache-control"),
-						"private, no-store",
-					);
-					assert.equal(
-						guestAlternatives.state.responseHeaders.get("cache-control"),
-						"private, no-store",
-					);
-					assert.equal(
-						shopperAlternatives.state.responseHeaders.get("cache-control"),
-						"private, no-store",
-					);
-				}
+				assert.equal(
+					guestDetails.state.responseHeaders.get("cache-control"),
+					"private, no-store",
+				);
+				assert.equal(
+					shopperDetails.state.responseHeaders.get("cache-control"),
+					"private, no-store",
+				);
+				assert.equal(
+					guestAlternatives.state.responseHeaders.get("cache-control"),
+					"private, no-store",
+				);
+				assert.equal(
+					shopperAlternatives.state.responseHeaders.get("cache-control"),
+					"private, no-store",
+				);
 			}
 		},
 	);
