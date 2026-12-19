@@ -116,6 +116,15 @@ test("only raster images are recognised", async () => {
 	assert.equal(detectRasterFormat(png), "png");
 	assert.equal(detectRasterFormat(webp), "webp");
 	assert.equal(detectRasterFormat(avif), "avif");
+	// sharp would decode this one as SVG.
+	assert.equal(
+		detectRasterFormat(
+			Buffer.from(
+				'<!--ftypavif--><svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+			),
+		),
+		null,
+	);
 
 	const encoder = new TextEncoder();
 	assert.equal(

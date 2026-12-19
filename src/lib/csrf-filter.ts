@@ -7,38 +7,13 @@ export interface CsrfFilterContext {
 	request: Request;
 }
 
-function hasExemptPrefix(pathname: string): boolean {
-	return CSRF_EXEMPT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-}
-
 function isCsrfExemptPathname(pathname: string): boolean {
-	if (!hasExemptPrefix(pathname) || pathname.includes("\\")) {
+	// The router decodes paths, so one that is encoded or walks up the tree may
+	// not end up where its prefix suggests. Those never qualify.
+	if (/[%\\]|\.\./.test(pathname)) {
 		return false;
 	}
-
-	let decoded: string;
-	try {
-		decoded = decodeURIComponent(pathname);
-	} catch {
-		return false;
-	}
-
-	if (
-		!hasExemptPrefix(decoded) ||
-		decoded.includes("\\") ||
-		pathname.split("/").includes("..") ||
-		decoded.split("/").includes("..")
-	) {
-		return false;
-	}
-
-	try {
-		const normalizedRaw = new URL(pathname, "http://localhost").pathname;
-		const normalizedDecoded = new URL(decoded, "http://localhost").pathname;
-		return hasExemptPrefix(normalizedRaw) && hasExemptPrefix(normalizedDecoded);
-	} catch {
-		return false;
-	}
+	return CSRF_EXEMPT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 export function requiresCsrfCheck(ctx: CsrfFilterContext): boolean {

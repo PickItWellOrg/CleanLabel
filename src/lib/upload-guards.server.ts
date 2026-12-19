@@ -91,7 +91,12 @@ export function detectRasterFormat(
 	) {
 		return "webp";
 	}
-	if (matchesBytes(bytes, 4, AVIF_SIGNATURE)) {
+	// The first four bytes are the box size, always far below 64 KB. Without this
+	// check, "<!--ftypavif--><svg ...>" passes as AVIF and sharp renders the SVG.
+	if (
+		matchesBytes(bytes, 0, [0, 0]) &&
+		matchesBytes(bytes, 4, AVIF_SIGNATURE)
+	) {
 		return "avif";
 	}
 	return null;
