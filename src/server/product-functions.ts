@@ -24,6 +24,7 @@ import {
 import { sanitizeHighlightedAdditives } from "#/lib/additive-highlighting";
 import { cleanupProductImageUrls } from "#/lib/product-image.server";
 import { adminMiddleware } from "./auth-functions";
+import { canViewProduct } from "./product-visibility.server";
 
 export const getCategories = createServerFn({
 	method: "GET",
@@ -496,6 +497,9 @@ export const getProductDetailsById = createServerFn({
 	.handler(async ({ data: productId }) => {
 		const product = await db.query.products.findFirst({
 			where: (products, { eq }) => eq(products.id, productId),
+			columns: {
+				submittedById: false,
+			},
 			with: {
 				productCategories: {
 					with: {
@@ -506,7 +510,11 @@ export const getProductDetailsById = createServerFn({
 						},
 					},
 				},
-				submittedBy: true,
+				submittedBy: {
+					columns: {
+						name: true,
+					},
+				},
 				productIngredients: {
 					with: {
 						ingredient: true,
@@ -519,6 +527,11 @@ export const getProductDetailsById = createServerFn({
 				},
 			},
 		});
+
+		if (!product || !(await canViewProduct(product.status))) {
+			return null;
+		}
+
 		return product;
 	});
 
@@ -568,11 +581,11 @@ export const getProductAlternatives = createServerFn({
 			},
 		});
 
-		if (
-			!product ||
-			!product.productCategories ||
-			product.productCategories.length === 0
-		) {
+		if (!product || !(await canViewProduct(product.status))) {
+			return [];
+		}
+
+		if (!product.productCategories || product.productCategories.length === 0) {
 			return [];
 		}
 

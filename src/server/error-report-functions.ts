@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "#/db";
 import { productErrorReports, products } from "#/db/app-schema";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
+import { approvedProduct } from "./product-visibility.server";
 
 function isUniqueViolationError(error: unknown): boolean {
 	if (!error || typeof error !== "object") return false;
@@ -27,7 +28,7 @@ export const submitProductErrorReport = createServerFn({
 		const { session } = context;
 
 		const product = await db.query.products.findFirst({
-			where: eq(products.id, data.productId),
+			where: approvedProduct(data.productId),
 			columns: { id: true },
 		});
 

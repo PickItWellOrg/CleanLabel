@@ -5,10 +5,10 @@ import { db } from "#/db";
 import {
 	productStoreSubmissions,
 	productStores,
-	products,
 	stores,
 } from "#/db/app-schema";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
+import { approvedProduct } from "./product-visibility.server";
 
 const submitProductStoreSchema = z
 	.object({
@@ -37,9 +37,10 @@ export const submitProductStore = createServerFn({
 	.handler(async ({ data, context }) => {
 		const { session } = context;
 
-		// Verify product exists
+		// Verify product exists and is approved
 		const product = await db.query.products.findFirst({
-			where: eq(products.id, data.productId),
+			where: approvedProduct(data.productId),
+			columns: { id: true },
 		});
 
 		if (!product) {
