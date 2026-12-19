@@ -148,6 +148,13 @@
       "when": 1797328562333,
       "tag": "0020_record_last_login",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797694289569,
+      "tag": "0021_far_franklin_storm",
+      "breakpoints": true
     }
   ]
 }

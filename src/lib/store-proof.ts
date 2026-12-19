@@ -1,0 +1,5 @@
+export const MAX_STORE_PROOF_BYTES = 5 * 1024 * 1024;
+export const OTHER_STORE_NAME_MAX = 120;
+export const STORE_PROOF_UPLOADS_PER_HOUR = 10;
+export const MAX_PENDING_PER_USER = 20;
+export const MAX_PENDING_PER_PRODUCT = 3;

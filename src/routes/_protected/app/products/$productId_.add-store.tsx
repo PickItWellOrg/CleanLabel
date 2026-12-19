@@ -36,10 +36,11 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
-import { useImageUploadMutation } from "#/hooks/use-image-upload-mutation";
+import { useStoreProofUploadMutation } from "#/hooks/use-image-upload-mutation";
 import { getLocalizedServerError } from "#/lib/i18n";
 import { getProductImageVariantUrl } from "#/lib/product-image";
 import { buildSeoHead } from "#/lib/seo";
+import { OTHER_STORE_NAME_MAX } from "#/lib/store-proof";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 import { productDetailsQueryOptions } from "#/queries/product-queries";
@@ -107,7 +108,7 @@ function AddStoreToProductPage() {
 	const photoTriggerRef = useRef<HTMLButtonElement>(null);
 	const cameraButtonRef = useRef<HTMLButtonElement>(null);
 
-	const imageUploadMutation = useImageUploadMutation();
+	const storeProofUploadMutation = useStoreProofUploadMutation();
 	const submitProductStoreFn = useServerFn(submitProductStore);
 
 	useEffect(() => {
@@ -233,14 +234,13 @@ function AddStoreToProductPage() {
 			setIsSubmitting(true);
 			setStatusMessage(m.add_store_uploading_photo());
 
-			const publicUrl = await imageUploadMutation.mutateAsync({
+			const publicUrl = await storeProofUploadMutation.mutateAsync({
 				file: photoFile,
-				type: "front",
 			});
 
 			setStatusMessage(m.add_store_submitting_report());
 
-			await submitProductStoreFn({
+			const result = await submitProductStoreFn({
 				data: {
 					productId: product.id,
 					storeId: selectedStoreId !== "other" ? selectedStoreId : undefined,
@@ -249,6 +249,17 @@ function AddStoreToProductPage() {
 					proofImageUrl: publicUrl,
 				},
 			});
+
+			if (result.status === "already_pending") {
+				toast.info(m.add_store_already_pending());
+				router.history.back();
+				return;
+			}
+
+			if (result.status === "limit_reached") {
+				toast.error(m.add_store_limit_reached());
+				return;
+			}
 
 			queryClient.invalidateQueries({
 				queryKey: ["productDetails", product.id],
@@ -483,7 +494,7 @@ function AddStoreToProductPage() {
 										required
 										autoComplete="organization"
 										enterKeyHint="done"
-										maxLength={120}
+										maxLength={OTHER_STORE_NAME_MAX}
 										placeholder={m.add_store_name_placeholder()}
 										value={otherStoreName}
 										aria-invalid={Boolean(errors.otherStoreName)}

@@ -10,6 +10,7 @@ import {
 } from "#/db/app-schema";
 import { account, user } from "#/db/auth-schema";
 import { authMiddleware } from "./auth-functions";
+import { approvedProduct } from "./product-visibility.server";
 
 export const getUserAccountInfo = createServerFn({
 	method: "GET",
@@ -112,9 +113,12 @@ export const getUserFavoriteProducts = createServerFn({
 		if (favRows.length === 0) return [];
 
 		const fullProducts = await db.query.products.findMany({
-			where: inArray(
-				products.id,
-				favRows.map((r) => r.productId),
+			where: and(
+				inArray(
+					products.id,
+					favRows.map((r) => r.productId),
+				),
+				eq(products.status, "approved"),
 			),
 			with: {
 				productStores: {
@@ -151,28 +155,36 @@ export const toggleFavoriteProduct = createServerFn({
 	.handler(async ({ data, context }) => {
 		const { session } = context;
 
-		const existing = await db.query.userFavoriteProducts.findFirst({
-			where: and(
-				eq(userFavoriteProducts.userId, session.user.id),
-				eq(userFavoriteProducts.productId, data.productId),
-			),
+		const deleted = await db
+			.delete(userFavoriteProducts)
+			.where(
+				and(
+					eq(userFavoriteProducts.userId, session.user.id),
+					eq(userFavoriteProducts.productId, data.productId),
+				),
+			)
+			.returning({ productId: userFavoriteProducts.productId });
+
+		if (deleted.length > 0) {
+			return { status: "removed" };
+		}
+
+		const product = await db.query.products.findFirst({
+			where: approvedProduct(data.productId),
+			columns: { id: true },
 		});
 
-		if (existing) {
-			await db
-				.delete(userFavoriteProducts)
-				.where(
-					and(
-						eq(userFavoriteProducts.userId, session.user.id),
-						eq(userFavoriteProducts.productId, data.productId),
-					),
-				);
-			return { status: "removed" };
-		} else {
-			await db.insert(userFavoriteProducts).values({
+		if (!product) {
+			throw new Error("Product not found");
+		}
+
+		await db
+			.insert(userFavoriteProducts)
+			.values({
 				userId: session.user.id,
 				productId: data.productId,
-			});
-			return { status: "added" };
-		}
+			})
+			.onConflictDoNothing();
+
+		return { status: "added" };
 	});

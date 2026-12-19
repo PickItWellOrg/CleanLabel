@@ -335,6 +335,21 @@ export const emailSendCooldowns = pgTable(
 	(t) => [primaryKey({ columns: [t.email, t.kind] })],
 );
 
+export const storeProofUploads = pgTable(
+	"store_proof_uploads",
+	{
+		key: text("key").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		claimedAt: timestamp("claimed_at"),
+	},
+	(t) => [
+		index("store_proof_uploads_user_created_idx").on(t.userId, t.createdAt),
+	],
+);
+
 // --- Drizzle ORM Relations ---
 
 export const productsRelations = relations(products, ({ one, many }) => ({
@@ -498,6 +513,16 @@ export const productErrorReportsRelations = relations(
 			fields: [productErrorReports.reviewedById],
 			references: [user.id],
 			relationName: "error_report_reviewer",
+		}),
+	}),
+);
+
+export const storeProofUploadsRelations = relations(
+	storeProofUploads,
+	({ one }) => ({
+		user: one(user, {
+			fields: [storeProofUploads.userId],
+			references: [user.id],
 		}),
 	}),
 );
