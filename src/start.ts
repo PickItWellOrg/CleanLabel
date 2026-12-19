@@ -3,6 +3,7 @@ import {
 	createMiddleware,
 	createStart,
 } from "@tanstack/react-start";
+import { requiresCsrfCheck } from "#/lib/csrf-filter";
 import {
 	getR2AccountId,
 	getR2BucketName,
@@ -122,7 +123,7 @@ function getContentSecurityPolicy(): string {
 }
 
 const csrfMiddleware = createCsrfMiddleware({
-	filter: (ctx) => ctx.handlerType === "serverFn",
+	filter: requiresCsrfCheck,
 });
 
 const securityHeadersMiddleware = createMiddleware().server(

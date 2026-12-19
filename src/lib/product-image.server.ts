@@ -32,6 +32,7 @@ export async function processProductImageBuffer(
 ): Promise<ProcessedProductImage> {
 	// Auto-apply EXIF orientation and strip EXIF/GPS metadata by default
 	const base = sharp(inputBuffer, {
+		animated: false,
 		limitInputPixels: MAX_INPUT_PIXELS,
 	}).rotate();
 
