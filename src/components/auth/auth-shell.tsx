@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
-import { sanitizeRedirectPath } from "#/components/auth/auth-fields";
 import { BrandLogo } from "#/components/brand-logo";
 import { LanguageSwitcher } from "#/components/language-switcher";
 import { Button } from "#/components/ui/button";
@@ -12,6 +11,7 @@ import { Separator } from "#/components/ui/separator";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
 import { usePwaInstall } from "#/lib/pwa-install";
+import { sanitizeRedirectPath } from "#/lib/redirect-path";
 import { m } from "#/paraglide/messages.js";
 
 type AuthShellProps = {

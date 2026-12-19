@@ -9,7 +9,6 @@ import {
 	AuthSubmitButton,
 	authValidationLogic,
 	focusFirstInvalidField,
-	sanitizeRedirectPath,
 	useAuthErrorAnnouncer,
 	validateEmail,
 	validatePassword,
@@ -17,6 +16,7 @@ import {
 import { AuthShell } from "#/components/auth/auth-shell";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
+import { sanitizeRedirectPath } from "#/lib/redirect-path";
 import { buildSeoHead } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 import { sessionQueryOptions } from "#/queries/auth-queries";
