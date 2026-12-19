@@ -636,6 +636,8 @@
 	"add_store_uploading_photo": "Se încarcă fotografia de verificare...",
 	"add_store_submitting_report": "Se trimite sesizarea de magazin...",
 	"add_store_success": "Sesizarea a fost primită! Un administrator o va verifica în curând.",
+	"add_store_already_pending": "Ai semnalat deja acest magazin pentru acest produs. Un administrator va verifica sesizarea în curând.",
+	"add_store_limit_reached": "Ai prea multe sesizări în așteptare. Te rugăm să încerci din nou după ce unele sunt verificate.",
 	"add_store_error_select": "Te rugăm să selectezi un magazin sau să alegi „Altul”.",
 	"add_store_error_name": "Te rugăm să introduci numele magazinului.",
 	"add_store_error_photo": "Te rugăm să faci sau să încarci o fotografie cu fața produsului.",
@@ -847,6 +849,7 @@
 	"errors_store_required": "Trebuie să selectezi sau să adaugi cel puțin un magazin.",
 	"errors_category_not_found": "Categoria nu a fost găsită.",
 	"errors_ingredient_not_found": "Ingredientul nu a fost găsit.",
+	"errors_too_many_uploads": "Ai încărcat prea multe fotografii. Te rugăm să încerci din nou peste o oră.",
 	"errors_generic": "A apărut o eroare neașteptată. Te rugăm să încerci din nou.",
 
 	"legal_back_to_profile": "Înapoi la profil",

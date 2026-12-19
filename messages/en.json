@@ -628,6 +628,8 @@
 	"add_store_uploading_photo": "Uploading verification photo...",
 	"add_store_submitting_report": "Submitting store report...",
 	"add_store_success": "Store submission received! An admin will review and verify it shortly.",
+	"add_store_already_pending": "You've already reported this store for this product. An admin will review it shortly.",
+	"add_store_limit_reached": "You have too many reports waiting for review. Please try again once some have been checked.",
 	"add_store_error_select": "Please select a store or choose 'Other'.",
 	"add_store_error_name": "Please enter the store name.",
 	"add_store_error_photo": "Please take or upload a photo of the front of the product.",
@@ -839,6 +841,7 @@
 	"errors_store_required": "A valid store must be selected or created.",
 	"errors_category_not_found": "Category not found.",
 	"errors_ingredient_not_found": "Ingredient not found.",
+	"errors_too_many_uploads": "You've uploaded too many photos. Please try again in an hour.",
 	"errors_generic": "Something went wrong. Please try again.",
 
 	"legal_back_to_profile": "Back to profile",

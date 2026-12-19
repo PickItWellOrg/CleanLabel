@@ -103,6 +103,8 @@ export function getLocalizedServerError(
 			return m.errors_category_not_found();
 		case "Ingredient not found":
 			return m.errors_ingredient_not_found();
+		case "Too many uploads":
+			return m.errors_too_many_uploads();
 		default:
 			return fallback;
 	}

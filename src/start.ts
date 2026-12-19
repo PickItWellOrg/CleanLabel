@@ -4,11 +4,7 @@ import {
 	createStart,
 } from "@tanstack/react-start";
 import { requiresCsrfCheck } from "#/lib/csrf-filter";
-import {
-	getR2AccountId,
-	getR2BucketName,
-	getR2PublicDomain,
-} from "#/utils/safe-envs";
+import { getR2PublicDomain } from "#/utils/safe-envs";
 
 const NOINDEX_PATH_PREFIXES = [
 	"/app",
@@ -67,18 +63,8 @@ function getContentSecurityPolicy(): string {
 	if (cachedCsp) return cachedCsp;
 
 	let r2PublicOrigin: string | null = null;
-	let r2S3Origin: string | null = null;
-	let r2BucketS3Origin: string | null = null;
 	try {
 		r2PublicOrigin = resolveOrigin(getR2PublicDomain());
-		const accountId = getR2AccountId().trim();
-		const bucketName = getR2BucketName().trim();
-		if (accountId) {
-			r2S3Origin = `https://${accountId}.r2.cloudflarestorage.com`;
-			if (bucketName) {
-				r2BucketS3Origin = `https://${bucketName}.${accountId}.r2.cloudflarestorage.com`;
-			}
-		}
 	} catch {
 		// Fallback gracefully if R2 envs are missing in non-upload environments
 	}
@@ -96,8 +82,6 @@ function getContentSecurityPolicy(): string {
 	const connectSrc = [
 		"'self'",
 		r2PublicOrigin,
-		r2S3Origin,
-		r2BucketS3Origin,
 		process.env.NODE_ENV !== "production" ? "ws: wss:" : null,
 	]
 		.filter(Boolean)

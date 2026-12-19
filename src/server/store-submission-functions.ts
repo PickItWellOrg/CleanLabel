@@ -1,21 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import {
 	productStoreSubmissions,
 	productStores,
+	products,
+	storeProofUploads,
 	stores,
 } from "#/db/app-schema";
+import { user } from "#/db/auth-schema";
+import {
+	MAX_PENDING_PER_PRODUCT,
+	MAX_PENDING_PER_USER,
+	OTHER_STORE_NAME_MAX,
+} from "#/lib/store-proof";
+import { storeProofKeyFromUrl } from "#/lib/store-proof.server";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
 import { approvedProduct } from "./product-visibility.server";
 
 const submitProductStoreSchema = z
 	.object({
-		productId: z.string().min(1, "Product ID is required"),
-		storeId: z.string().optional(),
-		otherStoreName: z.string().optional(),
-		proofImageUrl: z.string().min(1, "Proof photo is required"),
+		productId: z.string().min(1, "Product ID is required").max(100),
+		storeId: z.string().max(100).optional(),
+		otherStoreName: z.string().max(OTHER_STORE_NAME_MAX).optional(),
+		proofImageUrl: z.string().min(1, "Proof photo is required").max(500),
 	})
 	.refine(
 		(data) =>
@@ -27,6 +36,10 @@ const submitProductStoreSchema = z
 		},
 	);
 
+export type SubmitProductStoreResult = {
+	status: "created" | "already_pending" | "limit_reached";
+};
+
 export const submitProductStore = createServerFn({
 	method: "POST",
 })
@@ -34,33 +47,127 @@ export const submitProductStore = createServerFn({
 	.validator((data: z.infer<typeof submitProductStoreSchema>) =>
 		submitProductStoreSchema.parse(data),
 	)
-	.handler(async ({ data, context }) => {
-		const { session } = context;
+	.handler(async ({ data, context }): Promise<SubmitProductStoreResult> => {
+		const userId = context.session.user.id;
+		const normalizedStoreId = data.storeId?.trim() || null;
+		const normalizedOtherStoreName = normalizedStoreId
+			? null
+			: data.otherStoreName?.trim() || null;
 
-		// Verify product exists and is approved
-		const product = await db.query.products.findFirst({
-			where: approvedProduct(data.productId),
-			columns: { id: true },
-		});
+		return db.transaction(async (tx) => {
+			await tx
+				.select({ id: user.id })
+				.from(user)
+				.where(eq(user.id, userId))
+				.for("update");
 
-		if (!product) {
-			throw new Error("Product not found");
-		}
+			const [product] = await tx
+				.select({ id: products.id })
+				.from(products)
+				.where(approvedProduct(data.productId))
+				.limit(1);
 
-		// Insert store submission
-		const [submission] = await db
-			.insert(productStoreSubmissions)
-			.values({
+			if (!product) {
+				throw new Error("Product not found");
+			}
+
+			if (normalizedStoreId) {
+				const [store] = await tx
+					.select({ id: stores.id })
+					.from(stores)
+					.where(eq(stores.id, normalizedStoreId))
+					.limit(1);
+
+				if (!store) {
+					throw new Error("A valid store must be selected or created");
+				}
+			}
+
+			const duplicateCondition = normalizedStoreId
+				? eq(productStoreSubmissions.storeId, normalizedStoreId)
+				: and(
+						isNull(productStoreSubmissions.storeId),
+						sql`lower(btrim(${productStoreSubmissions.otherStoreName})) = lower(${normalizedOtherStoreName})`,
+					);
+
+			const [existingPending] = await tx
+				.select({ id: productStoreSubmissions.id })
+				.from(productStoreSubmissions)
+				.where(
+					and(
+						eq(productStoreSubmissions.submittedById, userId),
+						eq(productStoreSubmissions.productId, data.productId),
+						eq(productStoreSubmissions.status, "pending_review"),
+						duplicateCondition,
+					),
+				)
+				.limit(1);
+
+			if (existingPending) {
+				return { status: "already_pending" };
+			}
+
+			const [pendingForProduct] = await tx
+				.select({ value: count() })
+				.from(productStoreSubmissions)
+				.where(
+					and(
+						eq(productStoreSubmissions.submittedById, userId),
+						eq(productStoreSubmissions.productId, data.productId),
+						eq(productStoreSubmissions.status, "pending_review"),
+					),
+				);
+
+			if ((pendingForProduct?.value ?? 0) >= MAX_PENDING_PER_PRODUCT) {
+				return { status: "limit_reached" };
+			}
+
+			const [pendingOverall] = await tx
+				.select({ value: count() })
+				.from(productStoreSubmissions)
+				.where(
+					and(
+						eq(productStoreSubmissions.submittedById, userId),
+						eq(productStoreSubmissions.status, "pending_review"),
+					),
+				);
+
+			if ((pendingOverall?.value ?? 0) >= MAX_PENDING_PER_USER) {
+				return { status: "limit_reached" };
+			}
+
+			const proofKey = storeProofKeyFromUrl(data.proofImageUrl);
+			if (!proofKey) {
+				throw new Error("Proof photo not found");
+			}
+
+			const [claimed] = await tx
+				.update(storeProofUploads)
+				.set({ claimedAt: sql`now()` })
+				.where(
+					and(
+						eq(storeProofUploads.key, proofKey),
+						eq(storeProofUploads.userId, userId),
+						isNull(storeProofUploads.claimedAt),
+					),
+				)
+				.returning({ key: storeProofUploads.key });
+
+			if (!claimed) {
+				throw new Error("Proof photo not found");
+			}
+
+			await tx.insert(productStoreSubmissions).values({
 				productId: data.productId,
-				storeId: data.storeId || null,
-				otherStoreName: data.otherStoreName?.trim() || null,
+				storeId: normalizedStoreId,
+				otherStoreName: normalizedOtherStoreName,
 				proofImageUrl: data.proofImageUrl,
-				submittedById: session.user.id,
+				submittedById: userId,
 				status: "pending_review",
-			})
-			.returning();
+			});
 
-		return submission;
+			return { status: "created" };
+		});
 	});
 
 const getStoreSubmissionsSchema = z.object({

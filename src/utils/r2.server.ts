@@ -4,7 +4,6 @@ import {
 	PutObjectCommand,
 	S3Client,
 } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
@@ -65,28 +64,6 @@ export function getMediaOrigin(): string | null {
 	} catch {
 		return null;
 	}
-}
-
-export async function generatePresignedUploadUrl(
-	key: string,
-	contentType: string,
-	contentLength: number,
-) {
-	const command = new PutObjectCommand({
-		Bucket: getR2BucketName(),
-		Key: key,
-		ContentType: contentType,
-		ContentLength: contentLength,
-		CacheControl: IMMUTABLE_CACHE_CONTROL,
-	});
-
-	// URL expires in 5 minutes
-	const uploadUrl = await getSignedUrl(getS3Client(), command, {
-		expiresIn: 300,
-	});
-	const publicUrl = `${getR2PublicBaseUrl()}/${key}`;
-
-	return { uploadUrl, publicUrl, cacheControl: IMMUTABLE_CACHE_CONTROL };
 }
 
 export async function putObjectToR2({

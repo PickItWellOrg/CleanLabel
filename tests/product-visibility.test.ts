@@ -192,16 +192,31 @@ test("unapproved products and submitter details stay hidden from public endpoint
 				}
 			}
 
+			const savedR2PublicDomain = process.env.R2_PUBLIC_DOMAIN;
+			process.env.R2_PUBLIC_DOMAIN = "https://media.example.test";
+			t.after(() => {
+				if (savedR2PublicDomain === undefined) {
+					delete process.env.R2_PUBLIC_DOMAIN;
+				} else {
+					process.env.R2_PUBLIC_DOMAIN = savedR2PublicDomain;
+				}
+			});
+			const proofKey = `store-proofs/${crypto.randomUUID()}.webp`;
+			await client.query(
+				"INSERT INTO store_proof_uploads (key, user_id) VALUES ($1, 'shopper')",
+				[proofKey],
+			);
+
 			const submission = await shopper.run(() =>
 				submitProductStore({
 					data: {
 						productId: "approved",
 						otherStoreName: "Mega",
-						proofImageUrl: "https://example.test/proof.jpg",
+						proofImageUrl: `https://media.example.test/${proofKey}`,
 					},
 				}),
 			);
-			assert.equal(submission.productId, "approved");
+			assert.deepEqual(submission, { status: "created" });
 
 			const report = await shopper.run(() =>
 				submitProductErrorReport({

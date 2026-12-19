@@ -1,21 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import imageCompression from "browser-image-compression";
-import { getProductUploadUrls } from "#/server/upload-functions";
 
 const PRE_RESIZE_THRESHOLD_BYTES = 1.5 * 1024 * 1024;
 
-export function useImageUploadMutation() {
-	const getUploadUrlsFn = useServerFn(getProductUploadUrls);
-
+export function useStoreProofUploadMutation() {
 	return useMutation({
-		mutationFn: async ({
-			file,
-			type,
-		}: {
-			file: File;
-			type: "front" | "back";
-		}) => {
+		mutationFn: async ({ file }: { file: File }): Promise<string> => {
 			const options = {
 				maxSizeMB: 0.8,
 				maxWidthOrHeight: 2048,
@@ -28,25 +18,35 @@ export function useImageUploadMutation() {
 				type: "image/jpeg",
 			});
 
-			const { uploadUrl, publicUrl, cacheControl } = await getUploadUrlsFn({
-				data: {
-					fileType: "image/jpeg",
-					type,
-					fileSize: compressedFile.size,
-				},
-			});
-
-			const response = await fetch(uploadUrl, {
-				method: "PUT",
+			const response = await fetch("/api/uploads/store-proof", {
+				method: "POST",
 				body: compressedFile,
 				headers: {
 					"Content-Type": "image/jpeg",
-					...(cacheControl ? { "Cache-Control": cacheControl } : {}),
 				},
 			});
 
-			if (!response.ok) throw new Error(`Failed to upload ${type} image`);
-			return publicUrl;
+			if (response.status === 429) {
+				throw new Error("Too many uploads");
+			}
+
+			if (!response.ok) {
+				let message = "Failed to upload proof photo";
+				try {
+					const errorBody = (await response.json()) as { error?: string };
+					if (errorBody.error) message = errorBody.error;
+				} catch {
+					// Ignore non-JSON error body
+				}
+				throw new Error(message);
+			}
+
+			const payload = (await response.json()) as { url?: string };
+			if (!payload.url) {
+				throw new Error("Invalid upload response from server");
+			}
+
+			return payload.url;
 		},
 	});
 }
