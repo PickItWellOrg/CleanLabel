@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { createElement } from "react";
+import { CLIENT_IP_HEADERS } from "#/lib/client-ip";
 import { claimEmailSendCooldown, sendEmail } from "#/lib/email.server";
 import { type AppLocale, isAppLocale, LOCALE_COOKIE_NAME } from "#/lib/i18n";
 import {
@@ -85,7 +86,9 @@ export const auth = betterAuth({
 	},
 	advanced: {
 		ipAddress: {
-			ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+			// Railway sets x-real-ip; pickitwell.ro is DNS-only in Cloudflare (ADR 0009).
+			// Update CLIENT_IP_HEADERS if the domain is ever proxied through Cloudflare.
+			ipAddressHeaders: CLIENT_IP_HEADERS,
 		},
 	},
 	session: {
