@@ -4,6 +4,7 @@ import {
 	createStart,
 } from "@tanstack/react-start";
 import { requiresCsrfCheck } from "#/lib/csrf-filter";
+import { withClientSafeErrors } from "#/lib/server-error";
 import { getR2PublicDomain } from "#/utils/safe-envs";
 
 const NOINDEX_PATH_PREFIXES = [
@@ -183,6 +184,11 @@ const securityHeadersMiddleware = createMiddleware().server(
 	},
 );
 
+const serverErrorMiddleware = createMiddleware({ type: "function" }).server(
+	({ next }) => withClientSafeErrors(async () => next()),
+);
+
 export const startInstance = createStart(() => ({
 	requestMiddleware: [csrfMiddleware, securityHeadersMiddleware],
+	functionMiddleware: [serverErrorMiddleware],
 }));
