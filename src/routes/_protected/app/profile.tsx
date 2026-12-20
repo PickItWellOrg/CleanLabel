@@ -76,6 +76,7 @@ import { Skeleton } from "#/components/ui/skeleton";
 import { FacebookIcon, InstagramIcon } from "#/components/ui/social-icons";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
+import { PROFILE_NAME_MAX } from "#/lib/profile-fields";
 import { usePwaInstall } from "#/lib/pwa-install";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
@@ -1120,6 +1121,7 @@ function ProfilePage() {
 								id={firstNameInputId}
 								type="text"
 								required
+								maxLength={PROFILE_NAME_MAX}
 								autoComplete="given-name"
 								value={draftFirstName}
 								onChange={(e) => setDraftFirstName(e.target.value)}
@@ -1138,6 +1140,7 @@ function ProfilePage() {
 							<Input
 								id={lastNameInputId}
 								type="text"
+								maxLength={PROFILE_NAME_MAX}
 								autoComplete="family-name"
 								value={draftLastName}
 								onChange={(e) => setDraftLastName(e.target.value)}

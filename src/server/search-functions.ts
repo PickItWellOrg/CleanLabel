@@ -9,13 +9,14 @@ import {
 	products,
 } from "#/db/app-schema";
 import { buildProductTextSearchCondition } from "#/db/search-helpers";
+import { categoryIdsSchema, searchTextSchema } from "#/lib/input-limits";
 import { getBrowseExclusionCondition } from "./browse-filter.server";
 
 const searchOptionsSchema = z.object({
-	q: z.string().optional(),
+	q: searchTextSchema.optional(),
 	storeId: z.string().optional(),
 	categoryId: z.string().optional(),
-	subCategoryIds: z.array(z.string()).optional(),
+	subCategoryIds: categoryIdsSchema.optional(),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
 	hideFlagged: z.boolean().optional(),
 });
@@ -122,22 +123,6 @@ async function hydrateProductsInOrder(productIds: string[]) {
 	});
 }
 
-function toSearchResultItem(
-	p: Awaited<ReturnType<typeof hydrateProductsInOrder>>[number],
-) {
-	const stores = p.productStores?.map((ps) => ps.store).filter(Boolean) || [];
-	return {
-		product: {
-			...p,
-			ingredientIds: p.productIngredients?.map((pi) => pi.ingredientId) || [],
-			stores,
-		},
-		category: p.productCategories?.[0]?.category || null,
-		storeName: p.productStores?.[0]?.store?.name || null,
-		stores,
-	};
-}
-
 function toCompactSearchCardItem(
 	p: Awaited<ReturnType<typeof hydrateProductsInOrder>>[number],
 ) {
@@ -157,31 +142,6 @@ function toCompactSearchCardItem(
 		stores,
 	};
 }
-
-export const getSearchResults = createServerFn({
-	method: "GET",
-})
-	.validator((data: z.input<typeof searchOptionsSchema>) =>
-		searchOptionsSchema.parse(data),
-	)
-	.handler(async ({ data }) => {
-		const whereClause = await buildProductSearchWhereClause(data);
-
-		const productRows = await db
-			.select({
-				id: products.id,
-				createdAt: products.createdAt,
-			})
-			.from(products)
-			.where(whereClause)
-			.orderBy(asc(products.createdAt), asc(products.id));
-
-		const sortedProducts = await hydrateProductsInOrder(
-			productRows.map((pr) => pr.id),
-		);
-
-		return sortedProducts.map(toSearchResultItem);
-	});
 
 export const getPaginatedSearchResults = createServerFn({
 	method: "GET",

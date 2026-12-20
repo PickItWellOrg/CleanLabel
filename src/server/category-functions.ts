@@ -18,14 +18,22 @@ import {
 	productStores,
 	products,
 } from "#/db/app-schema";
-import { buildProductTextSearchCondition } from "#/db/search-helpers";
+import {
+	buildProductTextSearchCondition,
+	escapeLikePattern,
+} from "#/db/search-helpers";
+import {
+	pageIndexSchema,
+	pageSizeSchema,
+	searchTextSchema,
+} from "#/lib/input-limits";
 import { adminMiddleware } from "./auth-functions";
 import { getBrowseExclusionCondition } from "./browse-filter.server";
 
 const getCategoriesSchema = z.object({
-	pageIndex: z.number().default(0),
-	pageSize: z.number().default(10),
-	globalFilter: z.string().optional(),
+	pageIndex: pageIndexSchema,
+	pageSize: pageSizeSchema,
+	globalFilter: searchTextSchema.optional(),
 	kind: z.enum(["all", "main", "subcategory"]).optional(),
 	parentId: z.string().optional(),
 });
@@ -43,7 +51,9 @@ export const getCategories = createServerFn({
 		const conditions = [];
 		const trimmedFilter = globalFilter?.trim();
 		if (trimmedFilter) {
-			conditions.push(ilike(categories.name, `%${trimmedFilter}%`));
+			conditions.push(
+				ilike(categories.name, `%${escapeLikePattern(trimmedFilter)}%`),
+			);
 		}
 		if (kind === "main") {
 			conditions.push(isNull(categories.parentId));
@@ -361,7 +371,7 @@ export const deleteCategory = createServerFn({
 	});
 
 const getActiveCategoriesSchema = z.object({
-	q: z.string().optional(),
+	q: searchTextSchema.optional(),
 	storeId: z.string().optional(),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
 	hideFlagged: z.boolean().optional(),

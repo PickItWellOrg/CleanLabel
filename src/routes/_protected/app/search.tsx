@@ -12,7 +12,7 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { z } from "zod";
+import type { z } from "zod";
 import { useBrowseFilter } from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import {
@@ -51,6 +51,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
+import { searchSchema } from "#/lib/browse-search-params";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -69,14 +70,6 @@ import { UNCATEGORIZED_CATEGORY_ID } from "#/server/search-functions";
 
 const CATEGORY_PREVIEW_LIMIT = 8;
 const CATEGORY_PAGE_SIZE = 24;
-
-const searchSchema = z.object({
-	q: z.string().optional(),
-	storeId: z.string().optional(),
-	categoryId: z.string().optional(),
-	subCategoryIds: z.array(z.string()).optional(),
-	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
-});
 
 type SearchSchema = z.infer<typeof searchSchema>;
 

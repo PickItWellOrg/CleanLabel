@@ -3,6 +3,8 @@ import { and, count, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import { productErrorReports, products } from "#/db/app-schema";
+import { escapeLikePattern } from "#/db/search-helpers";
+import { pageIndexSchema, searchTextSchema } from "#/lib/input-limits";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
 import { approvedProduct } from "./product-visibility.server";
 
@@ -88,10 +90,10 @@ export const getMyOpenProductErrorReport = createServerFn({
 	});
 
 const getProductErrorReportsSchema = z.object({
-	pageIndex: z.number().int().min(0).default(0),
+	pageIndex: pageIndexSchema,
 	pageSize: z.number().int().min(1).max(100).default(10),
 	status: z.enum(["open", "resolved", "dismissed", "all"]).default("open"),
-	globalFilter: z.string().optional(),
+	globalFilter: searchTextSchema.optional(),
 });
 
 export const getProductErrorReports = createServerFn({
@@ -113,7 +115,7 @@ export const getProductErrorReports = createServerFn({
 
 		const trimmedGlobalFilter = globalFilter?.trim();
 		if (trimmedGlobalFilter) {
-			const pattern = `%${trimmedGlobalFilter}%`;
+			const pattern = `%${escapeLikePattern(trimmedGlobalFilter)}%`;
 			whereConditions.push(
 				or(
 					ilike(productErrorReports.details, pattern),

@@ -59,6 +59,11 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { usePersistedColumnVisibility } from "#/hooks/use-persisted-column-visibility";
+import {
+	PAGE_INDEX_MAX,
+	SEARCH_TEXT_MAX,
+	searchTextSchema,
+} from "#/lib/input-limits";
 import { getProductImageVariantUrl } from "#/lib/product-image";
 import {
 	openErrorReportsCountQueryOptions,
@@ -73,8 +78,8 @@ type ReportStatusFilter = "open" | "resolved" | "dismissed" | "all";
 type ReportStatus = "open" | "resolved" | "dismissed";
 
 const errorReportsSearchSchema = z.object({
-	page: z.number().int().min(1).optional().catch(undefined),
-	q: z.string().optional().catch(undefined),
+	page: z.number().int().min(1).max(PAGE_INDEX_MAX).optional().catch(undefined),
+	q: searchTextSchema.optional().catch(undefined),
 	status: z
 		.enum(["open", "resolved", "dismissed", "all"])
 		.optional()
@@ -621,6 +626,7 @@ function ErrorReportsAdminPage() {
 					</InputGroupAddon>
 					<InputGroupInput
 						type="text"
+						maxLength={SEARCH_TEXT_MAX}
 						value={searchInput}
 						onChange={(e) => setSearchInput(e.target.value)}
 						aria-label="Search reports by product, brand, or details"

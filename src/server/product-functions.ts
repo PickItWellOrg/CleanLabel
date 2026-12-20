@@ -21,7 +21,13 @@ import {
 	productStores,
 	products,
 } from "#/db/app-schema";
+import { escapeLikePattern } from "#/db/search-helpers";
 import { sanitizeHighlightedAdditives } from "#/lib/additive-highlighting";
+import {
+	pageIndexSchema,
+	pageSizeSchema,
+	searchTextSchema,
+} from "#/lib/input-limits";
 import { cleanupProductImageUrls } from "#/lib/product-image.server";
 import { adminMiddleware } from "./auth-functions";
 import { canViewProduct } from "./product-visibility.server";
@@ -139,9 +145,9 @@ export const addProduct = createServerFn({
 	});
 
 const getProductsSchema = z.object({
-	pageIndex: z.number().default(0),
-	pageSize: z.number().default(10),
-	globalFilter: z.string().optional(),
+	pageIndex: pageIndexSchema,
+	pageSize: pageSizeSchema,
+	globalFilter: searchTextSchema.optional(),
 	statusFilter: z.string().optional(),
 	storeFilter: z.string().optional(),
 	additivesFilter: z.string().optional(),
@@ -210,11 +216,9 @@ export const getAllProducts = createServerFn({
 
 		const trimmedGlobalFilter = globalFilter?.trim();
 		if (trimmedGlobalFilter) {
+			const pattern = `%${escapeLikePattern(trimmedGlobalFilter)}%`;
 			whereConditions.push(
-				or(
-					ilike(products.name, `%${trimmedGlobalFilter}%`),
-					ilike(products.brand, `%${trimmedGlobalFilter}%`),
-				),
+				or(ilike(products.name, pattern), ilike(products.brand, pattern)),
 			);
 		}
 

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Separator } from "#/components/ui/separator";
+import { SEARCH_TEXT_MAX } from "#/lib/input-limits";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
 
@@ -103,6 +104,7 @@ export function SearchBar({
 				ref={inputRef}
 				type="search"
 				name="q"
+				maxLength={SEARCH_TEXT_MAX}
 				enterKeyHint="search"
 				placeholder={resolvedPlaceholder}
 				value={searchQuery}
