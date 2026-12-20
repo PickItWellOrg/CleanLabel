@@ -133,9 +133,18 @@ function StoreSubmissionsAdminPage() {
 					Math.ceil(submissionsPage.rowCount / STORE_SUBMISSIONS_PAGE_SIZE) - 1,
 				),
 			);
+			// Otherwise the cached empty page would redirect again once it has rows.
+			queryClient.removeQueries({
+				queryKey: storeSubmissionsQueryOptions({
+					status: statusFilter,
+					pageIndex,
+					pageSize: STORE_SUBMISSIONS_PAGE_SIZE,
+				}).queryKey,
+				exact: true,
+			});
 			setPageIndex(lastNonEmptyPage);
 		}
-	}, [isFetching, submissionsPage, pageIndex]);
+	}, [isFetching, submissionsPage, pageIndex, statusFilter, queryClient]);
 
 	const { data: stores } = useQuery(storesQueryOptions());
 	const { data: pendingCountData } = useQuery(
