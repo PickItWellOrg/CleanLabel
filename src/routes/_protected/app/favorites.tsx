@@ -27,6 +27,12 @@ import { m } from "#/paraglide/messages.js";
 import { userFavoriteProductsQueryOptions } from "#/queries/profile-queries";
 
 export const Route = createFileRoute("/_protected/app/favorites")({
+	loader: async ({ context: { queryClient } }) => {
+		await queryClient.query({
+			...userFavoriteProductsQueryOptions(),
+			staleTime: "static",
+		});
+	},
 	head: () =>
 		buildSeoHead({
 			title: m.app_favorites_meta_title(),

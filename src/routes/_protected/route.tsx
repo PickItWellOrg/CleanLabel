@@ -124,7 +124,15 @@ function RouteComponent() {
 
 	useEffect(() => {
 		void pathname;
-		syncPresence();
+		if (typeof window === "undefined") return;
+		if (typeof window.requestIdleCallback === "function") {
+			const id = window.requestIdleCallback(() => syncPresence(), {
+				timeout: 2500,
+			});
+			return () => window.cancelIdleCallback(id);
+		}
+		const timer = setTimeout(syncPresence, 1000);
+		return () => clearTimeout(timer);
 	}, [pathname, syncPresence]);
 
 	useEffect(() => {

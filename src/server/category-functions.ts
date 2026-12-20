@@ -27,8 +27,14 @@ import {
 	pageSizeSchema,
 	searchTextSchema,
 } from "#/lib/input-limits";
+import {
+	invalidateCatalogCache,
+	publicCatalogCache,
+} from "#/lib/server-cache.server";
 import { adminMiddleware } from "./auth-functions";
 import { getBrowseExclusionCondition } from "./browse-filter.server";
+
+const ACTIVE_CATEGORIES_CACHE_TTL_MS = 60_000;
 
 const getCategoriesSchema = z.object({
 	pageIndex: pageIndexSchema,
@@ -163,6 +169,7 @@ export const addCategory = createServerFn({
 			})
 			.returning();
 
+		invalidateCatalogCache();
 		return newCategory;
 	});
 
@@ -231,6 +238,7 @@ export const updateCategory = createServerFn({
 			.where(eq(categories.id, data.id))
 			.returning();
 
+		invalidateCatalogCache();
 		return updatedCategory;
 	});
 
@@ -367,6 +375,7 @@ export const deleteCategory = createServerFn({
 			throw error;
 		}
 
+		invalidateCatalogCache();
 		return { success: true };
 	});
 
@@ -384,68 +393,97 @@ export const getActiveCategories = createServerFn({
 		getActiveCategoriesSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const { q, storeId, score, hideFlagged } = data;
-		const exclusionCondition = await getBrowseExclusionCondition(hideFlagged);
-		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id})`;
+		const loadActiveCategories = async () => {
+			const { q, storeId, score, hideFlagged } = data;
+			const exclusionCondition = await getBrowseExclusionCondition(hideFlagged);
 
-		const whereConditions = [eq(products.status, "approved")];
+			const whereConditions = [eq(products.status, "approved")];
 
-		if (score) {
-			whereConditions.push(eq(products.score, score));
-		}
+			if (score) {
+				whereConditions.push(eq(products.score, score));
+			}
 
-		if (storeId) {
-			whereConditions.push(
-				sql`EXISTS (SELECT 1 FROM ${productStores} WHERE ${productStores.productId} = ${products.id} AND ${productStores.storeId} = ${storeId})`,
-			);
-		}
+			if (storeId) {
+				whereConditions.push(
+					sql`EXISTS (SELECT 1 FROM ${productStores} WHERE ${productStores.productId} = ${products.id} AND ${productStores.storeId} = ${storeId})`,
+				);
+			}
 
-		const trimmedQ = q?.trim();
-		if (trimmedQ) {
-			whereConditions.push(buildProductTextSearchCondition(trimmedQ));
-		}
+			const trimmedQ = q?.trim();
+			if (trimmedQ) {
+				whereConditions.push(buildProductTextSearchCondition(trimmedQ));
+			}
 
-		const whereClause = and(...whereConditions, exclusionCondition);
+			const whereClause = and(...whereConditions, exclusionCondition);
 
-		const [topLevelRows, subCategoryRows, totalCountRows] = await Promise.all([
-			db
-				.select({
-					id: topCategoryIdExpr,
-					count: sql<number>`count(distinct ${products.id})::int`,
-				})
-				.from(productCategories)
-				.innerJoin(products, eq(productCategories.productId, products.id))
-				.innerJoin(categories, eq(productCategories.categoryId, categories.id))
-				.where(whereClause)
-				.groupBy(topCategoryIdExpr),
-			db
-				.select({
-					id: categories.id,
-					count: sql<number>`count(distinct ${products.id})::int`,
-				})
-				.from(productCategories)
-				.innerJoin(products, eq(productCategories.productId, products.id))
-				.innerJoin(categories, eq(productCategories.categoryId, categories.id))
-				.where(and(whereClause, isNotNull(categories.parentId)))
-				.groupBy(categories.id),
-			db
-				.select({
-					totalCount: sql<number>`count(*)::int`,
-				})
-				.from(products)
-				.where(whereClause),
-		]);
+			// Evaluate whereClause once in matched_products and compute top-level counts,
+			// subcategory counts, and total product count in a single round-trip.
+			const result = await db.execute<{
+				kind: "top" | "sub" | "total";
+				id: string;
+				cnt: number;
+			}>(sql`
+				WITH matched_products AS (
+					SELECT ${products.id} AS id
+					FROM ${products}
+					WHERE ${whereClause}
+				),
+				matched_cats AS (
+					SELECT
+						mp.id AS product_id,
+						${categories.id} AS category_id,
+						${categories.parentId} AS parent_id
+					FROM matched_products mp
+					INNER JOIN ${productCategories} ON ${productCategories.productId} = mp.id
+					INNER JOIN ${categories} ON ${categories.id} = ${productCategories.categoryId}
+				)
+				SELECT 'sub'::text AS kind, category_id AS id, count(distinct product_id)::int AS cnt
+				FROM matched_cats
+				WHERE parent_id IS NOT NULL
+				GROUP BY category_id
+				UNION ALL
+				SELECT 'top'::text AS kind, coalesce(parent_id, category_id) AS id, count(distinct product_id)::int AS cnt
+				FROM matched_cats
+				GROUP BY coalesce(parent_id, category_id)
+				UNION ALL
+				SELECT 'total'::text AS kind, '__total__'::text AS id, count(*)::int AS cnt
+				FROM matched_products
+			`);
 
-		const countsById = new Map<string, number>();
-		for (const row of subCategoryRows) {
-			countsById.set(row.id, Number(row.count));
-		}
-		for (const row of topLevelRows) {
-			countsById.set(row.id, Number(row.count));
-		}
+			const countsById = new Map<string, number>();
+			let totalProductsCount = 0;
 
-		return {
-			categories: Array.from(countsById, ([id, count]) => ({ id, count })),
-			totalProductsCount: Number(totalCountRows[0]?.totalCount ?? 0),
+			for (const row of result.rows) {
+				if (row.kind === "total") {
+					totalProductsCount = Number(row.cnt ?? 0);
+				} else if (row.kind === "sub") {
+					countsById.set(row.id, Number(row.cnt));
+				}
+			}
+			for (const row of result.rows) {
+				if (row.kind === "top") {
+					countsById.set(row.id, Number(row.cnt));
+				}
+			}
+
+			return {
+				categories: Array.from(countsById, ([id, count]) => ({ id, count })),
+				totalProductsCount,
+			};
 		};
+
+		const trimmedQ = data.q?.trim();
+		if (data.hideFlagged || trimmedQ) {
+			return loadActiveCategories();
+		}
+		const cacheKey = `activeCategories:${JSON.stringify({
+			s: data.storeId ?? null,
+			r: data.score ?? null,
+		})}`;
+		return publicCatalogCache.getOrSet(
+			cacheKey,
+			["catalog"],
+			ACTIVE_CATEGORIES_CACHE_TTL_MS,
+			loadActiveCategories,
+		);
 	});

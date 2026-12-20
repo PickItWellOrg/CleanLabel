@@ -9,7 +9,14 @@ import {
 	pageSizeSchema,
 	searchTextSchema,
 } from "#/lib/input-limits";
+import {
+	invalidateCacheTags,
+	invalidateCatalogCache,
+	publicCatalogCache,
+} from "#/lib/server-cache.server";
 import { adminMiddleware } from "./auth-functions";
+
+const INGREDIENT_CHOICES_CACHE_TTL_MS = 5 * 60_000;
 
 const getIngredientsSchema = z.object({
 	pageIndex: pageIndexSchema,
@@ -53,10 +60,16 @@ export const getIngredients = createServerFn({
 
 export const getIngredientChoices = createServerFn({ method: "GET" }).handler(
 	async () =>
-		db
-			.select({ id: ingredients.id, name: ingredients.name })
-			.from(ingredients)
-			.orderBy(ingredients.name),
+		publicCatalogCache.getOrSet(
+			"ingredients:choices",
+			["ingredients"],
+			INGREDIENT_CHOICES_CACHE_TTL_MS,
+			() =>
+				db
+					.select({ id: ingredients.id, name: ingredients.name })
+					.from(ingredients)
+					.orderBy(ingredients.name),
+		),
 );
 
 const addIngredientSchema = z.object({
@@ -80,6 +93,7 @@ export const addIngredient = createServerFn({
 			})
 			.returning();
 
+		invalidateCacheTags("ingredients");
 		return newIngredient;
 	});
 
@@ -128,6 +142,8 @@ export const updateIngredient = createServerFn({
 			.where(eq(ingredients.id, data.id))
 			.returning();
 
+		invalidateCacheTags("ingredients");
+		invalidateCatalogCache();
 		return updatedIngredient;
 	});
 
@@ -145,5 +161,7 @@ export const deleteIngredient = createServerFn({
 	.handler(async ({ data }) => {
 		await db.delete(ingredients).where(eq(ingredients.id, data.id));
 
+		invalidateCacheTags("ingredients");
+		invalidateCatalogCache();
 		return { success: true };
 	});

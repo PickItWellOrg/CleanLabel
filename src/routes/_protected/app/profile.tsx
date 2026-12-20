@@ -92,6 +92,27 @@ import {
 import { setExcludedIngredient } from "#/server/profile-functions";
 
 export const Route = createFileRoute("/_protected/app/profile")({
+	loader: async ({ context: { queryClient, session } }) => {
+		const isAdmin = session.user.role === "admin";
+		await Promise.all([
+			queryClient.query({
+				...userExcludedIngredientsQueryOptions(session.user.id),
+				staleTime: "static",
+			}),
+			queryClient.query({
+				...userFavoriteProductsQueryOptions(),
+				staleTime: "static",
+			}),
+			...(isAdmin
+				? []
+				: [
+						queryClient.query({
+							...userAccountInfoQueryOptions(),
+							staleTime: "static",
+						}),
+					]),
+		]);
+	},
 	head: () =>
 		buildSeoHead({
 			title: m.app_profile_meta_title(),
@@ -171,6 +192,7 @@ function ProfilePage() {
 	const user = session.user as SessionUserProfile;
 
 	const [isIngredientPickerOpen, setIsIngredientPickerOpen] = useState(false);
+	const [shouldLoadIngredients, setShouldLoadIngredients] = useState(false);
 	const [isEditNameOpen, setIsEditNameOpen] = useState(false);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 	const [isSavingName, setIsSavingName] = useState(false);
@@ -203,7 +225,10 @@ function ProfilePage() {
 		userFavoriteProductsQueryOptions(),
 	);
 
-	const { data: allIngredients } = useQuery(ingredientChoicesQueryOptions());
+	const { data: allIngredients } = useQuery({
+		...ingredientChoicesQueryOptions(),
+		enabled: isIngredientPickerOpen || shouldLoadIngredients,
+	});
 
 	const { data: accountInfo } = useQuery({
 		...userAccountInfoQueryOptions(),
@@ -670,12 +695,17 @@ function ProfilePage() {
 								<div className="mt-4">
 									<Popover
 										open={isIngredientPickerOpen}
-										onOpenChange={setIsIngredientPickerOpen}
+										onOpenChange={(open) => {
+											if (open) setShouldLoadIngredients(true);
+											setIsIngredientPickerOpen(open);
+										}}
 									>
 										<PopoverTrigger asChild>
 											<Button
 												type="button"
 												variant="outline"
+												onPointerEnter={() => setShouldLoadIngredients(true)}
+												onFocus={() => setShouldLoadIngredients(true)}
 												aria-describedby={ingredientPickerHintId}
 												className="w-full h-auto min-h-11 px-3.5 py-2.5 rounded-xl bg-background border-border hover:border-ring hover:bg-background justify-between gap-2 text-sm text-left font-normal whitespace-normal shadow-none focus-visible:ring-ring"
 											>

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Calendar, ChevronDown } from "lucide-react";
-import { useId } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import {
 	getLegalLastUpdatedDate,
 	type InfoModalTopic,
@@ -9,7 +9,13 @@ import {
 } from "#/components/landing/landing-data";
 import { LandingFooter } from "#/components/landing/landing-footer";
 import { LandingHeader } from "#/components/landing/landing-header";
-import { LandingInfoDialog } from "#/components/landing/landing-info-dialog";
+
+const LandingInfoDialog = lazy(() =>
+	import("#/components/landing/landing-info-dialog").then((mod) => ({
+		default: mod.LandingInfoDialog,
+	})),
+);
+
 import { Badge } from "#/components/ui/badge";
 import {
 	Breadcrumb,
@@ -75,6 +81,10 @@ export function LandingLegalLayout({
 	const headingId = useId();
 	const lastUpdatedDate = getLegalLastUpdatedDate();
 	const { isStandalone } = usePwaInstall();
+	const [hasOpenedModal, setHasOpenedModal] = useState(modalTopic !== null);
+	if (modalTopic !== null && !hasOpenedModal) {
+		setHasOpenedModal(true);
+	}
 
 	const fromProfile = from === "profile";
 	const backTo = fromProfile
@@ -339,12 +349,16 @@ export function LandingLegalLayout({
 				onOpenInfoModal={(selected) => onSelectModalTopic(selected)}
 			/>
 
-			<LandingInfoDialog
-				topic={modalTopic}
-				isSignedIn={isSignedIn}
-				onSelectTopic={(selected) => onSelectModalTopic(selected)}
-				onClose={() => onSelectModalTopic(null)}
-			/>
+			{hasOpenedModal && (
+				<Suspense fallback={null}>
+					<LandingInfoDialog
+						topic={modalTopic}
+						isSignedIn={isSignedIn}
+						onSelectTopic={(selected) => onSelectModalTopic(selected)}
+						onClose={() => onSelectModalTopic(null)}
+					/>
+				</Suspense>
+			)}
 		</div>
 	);
 }

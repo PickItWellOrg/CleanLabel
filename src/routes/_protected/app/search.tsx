@@ -85,7 +85,13 @@ export const Route = createFileRoute("/_protected/app/search")({
 		score,
 	}),
 	loader: async ({ context: { queryClient, session }, deps }) => {
-		if (typeof window === "undefined") return;
+		if (typeof window === "undefined") {
+			await queryClient.query({
+				...categoriesQueryOptions(),
+				staleTime: "static",
+			});
+			return;
+		}
 		const browseUserId = getBrowseUserId(queryClient, session.user.id);
 		const hasCategoryFilter =
 			Boolean(deps.categoryId) ||

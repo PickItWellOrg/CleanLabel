@@ -29,14 +29,26 @@ import {
 	searchTextSchema,
 } from "#/lib/input-limits";
 import { cleanupProductImageUrls } from "#/lib/product-image.server";
+import {
+	invalidateCatalogCache,
+	publicCatalogCache,
+} from "#/lib/server-cache.server";
 import { adminMiddleware } from "./auth-functions";
 import { canViewProduct } from "./product-visibility.server";
 
+const CATEGORIES_CACHE_TTL_MS = 5 * 60_000;
+const PRODUCT_DETAILS_CACHE_TTL_MS = 60_000;
+
 export const getCategories = createServerFn({
 	method: "GET",
-}).handler(async () => {
-	return await db.select().from(categories).orderBy(categories.name);
-});
+}).handler(async () =>
+	publicCatalogCache.getOrSet(
+		"categories:all",
+		["catalog", "categories"],
+		CATEGORIES_CACHE_TTL_MS,
+		() => db.select().from(categories).orderBy(categories.name),
+	),
+);
 
 const addProductSchema = z.object({
 	barcode: z.string().optional(),
@@ -76,7 +88,7 @@ export const addProduct = createServerFn({
 				? sanitizeHighlightedAdditives(data.highlightedAdditives)
 				: undefined;
 
-		return await db.transaction(async (tx) => {
+		const created = await db.transaction(async (tx) => {
 			const [newProduct] = await tx
 				.insert(products)
 				.values({
@@ -142,6 +154,9 @@ export const addProduct = createServerFn({
 
 			return newProduct;
 		});
+
+		invalidateCatalogCache();
+		return created;
 	});
 
 const getProductsSchema = z.object({
@@ -491,6 +506,7 @@ export const updateProduct = createServerFn({
 			await cleanupProductImageUrls(oldUrlsToClean);
 		}
 
+		invalidateCatalogCache();
 		return updatedProduct;
 	});
 
@@ -499,38 +515,52 @@ export const getProductDetailsById = createServerFn({
 })
 	.validator((productId: string) => productIdSchema.parse(productId))
 	.handler(async ({ data: productId }) => {
-		const product = await db.query.products.findFirst({
-			where: (products, { eq }) => eq(products.id, productId),
-			columns: {
-				submittedById: false,
-			},
-			with: {
-				productCategories: {
-					with: {
-						category: {
-							with: {
-								parent: true,
+		const loadProduct = () =>
+			db.query.products.findFirst({
+				where: (products, { eq }) => eq(products.id, productId),
+				columns: {
+					submittedById: false,
+				},
+				with: {
+					productCategories: {
+						with: {
+							category: {
+								with: {
+									parent: true,
+								},
 							},
 						},
 					},
-				},
-				submittedBy: {
-					columns: {
-						name: true,
+					submittedBy: {
+						columns: {
+							name: true,
+						},
+					},
+					productIngredients: {
+						with: {
+							ingredient: true,
+						},
+					},
+					productStores: {
+						with: {
+							store: true,
+						},
 					},
 				},
-				productIngredients: {
-					with: {
-						ingredient: true,
-					},
-				},
-				productStores: {
-					with: {
-						store: true,
-					},
-				},
-			},
-		});
+			});
+
+		const cacheKey = `product:details:${productId}`;
+		const product = await publicCatalogCache.getOrSet(
+			cacheKey,
+			["catalog", `product:${productId}`],
+			PRODUCT_DETAILS_CACHE_TTL_MS,
+			loadProduct,
+			{ shouldCache: (result) => result?.status === "approved" },
+		);
+
+		if (product?.status === "approved") {
+			return product;
+		}
 
 		if (!(await canViewProduct(product?.status)) || !product) {
 			return null;
@@ -566,6 +596,7 @@ export const deleteProduct = createServerFn({
 			]);
 		}
 
+		invalidateCatalogCache();
 		return { success: true };
 	});
 
@@ -576,10 +607,20 @@ export const getProductAlternatives = createServerFn({
 	.handler(async ({ data: productId }) => {
 		const product = await db.query.products.findFirst({
 			where: eq(products.id, productId),
+			columns: {
+				status: true,
+			},
 			with: {
 				productCategories: {
+					columns: {
+						categoryId: true,
+					},
 					with: {
-						category: true,
+						category: {
+							columns: {
+								parentId: true,
+							},
+						},
 					},
 				},
 			},
@@ -630,19 +671,39 @@ export const getProductAlternatives = createServerFn({
 				products.id,
 				alternativesRows.map((r) => r.id),
 			),
+			columns: {
+				id: true,
+				name: true,
+				score: true,
+				imageFrontUrl: true,
+				imageFrontThumbhash: true,
+			},
 			with: {
 				productStores: {
+					columns: {},
 					with: {
-						store: true,
+						store: {
+							columns: {
+								id: true,
+								name: true,
+								logoUrl: true,
+							},
+						},
 					},
 				},
-				productIngredients: true,
+				productIngredients: {
+					columns: {
+						ingredientId: true,
+					},
+				},
 			},
 		});
 
-		const sortedAlternatives = alternativesRows
-			.map((row) => fullAlternatives.find((fa) => fa.id === row.id)!)
-			.filter(Boolean);
+		const altById = new Map(fullAlternatives.map((fa) => [fa.id, fa]));
+		const sortedAlternatives = alternativesRows.flatMap((row) => {
+			const match = altById.get(row.id);
+			return match ? [match] : [];
+		});
 
 		return sortedAlternatives.map((alt) => ({
 			id: alt.id,

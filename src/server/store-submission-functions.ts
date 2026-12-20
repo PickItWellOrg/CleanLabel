@@ -10,6 +10,7 @@ import {
 	stores,
 } from "#/db/app-schema";
 import { user } from "#/db/auth-schema";
+import { invalidateCatalogCache } from "#/lib/server-cache.server";
 import {
 	MAX_PENDING_PER_PRODUCT,
 	MAX_PENDING_PER_USER,
@@ -339,6 +340,7 @@ export const approveStoreSubmission = createServerFn({
 			await deleteStoreProofs([proofKeyToDelete]);
 		}
 
+		invalidateCatalogCache();
 		return { success: true };
 	});
 

@@ -1,4 +1,6 @@
 // import { TanStackDevtools } from "@tanstack/react-devtools";
+import manropeLatinExtWoff2 from "@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2?url";
+import manropeLatinWoff2 from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
@@ -9,7 +11,6 @@ import {
 import { ErrorBoundary } from "#/components/ErrorBoundary";
 import { NotFound } from "#/components/NotFound";
 import { Toaster } from "#/components/ui/sonner";
-import { TooltipProvider } from "#/components/ui/tooltip";
 import { PwaInstallProvider } from "#/lib/pwa-install";
 import { getLocale } from "#/paraglide/runtime.js";
 import { getMediaOriginFn } from "#/server/media-functions";
@@ -63,6 +64,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 						]
 					: []),
 				{
+					rel: "preload",
+					href: manropeLatinWoff2,
+					as: "font",
+					type: "font/woff2",
+					crossOrigin: "anonymous",
+				},
+				...(getLocale() === "ro"
+					? [
+							{
+								rel: "preload",
+								href: manropeLatinExtWoff2,
+								as: "font",
+								type: "font/woff2",
+								crossOrigin: "anonymous" as const,
+							},
+						]
+					: []),
+				{
 					rel: "stylesheet",
 					href: appCss,
 				},
@@ -102,9 +121,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				<TanstackQueryProvider queryClient={queryClient}>
-					<TooltipProvider>
-						<PwaInstallProvider>{children}</PwaInstallProvider>
-					</TooltipProvider>
+					<PwaInstallProvider>{children}</PwaInstallProvider>
 				</TanstackQueryProvider>
 				<Toaster />
 				{/* <TanStackDevtools

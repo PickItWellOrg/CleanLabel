@@ -1,6 +1,8 @@
 import {
 	createContext,
+	lazy,
 	type ReactNode,
+	Suspense,
 	useCallback,
 	useContext,
 	useEffect,
@@ -8,8 +10,13 @@ import {
 	useState,
 } from "react";
 import { toast } from "sonner";
-import { PwaInstallDialog } from "#/components/pwa/pwa-install-dialog";
 import { m } from "#/paraglide/messages.js";
+
+const PwaInstallDialog = lazy(() =>
+	import("#/components/pwa/pwa-install-dialog").then((mod) => ({
+		default: mod.PwaInstallDialog,
+	})),
+);
 
 export type PwaInstallMode =
 	| "hidden"
@@ -171,6 +178,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 		useState<BeforeInstallPromptEvent | null>(null);
 	const [isInstalling, setIsInstalling] = useState(false);
 	const [guideOpen, setGuideOpen] = useState(false);
+	const [hasOpenedGuide, setHasOpenedGuide] = useState(false);
 	const installingRef = useRef(false);
 
 	useEffect(() => {
@@ -233,6 +241,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 		}
 
 		if (installMode.startsWith("guide-")) {
+			setHasOpenedGuide(true);
 			setGuideOpen(true);
 			return;
 		}
@@ -306,11 +315,15 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 			}}
 		>
 			{children}
-			<PwaInstallDialog
-				open={guideOpen}
-				onOpenChange={setGuideOpen}
-				mode={installMode}
-			/>
+			{hasOpenedGuide && (
+				<Suspense fallback={null}>
+					<PwaInstallDialog
+						open={guideOpen}
+						onOpenChange={setGuideOpen}
+						mode={installMode}
+					/>
+				</Suspense>
+			)}
 		</PwaInstallContext.Provider>
 	);
 }

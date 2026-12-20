@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import { FinalCtaSection } from "#/components/landing/final-cta-section";
 import { FounderStorySection } from "#/components/landing/founder-story-section";
 import { HeroSection } from "#/components/landing/hero-section";
@@ -8,13 +8,18 @@ import { HowWeChooseSection } from "#/components/landing/how-we-choose-section";
 import type { InfoModalTopic } from "#/components/landing/landing-data";
 import { LandingFooter } from "#/components/landing/landing-footer";
 import { LandingHeader } from "#/components/landing/landing-header";
-import { LandingInfoDialog } from "#/components/landing/landing-info-dialog";
 import { RecentProductsSection } from "#/components/landing/recent-products-section";
 import { isStandalonePwa, usePwaInstall } from "#/lib/pwa-install";
 import { buildHomeJsonLd, buildSeoHead, getPublicSsrHeaders } from "#/lib/seo";
 import { m } from "#/paraglide/messages.js";
 import { getSession } from "#/server/auth-functions";
 import { getLandingData } from "#/server/landing-functions";
+
+const LandingInfoDialog = lazy(() =>
+	import("#/components/landing/landing-info-dialog").then((mod) => ({
+		default: mod.LandingInfoDialog,
+	})),
+);
 
 export const Route = createFileRoute("/")({
 	beforeLoad: () => {
@@ -72,7 +77,13 @@ function LandingPage() {
 	const navigate = useNavigate();
 
 	const [modalTopic, setModalTopic] = useState<InfoModalTopic | null>(null);
+	const [hasOpenedModal, setHasOpenedModal] = useState(false);
 	const heroHeadingId = useId();
+
+	const handleSelectModalTopic = (topic: InfoModalTopic) => {
+		setHasOpenedModal(true);
+		setModalTopic(topic);
+	};
 
 	useEffect(() => {
 		if (isStandalone) {
@@ -110,14 +121,21 @@ function LandingPage() {
 				<FinalCtaSection isSignedIn={isSignedIn} />
 			</main>
 
-			<LandingFooter isSignedIn={isSignedIn} onOpenInfoModal={setModalTopic} />
-
-			<LandingInfoDialog
-				topic={modalTopic}
+			<LandingFooter
 				isSignedIn={isSignedIn}
-				onSelectTopic={setModalTopic}
-				onClose={() => setModalTopic(null)}
+				onOpenInfoModal={handleSelectModalTopic}
 			/>
+
+			{hasOpenedModal && (
+				<Suspense fallback={null}>
+					<LandingInfoDialog
+						topic={modalTopic}
+						isSignedIn={isSignedIn}
+						onSelectTopic={handleSelectModalTopic}
+						onClose={() => setModalTopic(null)}
+					/>
+				</Suspense>
+			)}
 		</div>
 	);
 }

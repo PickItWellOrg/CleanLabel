@@ -5,5 +5,5 @@ export const sessionQueryOptions = () =>
 	queryOptions({
 		queryKey: ["session"],
 		queryFn: () => getSession(),
-		staleTime: 1000 * 30,
+		staleTime: 5 * 60 * 1000,
 	});
