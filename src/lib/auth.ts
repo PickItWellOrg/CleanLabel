@@ -6,6 +6,9 @@ import { createElement } from "react";
 import { CLIENT_IP_HEADERS } from "#/lib/client-ip";
 import { claimEmailSendCooldown, sendEmail } from "#/lib/email.server";
 import { type AppLocale, isAppLocale, LOCALE_COOKIE_NAME } from "#/lib/i18n";
+import { maskEmail } from "#/lib/mask-email";
+import { profileFieldHooks } from "#/lib/profile-fields";
+import { toLoggableError } from "#/lib/server-error";
 import {
 	getBetterAuthSecret,
 	getBetterAuthUrl,
@@ -106,7 +109,7 @@ export const auth = betterAuth({
 			);
 			if (!allowed) {
 				console.info(
-					`[auth] Skipping password reset email for ${user.email}: cooldown active`,
+					`[auth] Skipping password reset email for ${maskEmail(user.email)}: cooldown active`,
 				);
 				return;
 			}
@@ -130,8 +133,8 @@ export const auth = betterAuth({
 				idempotencyKey: `password-reset/${user.id}/${token}`,
 			}).catch((error) => {
 				console.error(
-					`[auth] Unexpected error sending password reset email to ${user.email}:`,
-					error,
+					`[auth] Unexpected error sending password reset email to ${maskEmail(user.email)}:`,
+					toLoggableError(error),
 				);
 			});
 		},
@@ -143,10 +146,14 @@ export const auth = betterAuth({
 		},
 	},
 	account: {
+		encryptOAuthTokens: true,
 		accountLinking: {
 			enabled: true,
 			trustedProviders: ["google"],
 		},
+	},
+	databaseHooks: {
+		user: profileFieldHooks,
 	},
 	user: {
 		deleteUser: {

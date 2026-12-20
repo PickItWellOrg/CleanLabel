@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Resend, type WebhookEventPayload } from "resend";
 import { normalizeEmail } from "#/lib/email.server";
+import { toLoggableError } from "#/lib/server-error";
 import { readSvixRequest } from "#/server/svix-request.server";
 import { getResendApiKey, getResendWebhookSecret } from "#/utils/safe-envs";
 import { emailSuppressions } from "@/db/app-schema";
@@ -104,7 +105,7 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 				} catch (error) {
 					console.error(
 						`[webhook:resend] Failed to process ${event.type}:`,
-						error,
+						toLoggableError(error),
 					);
 					return new Response("Failed to process webhook", { status: 500 });
 				}

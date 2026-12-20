@@ -2,6 +2,8 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { createElement, type ReactElement } from "react";
 import { render } from "react-email";
 import { type ErrorResponse, Resend } from "resend";
+import { maskEmail } from "#/lib/mask-email";
+import { toLoggableError } from "#/lib/server-error";
 import { getResendApiKey } from "#/utils/safe-envs";
 import {
 	emailDailyUsage,
@@ -182,12 +184,18 @@ async function recordDailyUsageAndMaybeAlert(isQuotaAlert?: boolean) {
 					isQuotaAlert: true,
 					bypassSuppression: true,
 				}).catch((err) => {
-					console.error("[email] Failed to send daily quota alert:", err);
+					console.error(
+						"[email] Failed to send daily quota alert:",
+						toLoggableError(err),
+					);
 				});
 			}
 		}
 	} catch (error) {
-		console.error("[email] Failed to record daily email usage:", error);
+		console.error(
+			"[email] Failed to record daily email usage:",
+			toLoggableError(error),
+		);
 	}
 }
 
@@ -230,7 +238,7 @@ export async function sendEmail(
 		const suppression = await isEmailSuppressed(normalizedTo);
 		if (suppression) {
 			console.warn(
-				`[email] Skipping send to suppressed recipient ${normalizedTo} (reason: ${suppression.reason})`,
+				`[email] Skipping send to suppressed recipient ${maskEmail(normalizedTo)} (reason: ${suppression.reason})`,
 			);
 			return { status: "skipped", reason: suppression.reason };
 		}
@@ -243,6 +251,10 @@ export async function sendEmail(
 
 	const apiKey = getResendApiKey();
 	if (!apiKey) {
+		if (process.env.NODE_ENV === "production") {
+			console.error("[email] RESEND_API_KEY is not configured");
+			return { status: "failed", error: "RESEND_API_KEY is not configured" };
+		}
 		console.info(
 			`[email:dev] To: ${normalizedTo} | From: ${EMAIL_FROM} | Reply-To: ${EMAIL_REPLY_TO} | Subject: ${opts.subject}${opts.idempotencyKey ? ` | Idempotency-Key: ${opts.idempotencyKey}` : ""}\n${text}`,
 		);
@@ -281,12 +293,12 @@ export async function sendEmail(
 					attempt < RETRY_DELAYS_MS.length && isRetryableResendError(error);
 				if (!canRetry) {
 					console.error(
-						`[email] Resend send failed for ${normalizedTo} (${lastErrorMessage})`,
+						`[email] Resend send failed for ${maskEmail(normalizedTo)} (${lastErrorMessage})`,
 					);
 					return { status: "failed", error: lastErrorMessage };
 				}
 				console.warn(
-					`[email] Transient Resend error for ${normalizedTo} (${lastErrorMessage}), retrying in ${RETRY_DELAYS_MS[attempt]}ms`,
+					`[email] Transient Resend error for ${maskEmail(normalizedTo)} (${lastErrorMessage}), retrying in ${RETRY_DELAYS_MS[attempt]}ms`,
 				);
 			}
 		} catch (error) {
@@ -294,12 +306,12 @@ export async function sendEmail(
 				error instanceof Error ? error.message : "Unexpected network error";
 			if (attempt >= RETRY_DELAYS_MS.length) {
 				console.error(
-					`[email] Resend send threw for ${normalizedTo} (${lastErrorMessage})`,
+					`[email] Resend send threw for ${maskEmail(normalizedTo)} (${lastErrorMessage})`,
 				);
 				return { status: "failed", error: lastErrorMessage };
 			}
 			console.warn(
-				`[email] Resend network error for ${normalizedTo} (${lastErrorMessage}), retrying in ${RETRY_DELAYS_MS[attempt]}ms`,
+				`[email] Resend network error for ${maskEmail(normalizedTo)} (${lastErrorMessage}), retrying in ${RETRY_DELAYS_MS[attempt]}ms`,
 			);
 		}
 

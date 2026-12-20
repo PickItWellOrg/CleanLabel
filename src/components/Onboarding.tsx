@@ -14,6 +14,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getLocalizedAuthError } from "#/lib/i18n";
+import { PROFILE_NAME_MAX } from "#/lib/profile-fields";
 import { m } from "#/paraglide/messages.js";
 
 export function Onboarding({ user }: { user: any }) {
@@ -107,6 +108,7 @@ export function Onboarding({ user }: { user: any }) {
 							</Label>
 							<Input
 								id="firstName"
+								maxLength={PROFILE_NAME_MAX}
 								placeholder={m.onboarding_first_name_placeholder()}
 								value={firstName}
 								onChange={(e) => setFirstName(e.target.value)}
@@ -116,6 +118,7 @@ export function Onboarding({ user }: { user: any }) {
 							<Label htmlFor="lastName">{m.onboarding_last_name_label()}</Label>
 							<Input
 								id="lastName"
+								maxLength={PROFILE_NAME_MAX}
 								placeholder={m.onboarding_last_name_placeholder()}
 								value={lastName}
 								onChange={(e) => setLastName(e.target.value)}
