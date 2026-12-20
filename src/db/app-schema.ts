@@ -214,7 +214,7 @@ export const productStoreSubmissions = pgTable(
 			onDelete: "set null",
 		}),
 		otherStoreName: text("other_store_name"),
-		proofImageUrl: text("proof_image_url").notNull(),
+		proofImageUrl: text("proof_image_url"),
 		submittedById: text("submitted_by_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),

@@ -1,0 +1,1 @@
+ALTER TABLE "product_store_submissions" ALTER COLUMN "proof_image_url" DROP NOT NULL;

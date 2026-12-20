@@ -4,12 +4,18 @@ import {
 	getStoreSubmissions,
 } from "#/server/store-submission-functions";
 
-export function storeSubmissionsQueryOptions(
-	status: "pending_review" | "approved" | "rejected" | "all" = "pending_review",
-) {
+export const STORE_SUBMISSIONS_PAGE_SIZE = 20;
+
+export type StoreSubmissionsQueryArgs = {
+	status: "pending_review" | "approved" | "rejected" | "all";
+	pageIndex: number;
+	pageSize: number;
+};
+
+export function storeSubmissionsQueryOptions(args: StoreSubmissionsQueryArgs) {
 	return queryOptions({
-		queryKey: ["storeSubmissions", status],
-		queryFn: () => getStoreSubmissions({ data: { status } }),
+		queryKey: ["storeSubmissions", args],
+		queryFn: () => getStoreSubmissions({ data: args }),
 	});
 }
 

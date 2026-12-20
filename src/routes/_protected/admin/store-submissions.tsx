@@ -10,9 +10,10 @@ import {
 	Store,
 	X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { toast } from "sonner";
+import { AdminTablePagination } from "#/components/admin/AdminDataTable";
 import { StoreAvatar } from "#/components/stores/store-avatar";
 import {
 	AlertDialog,
@@ -56,9 +57,11 @@ import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import { getProductImageVariantUrl } from "#/lib/product-image";
+import { OTHER_STORE_NAME_MAX } from "#/lib/store-proof";
 import { storesQueryOptions } from "#/queries/store-queries";
 import {
 	pendingStoreSubmissionsCountQueryOptions,
+	STORE_SUBMISSIONS_PAGE_SIZE,
 	storeSubmissionsQueryOptions,
 } from "#/queries/store-submission-queries";
 import {
@@ -72,7 +75,11 @@ export const Route = createFileRoute("/_protected/admin/store-submissions")({
 	loader: async ({ context: { queryClient } }) => {
 		await Promise.all([
 			queryClient.query({
-				...storeSubmissionsQueryOptions("pending_review"),
+				...storeSubmissionsQueryOptions({
+					status: "pending_review",
+					pageIndex: 0,
+					pageSize: STORE_SUBMISSIONS_PAGE_SIZE,
+				}),
 				staleTime: "static",
 			}),
 			queryClient.query({
@@ -92,10 +99,44 @@ function StoreSubmissionsAdminPage() {
 	const queryClient = useQueryClient();
 	const [statusFilter, setStatusFilter] =
 		useState<SubmissionFilter>("pending_review");
+	const [pageIndex, setPageIndex] = useState(0);
 
-	const { data: submissions, isLoading } = useQuery(
-		storeSubmissionsQueryOptions(statusFilter),
+	const {
+		data: submissionsPage,
+		isLoading,
+		isFetching,
+	} = useQuery(
+		storeSubmissionsQueryOptions({
+			status: statusFilter,
+			pageIndex,
+			pageSize: STORE_SUBMISSIONS_PAGE_SIZE,
+		}),
 	);
+	const submissions = submissionsPage?.data ?? [];
+	const rowCount = submissionsPage?.rowCount ?? 0;
+	const pageCount = Math.max(
+		1,
+		Math.ceil(rowCount / STORE_SUBMISSIONS_PAGE_SIZE),
+	);
+
+	useEffect(() => {
+		if (
+			!isFetching &&
+			submissionsPage &&
+			submissionsPage.data.length === 0 &&
+			pageIndex > 0
+		) {
+			const lastNonEmptyPage = Math.max(
+				0,
+				Math.min(
+					pageIndex - 1,
+					Math.ceil(submissionsPage.rowCount / STORE_SUBMISSIONS_PAGE_SIZE) - 1,
+				),
+			);
+			setPageIndex(lastNonEmptyPage);
+		}
+	}, [isFetching, submissionsPage, pageIndex]);
+
 	const { data: stores } = useQuery(storesQueryOptions());
 	const { data: pendingCountData } = useQuery(
 		pendingStoreSubmissionsCountQueryOptions(),
@@ -129,10 +170,6 @@ function StoreSubmissionsAdminPage() {
 		},
 		onSuccess: () => {
 			toast.success("Store submission approved and linked to product!");
-			queryClient.invalidateQueries({ queryKey: ["storeSubmissions"] });
-			queryClient.invalidateQueries({
-				queryKey: ["pendingStoreSubmissionsCount"],
-			});
 			queryClient.invalidateQueries({ queryKey: ["productDetails"] });
 			queryClient.invalidateQueries({ queryKey: ["stores"] });
 			queryClient.invalidateQueries({ queryKey: ["allProducts"] });
@@ -142,6 +179,12 @@ function StoreSubmissionsAdminPage() {
 			console.error("Failed to approve submission:", error);
 			toast.error(error?.message || "Failed to approve store submission.");
 		},
+		onSettled: () => {
+			queryClient.invalidateQueries({ queryKey: ["storeSubmissions"] });
+			queryClient.invalidateQueries({
+				queryKey: ["pendingStoreSubmissionsCount"],
+			});
+		},
 	});
 
 	const rejectMutation = useMutation({
@@ -150,21 +193,25 @@ function StoreSubmissionsAdminPage() {
 		},
 		onSuccess: () => {
 			toast.success("Store submission rejected.");
-			queryClient.invalidateQueries({ queryKey: ["storeSubmissions"] });
-			queryClient.invalidateQueries({
-				queryKey: ["pendingStoreSubmissionsCount"],
-			});
 		},
 		onError: (error: any) => {
 			console.error("Failed to reject submission:", error);
 			toast.error(error?.message || "Failed to reject submission.");
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({ queryKey: ["storeSubmissions"] });
+			queryClient.invalidateQueries({
+				queryKey: ["pendingStoreSubmissionsCount"],
+			});
 		},
 	});
 
 	const handleOpenOtherResolution = (submission: any) => {
 		setResolvingSubmission(submission);
 		setResolveMode("create");
-		setNewStoreName(submission.otherStoreName || "");
+		setNewStoreName(
+			(submission.otherStoreName || "").slice(0, OTHER_STORE_NAME_MAX),
+		);
 		setSelectedExistingStoreId("");
 	};
 
@@ -215,6 +262,7 @@ function StoreSubmissionsAdminPage() {
 					onValueChange={(val) => {
 						if (val) {
 							setStatusFilter(val as SubmissionFilter);
+							setPageIndex(0);
 						}
 					}}
 					aria-label="Filter store submissions by status"
@@ -257,7 +305,10 @@ function StoreSubmissionsAdminPage() {
 			</div>
 
 			{/* Submissions List */}
-			{isLoading ? (
+			{isLoading ||
+			(Boolean(submissionsPage) &&
+				submissions.length === 0 &&
+				pageIndex > 0) ? (
 				<div className="py-20 flex flex-col items-center justify-center gap-3">
 					<Spinner
 						className="size-8 text-emerald-600"
@@ -265,7 +316,7 @@ function StoreSubmissionsAdminPage() {
 					/>
 					<p className="text-sm text-slate-500">Loading submissions...</p>
 				</div>
-			) : !submissions || submissions.length === 0 ? (
+			) : submissions.length === 0 ? (
 				<Card className="rounded-2xl border-dashed border-slate-200 dark:border-slate-800 py-0 shadow-none bg-slate-50/50 dark:bg-slate-900/30">
 					<Empty className="p-12">
 						<EmptyHeader>
@@ -358,30 +409,41 @@ function StoreSubmissionsAdminPage() {
 										<div className="lg:col-span-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
 											{/* Proof Photo */}
 											<div className="flex flex-col items-center">
-												<button
-													type="button"
-													aria-label={`Inspect verification proof photo for ${submission.product?.name || "product"}`}
-													onClick={() =>
-														setInspectImage({
-															url: submission.proofImageUrl,
-															title: `Verification photo for ${submission.product?.name || "Product"}`,
-														})
-													}
-													className="group relative w-20 h-24 rounded-xl bg-slate-950 p-1 overflow-hidden cursor-zoom-in border-2 border-emerald-500/40 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-												>
-													<img
-														src={submission.proofImageUrl}
-														alt="Verification proof"
-														className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform"
-													/>
-													<div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-medium gap-1">
-														<Eye className="w-3.5 h-3.5" />
-														<span>Zoom</span>
+												{submission.proofImageUrl ? (
+													<>
+														<button
+															type="button"
+															aria-label={`Inspect verification proof photo for ${submission.product?.name || "product"}`}
+															onClick={() => {
+																if (!submission.proofImageUrl) return;
+																setInspectImage({
+																	url: submission.proofImageUrl,
+																	title: `Verification photo for ${submission.product?.name || "Product"}`,
+																});
+															}}
+															className="group relative w-20 h-24 rounded-xl bg-slate-950 p-1 overflow-hidden cursor-zoom-in border-2 border-emerald-500/40 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+														>
+															<img
+																src={submission.proofImageUrl}
+																alt="Verification proof"
+																className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform"
+															/>
+															<div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-medium gap-1">
+																<Eye className="w-3.5 h-3.5" />
+																<span>Zoom</span>
+															</div>
+														</button>
+														<span className="text-[10px] text-slate-500 mt-1 font-medium">
+															Proof Photo
+														</span>
+													</>
+												) : (
+													<div className="w-20 h-24 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-2 flex items-center justify-center text-center">
+														<span className="text-[10px] leading-tight text-slate-500 dark:text-slate-400">
+															Photo removed after review
+														</span>
 													</div>
-												</button>
-												<span className="text-[10px] text-slate-500 mt-1 font-medium">
-													Proof Photo
-												</span>
+												)}
 											</div>
 
 											{/* Store info & Submitter details */}
@@ -522,7 +584,8 @@ function StoreSubmissionsAdminPage() {
 																	Are you sure you want to reject this store
 																	submission for{" "}
 																	<strong>{submission.product?.name}</strong>?
-																	This will mark the submission as rejected.
+																	This will mark the submission as rejected. The
+																	proof photo will be permanently deleted.
 																</AlertDialogDescription>
 															</AlertDialogHeader>
 															<AlertDialogFooter>
@@ -555,6 +618,23 @@ function StoreSubmissionsAdminPage() {
 							</Card>
 						);
 					})}
+
+					{pageCount > 1 && (
+						<div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden [&>div]:border-t-0">
+							<AdminTablePagination
+								pageIndex={pageIndex}
+								pageCount={pageCount}
+								canPreviousPage={!isFetching && pageIndex > 0}
+								canNextPage={!isFetching && pageIndex + 1 < pageCount}
+								onPreviousPage={() =>
+									setPageIndex((prev) => Math.max(0, prev - 1))
+								}
+								onNextPage={() =>
+									setPageIndex((prev) => Math.min(pageCount - 1, prev + 1))
+								}
+							/>
+						</div>
+					)}
 				</div>
 			)}
 
@@ -635,6 +715,7 @@ function StoreSubmissionsAdminPage() {
 								id="newStoreName"
 								value={newStoreName}
 								onChange={(e) => setNewStoreName(e.target.value)}
+								maxLength={OTHER_STORE_NAME_MAX}
 								placeholder="e.g. Whole Foods"
 								className="rounded-xl"
 							/>

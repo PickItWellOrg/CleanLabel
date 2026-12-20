@@ -15,7 +15,10 @@ import {
 	MAX_PENDING_PER_USER,
 	OTHER_STORE_NAME_MAX,
 } from "#/lib/store-proof";
-import { storeProofKeyFromUrl } from "#/lib/store-proof.server";
+import {
+	deleteStoreProofs,
+	storeProofKeyFromUrl,
+} from "#/lib/store-proof.server";
 import { adminMiddleware, authMiddleware } from "./auth-functions";
 import { approvedProduct } from "./product-visibility.server";
 
@@ -174,6 +177,8 @@ const getStoreSubmissionsSchema = z.object({
 	status: z
 		.enum(["pending_review", "approved", "rejected", "all"])
 		.default("pending_review"),
+	pageIndex: z.number().int().min(0).max(10_000).default(0),
+	pageSize: z.number().int().min(1).max(50).default(20),
 });
 
 export const getStoreSubmissions = createServerFn({
@@ -189,18 +194,43 @@ export const getStoreSubmissions = createServerFn({
 				? undefined
 				: eq(productStoreSubmissions.status, data.status);
 
-		const submissions = await db.query.productStoreSubmissions.findMany({
-			where: whereCondition,
-			orderBy: [desc(productStoreSubmissions.createdAt)],
-			with: {
-				product: true,
-				store: true,
-				submittedBy: true,
-				reviewedBy: true,
-			},
-		});
+		const [submissions, countResult] = await Promise.all([
+			db.query.productStoreSubmissions.findMany({
+				where: whereCondition,
+				orderBy: [
+					desc(productStoreSubmissions.createdAt),
+					desc(productStoreSubmissions.id),
+				],
+				limit: data.pageSize,
+				offset: data.pageIndex * data.pageSize,
+				with: {
+					product: {
+						columns: {
+							id: true,
+							name: true,
+							brand: true,
+							imageFrontUrl: true,
+						},
+					},
+					store: true,
+					submittedBy: {
+						columns: {
+							name: true,
+							email: true,
+						},
+					},
+				},
+			}),
+			db
+				.select({ value: count() })
+				.from(productStoreSubmissions)
+				.where(whereCondition),
+		]);
 
-		return submissions;
+		return {
+			data: submissions,
+			rowCount: countResult[0]?.value ?? 0,
+		};
 	});
 
 export const getPendingStoreSubmissionsCount = createServerFn({
@@ -219,7 +249,7 @@ export const getPendingStoreSubmissionsCount = createServerFn({
 const approveStoreSubmissionSchema = z.object({
 	submissionId: z.string(),
 	storeId: z.string().optional(),
-	newStoreName: z.string().optional(),
+	newStoreName: z.string().max(OTHER_STORE_NAME_MAX).optional(),
 });
 
 export const approveStoreSubmission = createServerFn({
@@ -232,51 +262,82 @@ export const approveStoreSubmission = createServerFn({
 	.handler(async ({ data, context }) => {
 		const { session } = context;
 
-		const submission = await db.query.productStoreSubmissions.findFirst({
-			where: eq(productStoreSubmissions.id, data.submissionId),
+		const proofKeyToDelete = await db.transaction(async (tx) => {
+			const [submission] = await tx
+				.select()
+				.from(productStoreSubmissions)
+				.where(eq(productStoreSubmissions.id, data.submissionId))
+				.for("update");
+
+			if (!submission) {
+				throw new Error("Submission not found");
+			}
+
+			if (submission.status !== "pending_review") {
+				throw new Error("Submission already reviewed");
+			}
+
+			let assignedStoreId = data.storeId?.trim() || submission.storeId;
+
+			if (assignedStoreId) {
+				const [existingStore] = await tx
+					.select({ id: stores.id })
+					.from(stores)
+					.where(eq(stores.id, assignedStoreId))
+					.limit(1);
+
+				if (!existingStore) {
+					throw new Error("A valid store must be selected or created");
+				}
+			} else {
+				const rawStoreName =
+					data.newStoreName !== undefined
+						? data.newStoreName
+						: submission.otherStoreName;
+				const trimmedStoreName = rawStoreName?.trim();
+
+				if (!trimmedStoreName) {
+					throw new Error("A valid store must be selected or created");
+				}
+
+				const [newStore] = await tx
+					.insert(stores)
+					.values({
+						name: trimmedStoreName,
+					})
+					.returning({ id: stores.id });
+				assignedStoreId = newStore.id;
+			}
+
+			await tx
+				.insert(productStores)
+				.values({
+					productId: submission.productId,
+					storeId: assignedStoreId,
+				})
+				.onConflictDoNothing();
+
+			const proofKey = submission.proofImageUrl
+				? storeProofKeyFromUrl(submission.proofImageUrl)
+				: null;
+
+			await tx
+				.update(productStoreSubmissions)
+				.set({
+					status: "approved",
+					storeId: assignedStoreId,
+					reviewedAt: new Date(),
+					reviewedById: session.user.id,
+					...(proofKey ? { proofImageUrl: null } : {}),
+				})
+				.where(eq(productStoreSubmissions.id, data.submissionId));
+
+			return proofKey;
 		});
 
-		if (!submission) {
-			throw new Error("Submission not found");
+		if (proofKeyToDelete) {
+			await deleteStoreProofs([proofKeyToDelete]);
 		}
-
-		let assignedStoreId = data.storeId || submission.storeId;
-
-		// If a new store name is given (or submission was "Other" and admin confirmed creating it)
-		if (!assignedStoreId && (data.newStoreName || submission.otherStoreName)) {
-			const storeName = data.newStoreName || submission.otherStoreName;
-			const [newStore] = await db
-				.insert(stores)
-				.values({
-					name: storeName!.trim(),
-				})
-				.returning();
-			assignedStoreId = newStore.id;
-		}
-
-		if (!assignedStoreId) {
-			throw new Error("A valid store must be selected or created");
-		}
-
-		// Link product to store (if not already linked)
-		await db
-			.insert(productStores)
-			.values({
-				productId: submission.productId,
-				storeId: assignedStoreId,
-			})
-			.onConflictDoNothing();
-
-		// Update submission status
-		await db
-			.update(productStoreSubmissions)
-			.set({
-				status: "approved",
-				storeId: assignedStoreId,
-				reviewedAt: new Date(),
-				reviewedById: session.user.id,
-			})
-			.where(eq(productStoreSubmissions.id, data.submissionId));
 
 		return { success: true };
 	});
@@ -295,14 +356,41 @@ export const rejectStoreSubmission = createServerFn({
 	.handler(async ({ data, context }) => {
 		const { session } = context;
 
-		await db
-			.update(productStoreSubmissions)
-			.set({
-				status: "rejected",
-				reviewedAt: new Date(),
-				reviewedById: session.user.id,
-			})
-			.where(eq(productStoreSubmissions.id, data.submissionId));
+		const proofKeyToDelete = await db.transaction(async (tx) => {
+			const [submission] = await tx
+				.select()
+				.from(productStoreSubmissions)
+				.where(eq(productStoreSubmissions.id, data.submissionId))
+				.for("update");
+
+			if (!submission) {
+				throw new Error("Submission not found");
+			}
+
+			if (submission.status !== "pending_review") {
+				throw new Error("Submission already reviewed");
+			}
+
+			const proofKey = submission.proofImageUrl
+				? storeProofKeyFromUrl(submission.proofImageUrl)
+				: null;
+
+			await tx
+				.update(productStoreSubmissions)
+				.set({
+					status: "rejected",
+					reviewedAt: new Date(),
+					reviewedById: session.user.id,
+					...(proofKey ? { proofImageUrl: null } : {}),
+				})
+				.where(eq(productStoreSubmissions.id, data.submissionId));
+
+			return proofKey;
+		});
+
+		if (proofKeyToDelete) {
+			await deleteStoreProofs([proofKeyToDelete]);
+		}
 
 		return { success: true };
 	});
