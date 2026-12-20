@@ -13,7 +13,7 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { z } from "zod";
+import type { z } from "zod";
 import { useBrowseFilter } from "#/components/app/user-product-preferences";
 import { CategoryIcon } from "#/components/categories/category-icon";
 import {
