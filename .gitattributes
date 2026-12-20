@@ -1,0 +1,3 @@
+# TanStack Router always writes this file with LF. Without this, Windows checkouts
+# (core.autocrlf=true) use CRLF and git reports it as modified with no real diff.
+src/routeTree.gen.ts text eol=lf
