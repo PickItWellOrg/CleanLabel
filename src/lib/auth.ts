@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { createElement } from "react";
+import { authErrorOptions } from "#/lib/auth-errors";
 import { CLIENT_IP_HEADERS } from "#/lib/client-ip";
 import { claimEmailSendCooldown, sendEmail } from "#/lib/email.server";
 import { type AppLocale, isAppLocale, LOCALE_COOKIE_NAME } from "#/lib/i18n";
@@ -63,6 +64,7 @@ function resolveResetPasswordLocale(
 }
 
 export const auth = betterAuth({
+	...authErrorOptions,
 	database: drizzleAdapter(db, { provider: "pg" }),
 	baseURL: getBetterAuthUrl(),
 	secret: getBetterAuthSecret(),
