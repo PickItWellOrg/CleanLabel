@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Resend, type WebhookEventPayload } from "resend";
 import { normalizeEmail } from "#/lib/email.server";
+import { readSvixRequest } from "#/server/svix-request.server";
 import { getResendApiKey, getResendWebhookSecret } from "#/utils/safe-envs";
 import { emailSuppressions } from "@/db/app-schema";
 import { db } from "@/db/index";
@@ -44,7 +45,6 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 	server: {
 		handlers: {
 			POST: async ({ request }) => {
-				const payload = await request.text();
 				const secret = getResendWebhookSecret();
 
 				if (!secret) {
@@ -54,12 +54,9 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 					return new Response("Webhook secret not configured", { status: 500 });
 				}
 
-				const svixId = request.headers.get("svix-id");
-				const svixTimestamp = request.headers.get("svix-timestamp");
-				const svixSignature = request.headers.get("svix-signature");
-
-				if (!svixId || !svixTimestamp || !svixSignature) {
-					return new Response("Missing signature headers", { status: 400 });
+				const svix = await readSvixRequest(request);
+				if (svix instanceof Response) {
+					return svix;
 				}
 
 				let event: WebhookEventPayload;
@@ -68,12 +65,8 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 						getResendApiKey() || "re_webhook_verify_only",
 					);
 					event = resend.webhooks.verify({
-						payload,
-						headers: {
-							id: svixId,
-							timestamp: svixTimestamp,
-							signature: svixSignature,
-						},
+						payload: svix.payload,
+						headers: svix.headers,
 						webhookSecret: secret,
 					});
 				} catch (error) {
