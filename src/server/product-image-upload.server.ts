@@ -12,8 +12,10 @@ const MAX_BODY_BYTES = 16 * 1024 * 1024;
 export async function handleProductImageUpload(
 	request: Request,
 ): Promise<Response> {
+	// Bypass cookie cache for privileged admin uploads so role revocation is immediate.
 	const session = await auth.api.getSession({
 		headers: request.headers,
+		query: { disableCookieCache: true },
 	});
 
 	if (!session) {

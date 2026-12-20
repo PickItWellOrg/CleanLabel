@@ -9,6 +9,32 @@ import { defineConfig } from "vite";
 
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
+	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						codeSplitting: {
+							groups: [
+								{
+									name: "i18n-shared",
+									test: /[\\/]paraglide[\\/]/,
+									minShareCount: 2,
+									priority: 20,
+								},
+								{
+									name: "icons-shared",
+									test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+									minShareCount: 2,
+									priority: 15,
+								},
+							],
+						},
+					},
+				},
+			},
+		},
+	},
 	plugins: [
 		paraglideVitePlugin({
 			project: "./project.inlang",

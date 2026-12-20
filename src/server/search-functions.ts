@@ -10,7 +10,14 @@ import {
 } from "#/db/app-schema";
 import { buildProductTextSearchCondition } from "#/db/search-helpers";
 import { categoryIdsSchema, searchTextSchema } from "#/lib/input-limits";
+import {
+	buildSearchPageCacheKey,
+	publicCatalogCache,
+} from "#/lib/server-cache.server";
 import { getBrowseExclusionCondition } from "./browse-filter.server";
+
+const CATALOG_SEARCH_CACHE_TTL_MS = 60_000;
+const CATALOG_PAGE_CACHE_TTL_MS = 30_000;
 
 const searchOptionsSchema = z.object({
 	q: searchTextSchema.optional(),
@@ -105,14 +112,32 @@ async function hydrateProductsInOrder(productIds: string[]) {
 
 	const fullProducts = await db.query.products.findMany({
 		where: inArray(products.id, productIds),
+		columns: {
+			id: true,
+			name: true,
+			brand: true,
+			score: true,
+			imageFrontUrl: true,
+			imageFrontThumbhash: true,
+		},
 		with: {
-			productCategories: {
-				with: { category: true },
-			},
 			productStores: {
-				with: { store: true },
+				columns: {},
+				with: {
+					store: {
+						columns: {
+							id: true,
+							name: true,
+							logoUrl: true,
+						},
+					},
+				},
 			},
-			productIngredients: true,
+			productIngredients: {
+				columns: {
+					ingredientId: true,
+				},
+			},
 		},
 	});
 
@@ -150,36 +175,61 @@ export const getPaginatedSearchResults = createServerFn({
 		paginatedSearchSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const { limit, offset } = data;
-		const whereClause = await buildProductSearchWhereClause(data);
+		const loadPage = async () => {
+			const { limit, offset } = data;
+			const whereClause = await buildProductSearchWhereClause(data);
 
-		const [productRows, countRows] = await Promise.all([
-			db
+			// Compute totalCount in the same scan via window function so trigram search
+			// and filter predicates only execute once per request.
+			const productRows = await db
 				.select({
 					id: products.id,
-					createdAt: products.createdAt,
+					totalCount: sql<number>`count(*) over()::int`,
 				})
 				.from(products)
 				.where(whereClause)
 				.orderBy(asc(products.createdAt), asc(products.id))
 				.limit(limit)
-				.offset(offset),
-			db.select({ totalCount: count() }).from(products).where(whereClause),
-		]);
+				.offset(offset);
 
-		const totalCount = Number(countRows[0]?.totalCount ?? 0);
-		const hydrated = await hydrateProductsInOrder(
-			productRows.map((row) => row.id),
-		);
-		const items = hydrated.map(toCompactSearchCardItem);
-		const nextOffset =
-			offset + items.length < totalCount ? offset + items.length : null;
+			let totalCount: number;
+			if (productRows.length > 0) {
+				totalCount = Number(productRows[0].totalCount ?? 0);
+			} else if (offset === 0) {
+				totalCount = 0;
+			} else {
+				const countRows = await db
+					.select({ totalCount: count() })
+					.from(products)
+					.where(whereClause);
+				totalCount = Number(countRows[0]?.totalCount ?? 0);
+			}
 
-		return {
-			items,
-			totalCount,
-			nextOffset,
+			const hydrated = await hydrateProductsInOrder(
+				productRows.map((row) => row.id),
+			);
+			const items = hydrated.map(toCompactSearchCardItem);
+			const nextOffset =
+				offset + items.length < totalCount ? offset + items.length : null;
+
+			return {
+				items,
+				totalCount,
+				nextOffset,
+			};
 		};
+
+		const trimmedQ = data.q?.trim();
+		if (data.hideFlagged || trimmedQ) {
+			return loadPage();
+		}
+		const cacheKey = buildSearchPageCacheKey(data);
+		return publicCatalogCache.getOrSet(
+			cacheKey,
+			["catalog"],
+			CATALOG_PAGE_CACHE_TTL_MS,
+			loadPage,
+		);
 	});
 
 export const getSearchCategorySections = createServerFn({
@@ -189,134 +239,177 @@ export const getSearchCategorySections = createServerFn({
 		categorySectionsSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const { limitPerCategory } = data;
-		const whereClause = await buildProductSearchWhereClause(data);
+		const loadSections = async () => {
+			const { limitPerCategory } = data;
+			const whereClause = await buildProductSearchWhereClause(data);
 
-		const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id}, ${UNCATEGORIZED_CATEGORY_ID})`;
+			const topCategoryIdExpr = sql<string>`coalesce(${categories.parentId}, ${categories.id}, ${UNCATEGORIZED_CATEGORY_ID})`;
 
-		const baseMatches = db.$with("base_matches").as(
-			db
-				.selectDistinct({
-					productId: products.id,
-					createdAt: products.createdAt,
-					topCategoryId: topCategoryIdExpr.as("top_category_id"),
-				})
-				.from(products)
-				.leftJoin(
-					productCategories,
-					eq(products.id, productCategories.productId),
-				)
-				.leftJoin(categories, eq(productCategories.categoryId, categories.id))
-				.where(whereClause),
-		);
-
-		const rankedMatches = db.$with("ranked_matches").as(
-			db
-				.select({
-					productId: baseMatches.productId,
-					topCategoryId: baseMatches.topCategoryId,
-					totalCount:
-						sql<number>`count(*) over (partition by ${baseMatches.topCategoryId})::int`.as(
-							"total_count",
-						),
-					rn: sql<number>`row_number() over (partition by ${baseMatches.topCategoryId} order by ${baseMatches.createdAt} asc, ${baseMatches.productId} asc)::int`.as(
-						"rn",
-					),
-				})
-				.from(baseMatches),
-		);
-
-		const [sectionRows, totalCountRows, topLevelCategories] = await Promise.all(
-			[
+			// Evaluate whereClause once in matched_products and reuse it for both
+			// category grouping and totalProductsCount.
+			const matchedProducts = db.$with("matched_products").as(
 				db
-					.with(baseMatches, rankedMatches)
+					.select({
+						id: products.id,
+						createdAt: products.createdAt,
+					})
+					.from(products)
+					.where(whereClause),
+			);
+
+			const baseMatches = db.$with("base_matches").as(
+				db
+					.selectDistinct({
+						productId: matchedProducts.id,
+						createdAt: matchedProducts.createdAt,
+						topCategoryId: topCategoryIdExpr.as("top_category_id"),
+					})
+					.from(matchedProducts)
+					.leftJoin(
+						productCategories,
+						eq(matchedProducts.id, productCategories.productId),
+					)
+					.leftJoin(
+						categories,
+						eq(productCategories.categoryId, categories.id),
+					),
+			);
+
+			const rankedMatches = db.$with("ranked_matches").as(
+				db
+					.select({
+						productId: baseMatches.productId,
+						topCategoryId: baseMatches.topCategoryId,
+						totalCount:
+							sql<number>`count(*) over (partition by ${baseMatches.topCategoryId})::int`.as(
+								"total_count",
+							),
+						rn: sql<number>`row_number() over (partition by ${baseMatches.topCategoryId} order by ${baseMatches.createdAt} asc, ${baseMatches.productId} asc)::int`.as(
+							"rn",
+						),
+					})
+					.from(baseMatches),
+			);
+
+			const [sectionRows, topLevelCategories] = await Promise.all([
+				db
+					.with(matchedProducts, baseMatches, rankedMatches)
 					.select({
 						productId: rankedMatches.productId,
 						topCategoryId: rankedMatches.topCategoryId,
 						totalCount: rankedMatches.totalCount,
+						totalProductsCount: sql<number>`(SELECT count(*)::int FROM ${matchedProducts})`,
 					})
 					.from(rankedMatches)
 					.where(sql`${rankedMatches.rn} <= ${limitPerCategory}`)
 					.orderBy(rankedMatches.topCategoryId, rankedMatches.rn),
-				db.select({ totalCount: count() }).from(products).where(whereClause),
-				db
-					.select()
-					.from(categories)
-					.where(isNull(categories.parentId))
-					.orderBy(asc(categories.name)),
-			],
-		);
+				publicCatalogCache.getOrSet(
+					"categories:topLevel",
+					["catalog", "categories"],
+					5 * 60_000,
+					() =>
+						db
+							.select({
+								id: categories.id,
+								name: categories.name,
+								iconUrl: categories.iconUrl,
+							})
+							.from(categories)
+							.where(isNull(categories.parentId))
+							.orderBy(asc(categories.name)),
+				),
+			]);
 
-		const totalProductsCount = Number(totalCountRows[0]?.totalCount ?? 0);
-		if (sectionRows.length === 0) {
-			return {
-				sections: [],
-				totalProductsCount,
-			};
-		}
-
-		const uniqueProductIds = Array.from(
-			new Set(sectionRows.map((row) => row.productId)),
-		);
-		const hydratedProducts = await hydrateProductsInOrder(uniqueProductIds);
-		const compactProductById = new Map(
-			hydratedProducts.map((p) => [p.id, toCompactSearchCardItem(p)]),
-		);
-
-		const groupedRows = new Map<
-			string,
-			{
-				totalCount: number;
-				products: ReturnType<typeof toCompactSearchCardItem>[];
+			if (sectionRows.length === 0) {
+				return {
+					sections: [],
+					totalProductsCount: 0,
+				};
 			}
-		>();
 
-		for (const row of sectionRows) {
-			const item = compactProductById.get(row.productId);
-			if (!item) continue;
+			const totalProductsCount = Number(
+				sectionRows[0]?.totalProductsCount ?? 0,
+			);
 
-			const existing = groupedRows.get(row.topCategoryId);
-			if (existing) {
-				existing.products.push(item);
-			} else {
-				groupedRows.set(row.topCategoryId, {
-					totalCount: Number(row.totalCount),
-					products: [item],
+			const uniqueProductIds = Array.from(
+				new Set(sectionRows.map((row) => row.productId)),
+			);
+			const hydratedProducts = await hydrateProductsInOrder(uniqueProductIds);
+			const compactProductById = new Map(
+				hydratedProducts.map((p) => [p.id, toCompactSearchCardItem(p)]),
+			);
+
+			const groupedRows = new Map<
+				string,
+				{
+					totalCount: number;
+					products: ReturnType<typeof toCompactSearchCardItem>[];
+				}
+			>();
+
+			for (const row of sectionRows) {
+				const item = compactProductById.get(row.productId);
+				if (!item) continue;
+
+				const existing = groupedRows.get(row.topCategoryId);
+				if (existing) {
+					existing.products.push(item);
+				} else {
+					groupedRows.set(row.topCategoryId, {
+						totalCount: Number(row.totalCount),
+						products: [item],
+					});
+				}
+			}
+
+			const sections = topLevelCategories.flatMap((cat) => {
+				const group = groupedRows.get(cat.id);
+				if (!group || group.products.length === 0) return [];
+				return [
+					{
+						category: {
+							id: cat.id,
+							name: cat.name,
+							iconUrl: cat.iconUrl,
+						},
+						totalCount: group.totalCount,
+						products: group.products,
+					},
+				];
+			});
+
+			const uncategorizedGroup = groupedRows.get(UNCATEGORIZED_CATEGORY_ID);
+			if (uncategorizedGroup && uncategorizedGroup.products.length > 0) {
+				sections.push({
+					category: {
+						id: UNCATEGORIZED_CATEGORY_ID,
+						name: "Other",
+						iconUrl: null,
+					},
+					totalCount: uncategorizedGroup.totalCount,
+					products: uncategorizedGroup.products,
 				});
 			}
-		}
 
-		const sections = topLevelCategories.flatMap((cat) => {
-			const group = groupedRows.get(cat.id);
-			if (!group || group.products.length === 0) return [];
-			return [
-				{
-					category: {
-						id: cat.id,
-						name: cat.name,
-						iconUrl: cat.iconUrl,
-					},
-					totalCount: group.totalCount,
-					products: group.products,
-				},
-			];
-		});
-
-		const uncategorizedGroup = groupedRows.get(UNCATEGORIZED_CATEGORY_ID);
-		if (uncategorizedGroup && uncategorizedGroup.products.length > 0) {
-			sections.push({
-				category: {
-					id: UNCATEGORIZED_CATEGORY_ID,
-					name: "Other",
-					iconUrl: null,
-				},
-				totalCount: uncategorizedGroup.totalCount,
-				products: uncategorizedGroup.products,
-			});
-		}
-
-		return {
-			sections,
-			totalProductsCount,
+			return {
+				sections,
+				totalProductsCount,
+			};
 		};
+
+		const trimmedQ = data.q?.trim();
+		if (data.hideFlagged || trimmedQ) {
+			return loadSections();
+		}
+		const cacheKey = `searchSections:${JSON.stringify({
+			s: data.storeId ?? null,
+			r: data.score ?? null,
+			l: data.limitPerCategory,
+		})}`;
+		return publicCatalogCache.getOrSet(
+			cacheKey,
+			["catalog"],
+			CATALOG_SEARCH_CACHE_TTL_MS,
+			loadSections,
+		);
 	});

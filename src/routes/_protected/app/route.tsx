@@ -6,16 +6,39 @@ import {
 	useRouteContext,
 } from "@tanstack/react-router";
 import { Heart, Home, Search, Store, User } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { UserProductPreferencesProvider } from "#/components/app/user-product-preferences";
 import { BrandLogo } from "#/components/brand-logo";
 import { LanguageSwitcher } from "#/components/language-switcher";
 import { NotFound } from "#/components/NotFound";
-import { Onboarding } from "#/components/Onboarding";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
+import {
+	userExcludedIngredientsQueryOptions,
+	userFavoriteProductsQueryOptions,
+} from "#/queries/profile-queries";
+
+const Onboarding = lazy(() =>
+	import("#/components/Onboarding").then((mod) => ({
+		default: mod.Onboarding,
+	})),
+);
 
 export const Route = createFileRoute("/_protected/app")({
+	loader: ({ context: { queryClient, session } }) => {
+		void queryClient
+			.query({
+				...userExcludedIngredientsQueryOptions(session.user.id),
+				staleTime: "static",
+			})
+			.catch(() => {});
+		void queryClient
+			.query({
+				...userFavoriteProductsQueryOptions(),
+				staleTime: "static",
+			})
+			.catch(() => {});
+	},
 	notFoundComponent: () => <NotFound embedded />,
 	component: RouteComponent,
 });
@@ -245,7 +268,11 @@ function RouteComponent() {
 				key={session.user.id}
 				userId={session.user.id}
 			>
-				<Onboarding user={session.user} />
+				{!session.user.hasCompletedOnboarding && (
+					<Suspense fallback={null}>
+						<Onboarding user={session.user} />
+					</Suspense>
+				)}
 				<Outlet />
 			</UserProductPreferencesProvider>
 

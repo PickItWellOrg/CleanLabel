@@ -1,12 +1,10 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { getRequest, setResponseStatus } from "@tanstack/react-start/server";
-import { auth } from "#/lib/auth";
+import { setResponseStatus } from "@tanstack/react-start/server";
+import { getRequestSession } from "./session.server";
 
 export const authMiddleware = createMiddleware({ type: "function" }).server(
 	async ({ next }) => {
-		const session = await auth.api.getSession({
-			headers: getRequest().headers,
-		});
+		const session = await getRequestSession();
 		if (!session) {
 			setResponseStatus(401);
 			throw new Response("Unauthorized", { status: 401 });
@@ -17,9 +15,8 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
 
 export const adminMiddleware = createMiddleware({ type: "function" }).server(
 	async ({ next }) => {
-		const session = await auth.api.getSession({
-			headers: getRequest().headers,
-		});
+		// Bypass cookie cache for privileged admin checks so role revocation is immediate.
+		const session = await getRequestSession({ disableCookieCache: true });
 		if (!session) {
 			setResponseStatus(401);
 			throw new Response("Unauthorized", { status: 401 });
@@ -34,17 +31,13 @@ export const adminMiddleware = createMiddleware({ type: "function" }).server(
 
 export const getSession = createServerFn({ method: "GET" }).handler(
 	async () => {
-		return await auth.api.getSession({
-			headers: getRequest().headers,
-		});
+		return await getRequestSession();
 	},
 );
 
 export const ensureSession = createServerFn({ method: "GET" }).handler(
 	async () => {
-		const session = await auth.api.getSession({
-			headers: getRequest().headers,
-		});
+		const session = await getRequestSession();
 
 		if (!session) {
 			setResponseStatus(401);

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import {
@@ -103,28 +103,42 @@ export const getUserFavoriteProducts = createServerFn({
 	.handler(async ({ context }) => {
 		const { session } = context;
 
-		const favRows = await db
-			.select({
-				productId: userFavoriteProducts.productId,
-			})
-			.from(userFavoriteProducts)
-			.where(eq(userFavoriteProducts.userId, session.user.id));
-
-		if (favRows.length === 0) return [];
-
 		const fullProducts = await db.query.products.findMany({
 			where: and(
-				inArray(
-					products.id,
-					favRows.map((r) => r.productId),
-				),
 				eq(products.status, "approved"),
+				sql`EXISTS (
+					SELECT 1
+					FROM ${userFavoriteProducts} AS ufp
+					WHERE ufp.product_id = ${products.id}
+						AND ufp.user_id = ${session.user.id}
+				)`,
 			),
+			columns: {
+				id: true,
+				name: true,
+				brand: true,
+				score: true,
+				imageFrontUrl: true,
+				imageFrontThumbhash: true,
+			},
 			with: {
 				productStores: {
-					with: { store: true },
+					columns: {},
+					with: {
+						store: {
+							columns: {
+								id: true,
+								name: true,
+								logoUrl: true,
+							},
+						},
+					},
 				},
-				productIngredients: true,
+				productIngredients: {
+					columns: {
+						ingredientId: true,
+					},
+				},
 			},
 		});
 

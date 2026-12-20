@@ -19,17 +19,13 @@ import {
 	Info,
 	Package,
 	Plus,
-	RotateCcw,
 	ShieldAlert,
 	Sparkles,
 	Store,
 	User,
-	X,
 	ZoomIn,
-	ZoomOut,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { lazy, Suspense, useRef, useState } from "react";
 import {
 	useExcludedIngredientIds,
 	useFavoritesActions,
@@ -38,19 +34,12 @@ import {
 import { CategoryIcon } from "#/components/categories/category-icon";
 import { HighlightedIngredientsText } from "#/components/HighlightedIngredientsText";
 import { ProductCard } from "#/components/home/product-card";
-import { ProductReportErrorDialog } from "#/components/ProductReportErrorDialog";
+import type { ImageSide } from "#/components/products/ProductImageLightbox";
 import { StoreAvatar } from "#/components/stores/store-avatar";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card } from "#/components/ui/card";
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import {
 	Empty,
 	EmptyContent,
@@ -61,13 +50,9 @@ import {
 } from "#/components/ui/empty";
 import { ProductImage } from "#/components/ui/product-image";
 import { ScoreBadge } from "#/components/ui/score-badge";
-import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { isPhraseFoundInText } from "#/lib/additive-highlighting";
 import { formatLocalizedDate } from "#/lib/i18n";
-import {
-	decodeThumbhashToDataUrl,
-	getProductImageVariantUrl,
-} from "#/lib/product-image";
+import { getProductImageVariantUrl } from "#/lib/product-image";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -77,21 +62,44 @@ import {
 	productDetailsQueryOptions,
 } from "#/queries/product-queries";
 
+const loadProductImageLightbox = () =>
+	import("#/components/products/ProductImageLightbox");
+
+const ProductImageLightbox = lazy(() =>
+	loadProductImageLightbox().then((mod) => ({
+		default: mod.ProductImageLightbox,
+	})),
+);
+
+const ProductReportErrorDialog = lazy(() =>
+	import("#/components/ProductReportErrorDialog").then((mod) => ({
+		default: mod.ProductReportErrorDialog,
+	})),
+);
+
 export const Route = createFileRoute("/_protected/app/products/$productId")({
 	loader: async ({ context: { queryClient }, params: { productId } }) => {
-		const [product] = await Promise.all([
-			queryClient.query({
-				...productDetailsQueryOptions(productId),
-				staleTime: "static",
-			}),
-			queryClient.query({
-				...productAlternativesQueryOptions(productId),
-				staleTime: "static",
-			}),
-		]);
+		const product = await queryClient.query({
+			...productDetailsQueryOptions(productId),
+			staleTime: "static",
+		});
 		if (!product) {
 			throw notFound();
 		}
+
+		// Start below-the-fold alternatives & report status non-blocking after confirming the product exists.
+		void queryClient
+			.query({
+				...productAlternativesQueryOptions(productId),
+				staleTime: "static",
+			})
+			.catch(() => {});
+		void queryClient
+			.query({
+				...myOpenProductErrorReportQueryOptions(productId),
+				staleTime: "static",
+			})
+			.catch(() => {});
 	},
 	head: () =>
 		buildSeoHead({
@@ -130,8 +138,6 @@ export const Route = createFileRoute("/_protected/app/products/$productId")({
 	),
 	component: ProductDetails,
 });
-
-type ImageSide = "front" | "back";
 
 function getScoreSpotlightConfig(score: string | null | undefined) {
 	switch (score) {
@@ -202,243 +208,26 @@ function formatProductDate(value: Date | string | null | undefined) {
 	};
 }
 
-function ProductImageLightbox({
-	open,
-	onClose,
-	productName,
-	imageFrontUrl,
-	imageFrontThumbhash,
-	imageBackUrl,
-	imageBackThumbhash,
-	activeSide,
-	onSelectSide,
-}: {
-	open: boolean;
-	onClose: () => void;
-	productName: string;
-	imageFrontUrl: string | null | undefined;
-	imageFrontThumbhash?: string | null;
-	imageBackUrl: string | null | undefined;
-	imageBackThumbhash?: string | null;
-	activeSide: ImageSide;
-	onSelectSide: (side: ImageSide) => void;
-}) {
-	const hasFront = Boolean(imageFrontUrl);
-	const hasBack = Boolean(imageBackUrl);
-	const hasBoth = hasFront && hasBack;
-	const resolvedSide: ImageSide =
-		activeSide === "back" && hasBack ? "back" : hasFront ? "front" : "back";
-	const activeUrl = resolvedSide === "front" ? imageFrontUrl : imageBackUrl;
-	const activeThumbhash =
-		resolvedSide === "front" ? imageFrontThumbhash : imageBackThumbhash;
-	const fullUrl = activeUrl
-		? getProductImageVariantUrl(activeUrl, "full")
-		: null;
-	const displayUrl = activeUrl
-		? getProductImageVariantUrl(activeUrl, "display")
-		: null;
-	const isCanonicalDifferent = Boolean(
-		fullUrl && displayUrl && fullUrl !== displayUrl,
-	);
-	const thumbhashDataUrl =
-		open && !isCanonicalDifferent
-			? decodeThumbhashToDataUrl(activeThumbhash)
-			: null;
-	const backdropUrl = isCanonicalDifferent ? displayUrl : thumbhashDataUrl;
-	const isThumbhashBackdrop = Boolean(
-		backdropUrl && backdropUrl === thumbhashDataUrl,
-	);
-
-	const fullImgRef = useRef<HTMLImageElement>(null);
-	const [loadedFullUrl, setLoadedFullUrl] = useState<string | null>(null);
-	const isFullLoaded = Boolean(fullUrl && loadedFullUrl === fullUrl);
-
-	useEffect(() => {
-		if (!open || !fullUrl) return;
-		const img = fullImgRef.current;
-		if (img?.complete && img.naturalWidth > 0) {
-			setLoadedFullUrl(fullUrl);
-		}
-	}, [open, fullUrl]);
-
-	const altText =
-		resolvedSide === "front"
-			? m.product_photo_front_alt({ name: productName })
-			: m.product_photo_back_alt({ name: productName });
-
-	return (
-		<Dialog
-			open={open}
-			onOpenChange={(nextOpen) => {
-				if (!nextOpen) onClose();
-			}}
-		>
-			<DialogContent
-				showCloseButton={false}
-				className="flex flex-col gap-0 p-0 w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90dvh] rounded-3xl border border-border bg-background text-foreground shadow-2xl overflow-hidden"
-			>
-				<div className="px-4 py-3 sm:px-5 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
-					<div className="min-w-0">
-						<DialogTitle className="text-sm sm:text-base font-bold text-foreground truncate leading-snug">
-							{productName}
-						</DialogTitle>
-						<DialogDescription className="text-[11px] font-medium text-muted-foreground">
-							{resolvedSide === "front"
-								? m.product_lightbox_front_subtitle()
-								: m.product_lightbox_back_subtitle()}
-						</DialogDescription>
-					</div>
-
-					<div className="flex items-center gap-2 shrink-0">
-						{hasBoth && (
-							<Tabs
-								value={resolvedSide}
-								onValueChange={(value) => onSelectSide(value as ImageSide)}
-								className="gap-0"
-							>
-								<TabsList className="bg-secondary p-1 rounded-full h-auto gap-0.5 border border-border">
-									<TabsTrigger
-										value="front"
-										className="px-3 py-1 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-2xs"
-									>
-										{m.product_lightbox_front_tab()}
-									</TabsTrigger>
-									<TabsTrigger
-										value="back"
-										className="px-3 py-1 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-2xs"
-									>
-										{m.product_lightbox_back_tab()}
-									</TabsTrigger>
-								</TabsList>
-							</Tabs>
-						)}
-
-						<DialogClose asChild>
-							<Button
-								type="button"
-								variant="outline"
-								size="icon"
-								aria-label={m.product_lightbox_close()}
-								className="size-9 rounded-full bg-background border-border text-muted-foreground hover:text-foreground hover:border-ring hover:bg-background shrink-0"
-							>
-								<X className="size-4" aria-hidden="true" />
-							</Button>
-						</DialogClose>
-					</div>
-				</div>
-
-				<div className="relative flex-1 min-h-[55dvh] sm:min-h-[65dvh] bg-secondary flex items-center justify-center overflow-hidden">
-					{open && fullUrl && (
-						<TransformWrapper
-							key={resolvedSide}
-							initialScale={1}
-							minScale={1}
-							maxScale={5}
-							centerOnInit
-							doubleClick={{ mode: "toggle" }}
-						>
-							{({ zoomIn, zoomOut, resetTransform }) => (
-								<>
-									<TransformComponent
-										wrapperStyle={{ width: "100%", height: "100%" }}
-										contentStyle={{
-											width: "100%",
-											height: "100%",
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-										}}
-									>
-										<div className="relative flex items-center justify-center">
-											{!isFullLoaded && backdropUrl && (
-												<img
-													src={backdropUrl}
-													alt={altText}
-													className={cn(
-														"max-h-[66dvh] max-w-full object-contain select-none p-3 sm:p-6",
-														isThumbhashBackdrop ? "w-72 sm:w-96" : "w-auto",
-													)}
-												/>
-											)}
-											<img
-												ref={fullImgRef}
-												src={fullUrl}
-												alt={altText}
-												onLoad={() => setLoadedFullUrl(fullUrl)}
-												className={cn(
-													"max-h-[66dvh] max-w-full w-auto object-contain select-none p-3 sm:p-6",
-													!isFullLoaded &&
-														backdropUrl &&
-														"absolute inset-0 m-auto opacity-0 pointer-events-none",
-												)}
-											/>
-										</div>
-									</TransformComponent>
-
-									<div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 rounded-full bg-card/95 backdrop-blur-md border border-border px-2 py-1.5 shadow-lg">
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-sm"
-											onClick={() => zoomOut()}
-											aria-label={m.product_lightbox_zoom_out()}
-											className="size-8 rounded-full text-foreground hover:bg-secondary"
-										>
-											<ZoomOut className="size-4" aria-hidden="true" />
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											onClick={() => resetTransform()}
-											aria-label={m.product_lightbox_zoom_reset()}
-											className="h-8 gap-1 px-2.5 rounded-full text-xs font-semibold text-foreground hover:bg-secondary"
-										>
-											<RotateCcw className="size-3.5" aria-hidden="true" />
-											<span>{m.product_lightbox_zoom_reset()}</span>
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-sm"
-											onClick={() => zoomIn()}
-											aria-label={m.product_lightbox_zoom_in()}
-											className="size-8 rounded-full text-foreground hover:bg-secondary"
-										>
-											<ZoomIn className="size-4" aria-hidden="true" />
-										</Button>
-									</div>
-								</>
-							)}
-						</TransformWrapper>
-					)}
-				</div>
-
-				<div className="px-4 py-2.5 border-t border-border bg-card text-[11px] font-medium text-muted-foreground text-center shrink-0">
-					{m.product_lightbox_help()}
-				</div>
-			</DialogContent>
-		</Dialog>
-	);
-}
-
 function ProductDetails() {
 	const router = useRouter();
 	const { productId } = Route.useParams();
 	const { data: product } = useSuspenseQuery(
 		productDetailsQueryOptions(productId),
 	);
-	const { data: alternatives } = useSuspenseQuery(
+	const { data: alternatives } = useQuery(
 		productAlternativesQueryOptions(productId),
 	);
 
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+	const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
 	const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+	const [hasOpenedReportDialog, setHasOpenedReportDialog] = useState(false);
 	const [activeImageSide, setActiveImageSide] = useState<ImageSide>("front");
 	const prefetchedFullUrlsRef = useRef<Set<string>>(new Set());
 
 	const prefetchFullImage = (url: string | null | undefined) => {
 		if (!url || typeof window === "undefined") return;
+		void loadProductImageLightbox();
 		const fullUrl = getProductImageVariantUrl(url, "full");
 		if (prefetchedFullUrlsRef.current.has(fullUrl)) return;
 		prefetchedFullUrlsRef.current.add(fullUrl);
@@ -463,7 +252,13 @@ function ProductDetails() {
 
 	const openLightbox = (side: ImageSide) => {
 		setActiveImageSide(side);
+		setHasOpenedLightbox(true);
 		setIsLightboxOpen(true);
+	};
+
+	const openReportDialog = () => {
+		setHasOpenedReportDialog(true);
+		setIsReportDialogOpen(true);
 	};
 
 	if (!product) return null;
@@ -1179,7 +974,7 @@ function ProductDetails() {
 										type="button"
 										variant="link"
 										size="sm"
-										onClick={() => setIsReportDialogOpen(true)}
+										onClick={openReportDialog}
 										className="h-auto p-0 gap-1.5 font-bold text-xs text-brand-ochre hover:underline underline-offset-4"
 									>
 										<Flag className="size-3.5 shrink-0" aria-hidden="true" />
@@ -1345,27 +1140,35 @@ function ProductDetails() {
 			</main>
 
 			{/* Lightbox Dialog for Pinch/Button Zoom */}
-			<ProductImageLightbox
-				open={isLightboxOpen}
-				onClose={() => setIsLightboxOpen(false)}
-				productName={product.name}
-				imageFrontUrl={product.imageFrontUrl}
-				imageFrontThumbhash={product.imageFrontThumbhash}
-				imageBackUrl={product.imageBackUrl}
-				imageBackThumbhash={product.imageBackThumbhash}
-				activeSide={activeImageSide}
-				onSelectSide={setActiveImageSide}
-			/>
+			{hasOpenedLightbox && (
+				<Suspense fallback={null}>
+					<ProductImageLightbox
+						open={isLightboxOpen}
+						onClose={() => setIsLightboxOpen(false)}
+						productName={product.name}
+						imageFrontUrl={product.imageFrontUrl}
+						imageFrontThumbhash={product.imageFrontThumbhash}
+						imageBackUrl={product.imageBackUrl}
+						imageBackThumbhash={product.imageBackThumbhash}
+						activeSide={activeImageSide}
+						onSelectSide={setActiveImageSide}
+					/>
+				</Suspense>
+			)}
 
 			{/* Modal Dialog for Reporting Label or Product Errors */}
-			<ProductReportErrorDialog
-				open={isReportDialogOpen}
-				onClose={() => setIsReportDialogOpen(false)}
-				productId={product.id}
-				productName={product.name}
-				productBrand={product.brand}
-				hasOpenReport={openReportStatus?.hasOpenReport ?? false}
-			/>
+			{hasOpenedReportDialog && (
+				<Suspense fallback={null}>
+					<ProductReportErrorDialog
+						open={isReportDialogOpen}
+						onClose={() => setIsReportDialogOpen(false)}
+						productId={product.id}
+						productName={product.name}
+						productBrand={product.brand}
+						hasOpenReport={openReportStatus?.hasOpenReport ?? false}
+					/>
+				</Suspense>
+			)}
 		</div>
 	);
 }

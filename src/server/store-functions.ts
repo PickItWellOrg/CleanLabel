@@ -3,8 +3,14 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import { productStores, products, stores } from "#/db/app-schema";
+import {
+	invalidateCatalogCache,
+	publicCatalogCache,
+} from "#/lib/server-cache.server";
 import { adminMiddleware } from "./auth-functions";
 import { getBrowseExclusionCondition } from "./browse-filter.server";
+
+const STORES_CACHE_TTL_MS = 60_000;
 
 const getStoresSchema = z
 	.object({
@@ -20,30 +26,42 @@ export const getStores = createServerFn({
 		getStoresSchema.parse(data),
 	)
 	.handler(async ({ data }) => {
-		const exclusionCondition = await getBrowseExclusionCondition(
-			data?.hideFlagged,
-		);
-		const productJoinConditions = [
-			eq(productStores.productId, products.id),
-			eq(products.status, "approved"),
-		];
+		const loadStores = async () => {
+			const exclusionCondition = await getBrowseExclusionCondition(
+				data?.hideFlagged,
+			);
+			const productJoinConditions = [
+				eq(productStores.productId, products.id),
+				eq(products.status, "approved"),
+			];
 
-		if (data?.score) {
-			productJoinConditions.push(eq(products.score, data.score));
+			if (data?.score) {
+				productJoinConditions.push(eq(products.score, data.score));
+			}
+
+			return await db
+				.select({
+					id: stores.id,
+					name: stores.name,
+					logoUrl: stores.logoUrl,
+					productCount: sql<number>`count(distinct ${products.id})::int`,
+				})
+				.from(stores)
+				.leftJoin(productStores, eq(stores.id, productStores.storeId))
+				.leftJoin(products, and(...productJoinConditions, exclusionCondition))
+				.groupBy(stores.id)
+				.orderBy(stores.name);
+		};
+
+		if (data?.hideFlagged) {
+			return loadStores();
 		}
-
-		return await db
-			.select({
-				id: stores.id,
-				name: stores.name,
-				logoUrl: stores.logoUrl,
-				productCount: sql<number>`count(distinct ${products.id})::int`,
-			})
-			.from(stores)
-			.leftJoin(productStores, eq(stores.id, productStores.storeId))
-			.leftJoin(products, and(...productJoinConditions, exclusionCondition))
-			.groupBy(stores.id)
-			.orderBy(stores.name);
+		return publicCatalogCache.getOrSet(
+			`stores:${data?.score ?? "all"}`,
+			["catalog"],
+			STORES_CACHE_TTL_MS,
+			loadStores,
+		);
 	});
 
 const addStoreSchema = z.object({
@@ -67,6 +85,7 @@ export const addStore = createServerFn({
 			})
 			.returning();
 
+		invalidateCatalogCache();
 		return newStore;
 	});
 
@@ -93,6 +112,7 @@ export const updateStore = createServerFn({
 			.where(eq(stores.id, data.id))
 			.returning();
 
+		invalidateCatalogCache();
 		return updatedStore;
 	});
 
@@ -166,5 +186,6 @@ export const deleteStore = createServerFn({
 
 		await db.delete(stores).where(eq(stores.id, data.id));
 
+		invalidateCatalogCache();
 		return { success: true };
 	});

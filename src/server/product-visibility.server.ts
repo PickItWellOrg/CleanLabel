@@ -1,7 +1,7 @@
-import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { and, eq, type SQL } from "drizzle-orm";
 import { products } from "#/db/app-schema";
-import { auth } from "#/lib/auth";
+import { getRequestSession } from "./session.server";
 
 export function approvedProduct(productId: string): SQL | undefined {
 	return and(eq(products.id, productId), eq(products.status, "approved"));
@@ -19,8 +19,6 @@ export async function canViewProduct(
 	}
 
 	setResponseHeader("Cache-Control", "private, no-store");
-	const session = await auth.api.getSession({
-		headers: getRequest().headers,
-	});
+	const session = await getRequestSession({ disableCookieCache: true });
 	return session?.user.role === "admin";
 }

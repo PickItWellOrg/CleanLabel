@@ -99,6 +99,10 @@ export const auth = betterAuth({
 	session: {
 		expiresIn: 60 * 60 * 24 * 30, // 30 days
 		updateAge: 60 * 60 * 24, // Refresh active sessions every 24 hours
+		cookieCache: {
+			enabled: true,
+			maxAge: 60 * 5, // 5-minute HMAC-signed cookie cache to avoid session DB hits
+		},
 	},
 	emailAndPassword: {
 		enabled: true,

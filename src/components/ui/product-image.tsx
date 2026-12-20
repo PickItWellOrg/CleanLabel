@@ -353,7 +353,8 @@ export function ProductImage({
 				fetchPriority={priority === "high" ? "high" : undefined}
 				onLoad={(e) => {
 					if (isLoaded) return;
-					if (loadedImageSrcCache.has(resolvedSrc)) {
+					if (priority === "high" || loadedImageSrcCache.has(resolvedSrc)) {
+						markImageSrcLoaded(resolvedSrc);
 						setStatus({
 							src: resolvedSrc,
 							loaded: true,
