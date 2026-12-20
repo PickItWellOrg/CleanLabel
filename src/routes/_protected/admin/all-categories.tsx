@@ -61,6 +61,7 @@ import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { useDebounce } from "#/hooks/use-debounce";
 import { usePersistedColumnVisibility } from "#/hooks/use-persisted-column-visibility";
+import { SEARCH_TEXT_MAX } from "#/lib/input-limits";
 import {
 	categoriesQueryOptions,
 	categoryDeletionBlockersQueryOptions,
@@ -698,6 +699,7 @@ function RouteComponent() {
 						</InputGroupAddon>
 						<InputGroupInput
 							type="text"
+							maxLength={SEARCH_TEXT_MAX}
 							value={searchInput}
 							onChange={(e) => setSearchInput(e.target.value)}
 							aria-label={

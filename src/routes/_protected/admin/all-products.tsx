@@ -64,13 +64,18 @@ import {
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { usePersistedColumnVisibility } from "#/hooks/use-persisted-column-visibility";
+import {
+	PAGE_INDEX_MAX,
+	SEARCH_TEXT_MAX,
+	searchTextSchema,
+} from "#/lib/input-limits";
 import { allProductsQueryOptions } from "#/queries/product-queries";
 import { storesQueryOptions } from "#/queries/store-queries";
 import { deleteProduct, type getAllProducts } from "#/server/product-functions";
 
 const allProductsSearchSchema = z.object({
-	page: z.number().int().min(1).optional().catch(undefined),
-	q: z.string().optional().catch(undefined),
+	page: z.number().int().min(1).max(PAGE_INDEX_MAX).optional().catch(undefined),
+	q: searchTextSchema.optional().catch(undefined),
 	status: z
 		.enum(["approved", "pending_review", "rejected"])
 		.optional()
@@ -564,6 +569,7 @@ function RouteComponent() {
 						</InputGroupAddon>
 						<InputGroupInput
 							type="text"
+							maxLength={SEARCH_TEXT_MAX}
 							value={searchInput}
 							onChange={(e) => setSearchInput(e.target.value)}
 							aria-label="Search products or brands"

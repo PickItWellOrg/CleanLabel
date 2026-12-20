@@ -3,12 +3,18 @@ import { count, eq, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db";
 import { ingredients } from "#/db/app-schema";
+import { escapeLikePattern } from "#/db/search-helpers";
+import {
+	pageIndexSchema,
+	pageSizeSchema,
+	searchTextSchema,
+} from "#/lib/input-limits";
 import { adminMiddleware } from "./auth-functions";
 
 const getIngredientsSchema = z.object({
-	pageIndex: z.number().default(0),
-	pageSize: z.number().default(10),
-	globalFilter: z.string().optional(),
+	pageIndex: pageIndexSchema,
+	pageSize: pageSizeSchema,
+	globalFilter: searchTextSchema.optional(),
 });
 
 export const getIngredients = createServerFn({
@@ -22,7 +28,7 @@ export const getIngredients = createServerFn({
 		const offset = pageIndex * pageSize;
 
 		const whereClause = globalFilter
-			? ilike(ingredients.name, `%${globalFilter}%`)
+			? ilike(ingredients.name, `%${escapeLikePattern(globalFilter)}%`)
 			: undefined;
 
 		const [ingredientRows, [{ totalCount }]] = await Promise.all([

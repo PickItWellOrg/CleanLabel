@@ -50,6 +50,7 @@ import {
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { searchTextSchema } from "#/lib/input-limits";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -73,7 +74,7 @@ const storesSearchSchema = z.object({
 	storeId: z.string().optional(),
 	categoryId: z.string().optional(),
 	subCategoryId: z.string().optional(),
-	q: z.string().optional(),
+	q: searchTextSchema.optional().catch(undefined),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
 });
 

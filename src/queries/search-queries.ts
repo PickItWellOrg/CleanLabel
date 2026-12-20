@@ -2,7 +2,6 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import {
 	getPaginatedSearchResults,
 	getSearchCategorySections,
-	getSearchResults,
 } from "#/server/search-functions";
 
 export type SearchOptionsArgs = {
@@ -25,17 +24,6 @@ export function matchesBrowseUser(
 		filters.browseUserId === userId
 	);
 }
-
-export const searchQueryOptions = (args: SearchOptionsArgs) => {
-	const { browseUserId, ...filters } = args;
-	return queryOptions({
-		queryKey: ["searchResults", args],
-		queryFn: () =>
-			getSearchResults({
-				data: { ...filters, hideFlagged: browseUserId ? true : undefined },
-			}),
-	});
-};
 
 export type SearchCategorySectionsArgs = {
 	q?: string;

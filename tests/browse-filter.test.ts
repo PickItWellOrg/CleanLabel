@@ -48,11 +48,9 @@ test("the browsing filter uses saved exclusions", async (t) => {
 			('unlinked', 'beta');
 	`);
 
-	const {
-		getPaginatedSearchResults,
-		getSearchCategorySections,
-		getSearchResults,
-	} = await import("../src/server/search-functions");
+	const { getPaginatedSearchResults, getSearchCategorySections } = await import(
+		"../src/server/search-functions"
+	);
 	const { getActiveCategories } = await import(
 		"../src/server/category-functions"
 	);
@@ -108,15 +106,18 @@ test("the browsing filter uses saved exclusions", async (t) => {
 				categoryId: "dairy",
 				score: "gold" as const,
 			};
-			const unfiltered = await getSearchResults({ data: filters });
+			const unfiltered = (await getPaginatedSearchResults({ data: filters }))
+				.items;
 			assert.deepEqual(
 				unfiltered.map(({ product }) => product.id),
 				["one"],
 			);
 			const personalFilters = { ...filters, hideFlagged: true };
-			const filtered = await accountA.run(() =>
-				getSearchResults({ data: personalFilters }),
-			);
+			const filtered = (
+				await accountA.run(() =>
+					getPaginatedSearchResults({ data: personalFilters }),
+				)
+			).items;
 			assert.deepEqual(filtered, []);
 			const filteredPage = await accountA.run(() =>
 				getPaginatedSearchResults({
@@ -208,7 +209,6 @@ test("the browsing filter uses saved exclusions", async (t) => {
 	);
 
 	const browseHandlers = [
-		getSearchResults,
 		getPaginatedSearchResults,
 		getSearchCategorySections,
 		getActiveCategories,
@@ -256,11 +256,8 @@ test("the browsing filter uses saved exclusions", async (t) => {
 			const { storesQueryOptions } = await import(
 				"../src/queries/store-queries"
 			);
-			const {
-				searchQueryOptions,
-				searchCategorySectionsQueryOptions,
-				infiniteSearchQueryOptions,
-			} = searchQueries;
+			const { searchCategorySectionsQueryOptions, infiniteSearchQueryOptions } =
+				searchQueries;
 			const forAccountA = {
 				q: "branza",
 				score: "gold" as const,
@@ -292,7 +289,6 @@ test("the browsing filter uses saved exclusions", async (t) => {
 			);
 
 			const otherQueryFactories = [
-				searchQueryOptions,
 				searchCategorySectionsQueryOptions,
 				activeCategoriesQueryOptions,
 				storesQueryOptions,
@@ -355,18 +351,15 @@ test("the browsing filter uses saved exclusions", async (t) => {
 			const sessionA = createPostgresRequest("session-a");
 
 			const result = await sessionA.run(() =>
-				queryClient.fetchQuery(searchQueries.searchQueryOptions(args)),
-			);
-			assert.deepEqual(
-				result.map(({ product }) => product.id),
-				["unlinked"],
-			);
-
-			await sessionA.run(() =>
 				queryClient.fetchInfiniteQuery(
 					searchQueries.infiniteSearchQueryOptions(args),
 				),
 			);
+			assert.deepEqual(
+				result.pages[0]?.items.map(({ product }) => product.id),
+				["unlinked"],
+			);
+
 			await sessionA.run(() =>
 				queryClient.fetchQuery(
 					searchQueries.searchCategorySectionsQueryOptions(args),
@@ -381,7 +374,7 @@ test("the browsing filter uses saved exclusions", async (t) => {
 			const browsingRequests = sessionA.state.requestData.filter(
 				(data) => data !== undefined,
 			);
-			assert.equal(browsingRequests.length, 5);
+			assert.equal(browsingRequests.length, 4);
 			for (const data of browsingRequests) {
 				assert.ok(
 					data !== null && typeof data === "object" && "hideFlagged" in data,

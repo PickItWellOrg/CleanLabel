@@ -51,6 +51,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
+import { categoryIdsSchema, searchTextSchema } from "#/lib/input-limits";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -71,10 +72,10 @@ const CATEGORY_PREVIEW_LIMIT = 8;
 const CATEGORY_PAGE_SIZE = 24;
 
 const searchSchema = z.object({
-	q: z.string().optional(),
+	q: searchTextSchema.optional().catch(undefined),
 	storeId: z.string().optional(),
 	categoryId: z.string().optional(),
-	subCategoryIds: z.array(z.string()).optional(),
+	subCategoryIds: categoryIdsSchema.optional().catch(undefined),
 	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
 });
 
