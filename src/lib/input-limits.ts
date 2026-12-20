@@ -11,4 +11,5 @@ export const pageIndexSchema = z
 	.max(PAGE_INDEX_MAX)
 	.default(0);
 export const pageSizeSchema = z.number().int().min(1).max(1000).default(10);
-export const categoryIdsSchema = z.array(z.string().max(100)).max(100);
+export const categoryIdSchema = z.string().max(100);
+export const categoryIdsSchema = z.array(categoryIdSchema).max(100);

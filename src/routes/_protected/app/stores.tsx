@@ -50,7 +50,7 @@ import {
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
-import { searchTextSchema } from "#/lib/input-limits";
+import { storesSearchSchema } from "#/lib/browse-search-params";
 import { buildSeoHead } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 import { m } from "#/paraglide/messages.js";
@@ -69,14 +69,6 @@ import { UNCATEGORIZED_CATEGORY_ID } from "#/server/search-functions";
 
 const CATEGORY_PREVIEW_LIMIT = 8;
 const CATEGORY_PAGE_SIZE = 24;
-
-const storesSearchSchema = z.object({
-	storeId: z.string().optional(),
-	categoryId: z.string().optional(),
-	subCategoryId: z.string().optional(),
-	q: searchTextSchema.optional().catch(undefined),
-	score: z.enum(["gold", "silver", "bronze", "none"]).optional(),
-});
 
 type StoresSearch = z.infer<typeof storesSearchSchema>;
 
