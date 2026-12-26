@@ -22,4 +22,5 @@ Superpowers skills are suggestions in this project, not requirements. This overr
 
 - Start from the files the task names, search before opening others, and read only what you need. Do not reread files that are already in context and unchanged.
 - Keep command output short: filter or limit it, and leave `.agents`, `drizzle/meta` and `node_modules` out of broad listings and searches.
+- Type check with `npm run typecheck` (TypeScript 7, about 2 seconds), not `npx tsc`, which can run either installed TypeScript version.
 - Scale checks to the change. Run the relevant tests and type checks before calling code done, and the full suite for broad or risky changes.
